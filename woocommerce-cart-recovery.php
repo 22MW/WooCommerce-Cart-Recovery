@@ -4,7 +4,7 @@
  * Plugin Name:       WooCommerce Cart Recovery
  * Plugin URI:        https://example.com/plugins/woocommerce-cart-recovery
  * Description:       Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails.
- * Version:           0.1.48
+ * Version:           0.2.0
  * Requires at least: 6.7
  * Requires PHP:      8.1
  * Author:            22MW
@@ -17,7 +17,7 @@
 
 defined('ABSPATH') || exit;
 
-define('WCCR_VERSION', '0.1.48');
+define('WCCR_VERSION', '0.2.0');
 define('WCCR_PLUGIN_FILE', __FILE__);
 define('WCCR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WCCR_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -64,6 +64,17 @@ require_once WCCR_PLUGIN_DIR . 'includes/admin/class-stats-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-plugin.php';
 
 register_activation_hook(__FILE__, array('WCCR_Installer', 'activate'));
+register_deactivation_hook(__FILE__, array('WCCR_Installer', 'deactivate'));
+
+add_action(
+	'before_woocommerce_init',
+	static function (): void {
+		if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('cart_checkout_blocks', __FILE__, true);
+		}
+	}
+);
 
 add_action(
 	'plugins_loaded',

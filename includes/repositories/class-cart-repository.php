@@ -1110,9 +1110,11 @@ final class WCCR_Cart_Repository
 	/**
 	 * Encrypt PII in existing plaintext rows.
 	 *
-	 * Called during plugin activation to migrate legacy data.
+	 * Called by the versioned installer to migrate legacy data.
+	 *
+	 * @return int Number of rows encrypted in this batch (0 when nothing is left).
 	 */
-	public static function migrate_encrypt_pii(): void
+	public static function migrate_encrypt_pii(): int
 	{
 		global $wpdb;
 
@@ -1123,9 +1125,10 @@ final class WCCR_Cart_Repository
 		);
 
 		if (empty($rows)) {
-			return;
+			return 0;
 		}
 
+		$updated = 0;
 		foreach ($rows as $row) {
 			$plain_email = (string) $row['email'];
 			if (str_starts_with($plain_email, 'enc:')) {
@@ -1143,6 +1146,9 @@ final class WCCR_Cart_Repository
 			}
 
 			$wpdb->update($table, $update, array('id' => absint($row['id'])));
+			$updated++;
 		}
+
+		return $updated;
 	}
 }

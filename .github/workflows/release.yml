@@ -27,6 +27,14 @@ jobs:
             --exclude='*.log' \
             --exclude='AGENTS.md' \
             --exclude='SECURITY_STATUS.md' \
+            --exclude='_dev' \
+            --exclude='tests' \
+            --exclude='composer.json' \
+            --exclude='composer.lock' \
+            --exclude='phpunit.xml.dist' \
+            --exclude='.phpunit.cache' \
+            --exclude='.env*' \
+            --exclude='.DS_Store' \
             . dist/woocommerce-cart-recovery/
           cd dist
           zip -r ../woocommerce-cart-recovery.zip woocommerce-cart-recovery/

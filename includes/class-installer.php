@@ -4,12 +4,57 @@ defined('ABSPATH') || exit;
 final class WCCR_Installer
 {
 	/**
+	 * Database schema/data version. Bump it whenever tables or migrations change.
+	 */
+	public const DB_VERSION = '0.2.0';
+
+	/**
 	 * Run activation tasks: create tables and schedule recurring actions.
 	 */
 	public static function activate(): void
 	{
+		self::install();
+	}
+
+	/**
+	 * Run deactivation tasks: remove every scheduled plugin action.
+	 */
+	public static function deactivate(): void
+	{
+		WCCR_Action_Scheduler::unschedule_all_actions();
+	}
+
+	/**
+	 * Install or upgrade only when the stored DB version is older than the code.
+	 *
+	 * Reads one autoloaded option, so it adds no query to normal page loads.
+	 */
+	public static function maybe_upgrade(): void
+	{
+		if (! self::needs_upgrade((string) get_option('wccr_db_version', '0'))) {
+			return;
+		}
+
+		self::install();
+	}
+
+	/**
+	 * Return whether a stored DB version requires running the installer.
+	 */
+	public static function needs_upgrade(string $stored_version): bool
+	{
+		return version_compare($stored_version, self::DB_VERSION, '<');
+	}
+
+	/**
+	 * Create tables, run migrations, schedule actions and store the DB version.
+	 */
+	private static function install(): void
+	{
 		self::create_tables();
+		self::run_migrations();
 		WCCR_Action_Scheduler::ensure_recurring_actions();
+		update_option('wccr_db_version', self::DB_VERSION, true);
 	}
 
 	/**
@@ -112,11 +157,6 @@ final class WCCR_Installer
 
 		add_option('wccr_settings', WCCR_Settings_Repository::default_settings());
 		add_option('wccr_first_activated_at', gmdate('Y-m-d H:i:s'));
-		$wpdb->query($wpdb->prepare("UPDATE {$carts_table} SET status = %s, recovered_at_gmt = NULL WHERE status = %s AND (recovered_order_id IS NULL OR recovered_order_id = 0)", 'clicked', 'recovered'));
-
-		WCCR_Cart_Repository::migrate_encrypt_pii();
-
-		self::run_migrations();
 	}
 
 	/**
@@ -129,6 +169,28 @@ final class WCCR_Installer
 		if (version_compare($current, '0.1.47', '<')) {
 			self::migrate_0147_fix_abandoned_at();
 			update_option('wccr_db_version', '0.1.47');
+		}
+
+		if (version_compare($current, '0.2.0', '<')) {
+			self::migrate_0200_one_off_fixes();
+		}
+	}
+
+	/**
+	 * One-off data fixes that used to run on every request before v0.2.0.
+	 */
+	private static function migrate_0200_one_off_fixes(): void
+	{
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'wccr_abandoned_carts';
+		$wpdb->query($wpdb->prepare("UPDATE {$table} SET status = %s, recovered_at_gmt = NULL WHERE status = %s AND (recovered_order_id IS NULL OR recovered_order_id = 0)", 'clicked', 'recovered'));
+
+		// Encrypt legacy plaintext PII in batches until nothing is left (bounded loop).
+		for ($i = 0; $i < 200; $i++) {
+			if (0 === WCCR_Cart_Repository::migrate_encrypt_pii()) {
+				break;
+			}
 		}
 	}
 

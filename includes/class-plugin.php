@@ -22,7 +22,7 @@ final class WCCR_Plugin
 	 */
 	public function init(): void
 	{
-		WCCR_Installer::create_tables();
+		WCCR_Installer::maybe_upgrade();
 
 		$settings_repository  = new WCCR_Settings_Repository();
 		$cart_repository      = new WCCR_Cart_Repository();
@@ -74,6 +74,7 @@ final class WCCR_Plugin
 			}
 		});
 
-		WCCR_Action_Scheduler::ensure_recurring_actions();
+		// Re-check recurring actions only in wp-admin, never on storefront requests.
+		add_action('admin_init', array('WCCR_Action_Scheduler', 'ensure_recurring_actions'));
 	}
 }

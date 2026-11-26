@@ -2,11 +2,18 @@
 
 ## Última actualización
 
-2026-10-06
+2026-11-26
 
 ## Resumen humano
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Actualización 2026-11-26 · v2 fase 1
+
+- Elegida la opción B (rediseño v2). Plan: `_dev/v2-rediseno.md` y `_dev/v2-roadmap.md`.
+- Rama nueva `wcrV2` (desde `wcrDev`) para el desarrollo v2. `wcrDev` queda intacta hasta validar.
+- Fase 1 «base limpia» hecha en código (v0.2.0): instalador por versión de BD, sin trabajo en cada visita, hook de desactivación, declaración HPOS, PHPUnit y ZIP sin `_dev/`/`tests/`.
+- Pendiente: pruebas de la fase 1 en Local (lista en `_dev/v2-roadmap.md`, fase 1). Después, fase 2 (tareas exactas).
 
 ## Estado general
 

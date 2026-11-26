@@ -4,6 +4,27 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## [0.2.0] - 2026-11-26
+
+v2 phase 1: clean base.
+
+### Changed
+
+- Installer and migrations now run only on activation or when the stored `wccr_db_version` is older than the code (`WCCR_Installer::DB_VERSION`). Storefront requests no longer run `dbDelta`, `SHOW TABLES`, the legacy status fix or the PII migration.
+- Recurring actions are re-checked only on `admin_init` instead of on every request.
+- Legacy one-off fixes (recovered→clicked status fix, plaintext PII encryption) moved to the versioned `0.2.0` migration; PII migration now loops in bounded batches until done.
+
+### Added
+
+- `register_deactivation_hook()` that unschedules all plugin actions.
+- HPOS (`custom_order_tables`) and Cart/Checkout Blocks compatibility declarations.
+- PHPUnit dev tooling (`composer.json`, `phpunit.xml.dist`, `tests/unit/`).
+- Uninstall now also deletes `wccr_db_version` and `wccr_first_activated_at`.
+
+### Build
+
+- Release ZIP now excludes `_dev/`, `tests/`, Composer/PHPUnit files, `.env*` and `.DS_Store`.
+
 ## [0.1.48] - 2026-04-09
 
 ### Changed

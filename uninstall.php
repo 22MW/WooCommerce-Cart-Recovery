@@ -4,6 +4,8 @@ defined('WP_UNINSTALL_PLUGIN') || exit;
 global $wpdb;
 
 delete_option('wccr_settings');
+delete_option('wccr_db_version');
+delete_option('wccr_first_activated_at');
 $wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS %i", $wpdb->prefix . 'wccr_abandoned_carts'));
 $wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS %i", $wpdb->prefix . 'wccr_email_log'));
 $wpdb->query($wpdb->prepare("DROP TABLE IF EXISTS %i", $wpdb->prefix . 'wccr_audit_log'));
