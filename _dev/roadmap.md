@@ -1,0 +1,194 @@
+# Roadmap
+
+Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las propuestas antiguas de este documento se conservan como contexto y quedan sujetas a ese plan y a las decisiones funcionales pendientes. El JS inspeccionado ya usa eventos y debounce de 700 ms; no se confirmó polling.
+
+## Urgente
+
+- Validar captura y recuperación alrededor de la sesión temporal de WooCommerce: usar el carrito vivo como fuente y guardar una copia persistente utilizable mientras la sesión existe. Medir carga antes de cambiar JS. Estado: pendiente.
+- Replantear snapshot/restauración para productos complejos: variaciones, tallas, colores, bookings, addons y metadatos de terceros. Estado: pendiente.
+- Comprobar antes de cada aviso si el cliente compró después: usar `user_id`/email como señales y comparar líneas por producto, variación y cantidad. La política de compras parciales queda pendiente de decisión. Estado: pendiente.
+- Mantener soporte para visitantes no logueados usando el `customer_id` de sesión de WooCommerce más el email capturado. Estado: pendiente.
+- Validar/corregir hooks de captura documentados pero no registrados en código: `woocommerce_cart_updated` y `woocommerce_store_api_cart_update_customer_from_request`. Estado: pendiente.
+- Resolver desajuste de versión pública: plugin `0.1.48`, `readme.txt` `Stable tag: 0.1.34`, `DOCUMENTATION.md` `0.1.45`. Estado: pendiente.
+- Revisar empaquetado release para excluir `_dev/`, `.env`, secretos y archivos locales. Estado: pendiente.
+- Decidir corrección mínima de PII: `customer_name` en claro, `email_hash` sin HMAC y cifrado sin autenticación. Estado: pendiente.
+
+## Recomendado
+
+- Usar captura por eventos con debounce largo en lugar de inspección frecuente del checkout.
+- Priorizar hooks WooCommerce/Store API y dejar JS como último recurso.
+- Guardar snapshot completo de `WC()->cart->get_cart()` preservando `variation` y `cart_item_data`.
+- Validar restauración antes de enviar email: producto, variación, stock, booking/slot si aplica.
+- Añadir fallback si el carrito no puede reconstruirse exactamente.
+- Añadir `register_deactivation_hook()` para desprogramar acciones si procede.
+- Mover `create_tables()` fuera del `init` normal o limitarlo por versión/migración.
+- Revisar updater GitHub para evitar slug fijo y añadir checksum/firma.
+- Añadir rate limit al AJAX público de captura.
+- Ejecutar QA funcional controlado en local/staging antes de release.
+- Consolidar documentación pública antes de publicar.
+- Revisar la limpieza ya existente de registros propios (90 días por defecto) y valorar una política tras el último aviso. Separar cualquier decisión sobre sesiones WooCommerce o pedidos; no borrarlos automáticamente como parte de esta opción. Estado: opción pendiente.
+
+## Replanteamiento confirmado como dirección
+
+### Flujo de datos
+
+1. WooCommerce mantiene el carrito vivo en su sesión temporal, tanto para usuarios logueados como para invitados.
+2. El plugin captura ese carrito cuando ya dispone de un email válido y guarda una copia persistente en su tabla para poder esperar, avisar y recuperar días después.
+3. La copia persistente debe conservar los datos necesarios para reconstruir cada línea. El formato y los datos de terceros requieren validación; no se serializa indiscriminadamente el carrito completo.
+4. Antes de cada email, el plugin debe revisar pedidos posteriores del mismo cliente. Para invitados se usa el email normalizado; para usuarios logueados se prioriza el usuario identificado.
+5. La comparación debe distinguir producto, variación y cantidad. Si la compra cubre todo el carrito, se cancela la secuencia; si cubre una parte, se aplica la política que se apruebe.
+6. El enlace de recuperación reconstruye el carrito con la API de WooCommerce usando todos los datos guardados, no solo producto y cantidad.
+
+### Límites de la idea
+
+- El carrito temporal de WooCommerce no contiene por sí mismo un pedido pagado ni garantiza conservación durante días; por eso sigue siendo necesaria la copia persistente del plugin.
+- Un invitado puede cambiar de email o comprar con otro email; ese caso requiere una política explícita y no se puede resolver con seguridad solo por sesión.
+- Un producto comprado puede haber cambiado de precio, stock, variación o disponibilidad de booking; la recuperación debe validar el estado actual antes de prometerla.
+
+## Especificación funcional/técnica del replanteamiento
+
+### Problema 1: carga JS en checkout
+
+Hecho de contexto aportado por el usuario:
+
+- El plugin carga demasiado JS observando el checkout de forma frecuente.
+- Esto puede afectar rendimiento y compatibilidad en la página de cliente.
+
+Objetivo:
+
+- Reducir al mínimo el JS en checkout.
+- Evitar polling o inspecciones periódicas.
+- Capturar datos solo cuando hay eventos reales y cambios útiles.
+
+Propuesta:
+
+1. Captura server-side como vía principal:
+   - Checkout clásico mediante hooks WooCommerce.
+   - Checkout Blocks mediante hooks Store API.
+2. JS solo como fallback:
+   - Escuchar cambios reales de email/nombre.
+   - Debounce de 800-1500 ms.
+   - Enviar solo si email válido y payload distinto al último enviado.
+   - Sin intervalos ni escaneo constante del DOM.
+3. Persistencia ligera durante navegación:
+   - Guardar email, nombre, session/customer id, locale, timestamp y hash del carrito.
+   - Evitar snapshot pesado en cada microcambio.
+4. Snapshot completo solo cuando haga falta:
+   - Al pasar a `abandoned`.
+   - Antes del primer email.
+   - Cuando cambie el hash real del carrito.
+
+### Problema 2: recuperación incompleta de productos complejos
+
+Hecho de contexto aportado por el usuario:
+
+- En productos tipo booking, variaciones, tallas, colores o propiedades complejas, el recovery puede devolver el producto sin sus propiedades originales.
+
+Objetivo:
+
+- Restaurar el carrito de forma fiel, no solo producto y cantidad.
+- Preservar variaciones, atributos, bookings, addons y metadatos de terceros.
+- Evitar enviar emails de recuperación si no se puede reconstruir un carrito fiable.
+
+Propuesta:
+
+1. Guardar snapshot completo por item:
+   - `product_id`
+   - `variation_id`
+   - `quantity`
+   - `variation`
+   - `cart_item_data`
+   - totales de referencia
+   - claves desconocidas de terceros si son serializables y seguras.
+2. Restaurar con API WooCommerce:
+   - `WC()->cart->add_to_cart( product_id, quantity, variation_id, variation, cart_item_data )`.
+3. No filtrar agresivamente `cart_item_data`:
+   - Muchos plugins de bookings/addons guardan ahí sus propiedades.
+4. Añadir validación antes del email:
+   - Producto existe.
+   - Variación existe.
+   - Stock disponible.
+   - Booking/slot sigue disponible si el plugin permite comprobarlo.
+5. Fallback controlado:
+   - Si no se puede restaurar exacto, no prometer carrito recuperado exacto.
+   - Enviar a producto/tienda o registrar como no recuperable.
+   - Mostrar motivo en admin.
+
+### MVP recomendado
+
+- Quitar polling JS.
+- Activar captura por eventos + debounce.
+- Confirmar hooks server-side de checkout clásico y Blocks.
+- Guardar snapshot completo preservando `variation` y `cart_item_data`.
+- Restaurar usando `add_to_cart()` con datos completos.
+- Añadir validación básica de producto/variación/stock antes de email.
+
+### Fuera del MVP
+
+- Adaptadores avanzados específicos para cada plugin de bookings/addons.
+- UI nueva de compatibilidad por plugin.
+- Refactor completo de repositorios.
+- Release pública.
+
+### Casos límite obligatorios
+
+- Producto simple.
+- Producto variable con talla/color.
+- Producto con atributos personalizados.
+- WooCommerce Bookings.
+- Producto con addons/metadatos de terceros.
+- Producto eliminado.
+- Variación eliminada.
+- Sin stock.
+- Booking/slot no disponible.
+- Checkout clásico.
+- Checkout Blocks.
+- Usuario invitado.
+- Usuario logueado.
+
+## Planes operativos con códigos
+
+Usar esta sección cuando exista un plan por bloques tipo `A1`, `B1`, `QA1`, `R1`, `F1` o similar.
+
+### Plan inicial
+
+| Código | Nombre | Estado | Prioridad | Qué contiene | Archivos probables o áreas | Validación prevista/realizada | Bloqueos/dependencias |
+|---|---|---|---|---|---|---|---|
+| M1 | Memoria operativa inicial | hecho | alta | Crear `_dev/` mínimo y registrar estado básico | `_dev/` | Archivos creados y `git diff --check` | Ninguno |
+| G1 | Rama dev segura | hecho | alta | Crear/publicar rama de trabajo `wcrDev` | Git del plugin | Rama local/remota `wcrDev` confirmada | Ninguno |
+| A1 | Auditoría completa | hecho | alta | Revisar arquitectura, seguridad, QA documental y release | `includes/`, `assets/`, docs, workflow | Informes de subagentes consolidados | Ninguno |
+| RP1 | Replanteamiento ligero | hecho | alta | Especificar nuevo enfoque ligero de captura y restauración robusta | `_dev/roadmap.md`, `_dev/decisiones.md` | Memoria actualizada | No toca código |
+| P1 | Plan producción | hecho | alta | Plan de ajustes, tests, release, ZIP y deploy seguro | `_dev/plan-produccion.md` | Plan creado | No toca código |
+| F1 | Hooks de captura | pendiente | alta | Confirmar y corregir si faltan hooks de captura clásica/Blocks | `includes/checkout/`, `includes/class-plugin.php` | QA captura clásica/Blocks | Requiere permiso para código |
+| F2 | Captura ligera sin polling | pendiente | alta | Reemplazar observación frecuente por eventos/debounce y server-side first | `assets/js/blocks-checkout-capture.js`, `includes/checkout/` | Medir peticiones y validar captura | Requiere F1 |
+| F3 | Snapshot completo compatible | pendiente | alta | Preservar `variation`, `cart_item_data` y metadatos de terceros | repositorio/carrito/recovery | QA simple, variable, booking, addons | Requiere diseño técnico cerrado |
+| F4 | Validación pre-email y fallback | pendiente | media | Validar restaurabilidad antes de enviar recovery | scheduler/email/recovery/admin | QA casos no recuperables | Requiere F3 |
+| S1 | Endurecimiento PII/tokens | pendiente | alta | Cifrado/HMAC/token/rate limit/updater | repositorios, recovery, updater, AJAX | Revisión seguridad + QA | Requiere decisión técnica |
+| QA1 | QA funcional inicial | pendiente | alta | Validar captura, abandono, emails, recovery y pedidos pendientes | WordPress/WooCommerce local o staging | Checklist QA sin alterar producción | Requiere entorno y permiso |
+| R1 | Preparación release | pendiente | alta | Alinear versión/docs/workflow/ZIP | `readme.txt`, `DOCUMENTATION.md`, workflow | ZIP limpio + checklist | Requiere QA y seguridad |
+
+## Futuro
+
+- Crear adaptadores por plugin si hay demanda real: WooCommerce Bookings, Product Add-ons, Bundles/Composite.
+- Evaluar mejora visual del backend en fase separada.
+- Separar gradualmente `WCCR_Cart_Repository` si se toca esa zona por cambios funcionales.
+
+## Bloqueado
+
+- Release bloqueada hasta resolver versión, documentación, workflow, QA y seguridad.
+- Cambios de código requieren permiso explícito y mantener rama `wcrDev`.
+- Implementar replanteamiento requiere diseño técnico antes de desarrollo.
+
+## Descartado
+
+- No mantener polling JS como estrategia principal si se replantea el plugin.
+- No prometer recuperación exacta si el carrito no puede reconstruirse con sus propiedades originales.
+- No se harán cambios de código dentro de esta especificación.
+- No se hará commit, push adicional, release ni deploy dentro de esta especificación.
+
+## Hecho
+
+- M1 completado: memoria operativa inicial creada.
+- G1 completado: rama `wcrDev` creada y publicada.
+- A1 completado: auditoría completa de lectura ejecutada y consolidada.
+- RP1 completado: replanteamiento funcional/técnico documentado en `_dev/`.

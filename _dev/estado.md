@@ -1,0 +1,61 @@
+# Estado del plugin
+
+## Última actualización
+
+2026-10-06
+
+## Resumen humano
+
+Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Estado general
+
+Auditado con replanteamiento definido. No listo para release hasta resolver captura ligera, snapshot/restauración robusta, QA funcional, seguridad y documentación/versionado.
+
+## Hecho
+
+- Plugin objetivo identificado: `WooCommerce-Cart-Recovery`.
+- Ruta confirmada: `app/public/wp-content/plugins/WooCommerce-Cart-Recovery`.
+- Repo Git propio confirmado dentro del plugin.
+- Rama actual confirmada: `wcrDev`.
+- Archivo principal confirmado: `woocommerce-cart-recovery.php`.
+- Versión del plugin confirmada en cabecera y constante: `0.1.48`.
+- Text domain confirmado: `vfwoo_woocommerce-cart-recovery`.
+- Requisitos declarados: WordPress `6.7+`, PHP `8.1+`, WooCommerce `9.0+`.
+- Memoria operativa `_dev/` creada desde templates base.
+- Auditoría completa de arquitectura, seguridad, QA documental y release ejecutada en solo lectura.
+- Replanteamiento documentado: server-side first, JS sin polling, snapshot completo y fallback para carritos no recuperables.
+- Plan interno de producción creado: `_dev/plan-produccion.md`.
+- Plan de replanteamiento por fases y pruebas preparado en `_dev/plan-replanteamiento.md`; pendiente de validar decisiones funcionales.
+
+## En curso
+
+- Definición del siguiente bloque de implementación, pendiente de permiso.
+
+## Bloqueado
+
+- Release bloqueada por desalineación documental: plugin `0.1.48`, `Stable tag: 0.1.34`, `DOCUMENTATION.md` versión `0.1.45`.
+- QA funcional no ejecutado.
+- Seguridad PII/updater requiere correcciones o decisión antes de publicar.
+- Posible desajuste entre hooks documentados y hooks registrados para captura clásica/Blocks pendiente de validar.
+- Replanteamiento requiere diseño técnico y permisos antes de tocar código.
+- El replanteamiento se ha ampliado: sesión temporal WooCommerce como fuente viva, copia persistente mientras la sesión existe, comprobación de compras posteriores y restauración fiel de líneas variables. Compra parcial y compatibilidad concreta quedan pendientes de decisión.
+- La limpieza periódica de sesiones/copias antiguas queda registrada como opción de roadmap, pendiente de definir retención.
+
+## Próximo paso recomendado
+
+- Ejecutar `F1`: confirmar/corregir hooks de captura.
+- Después ejecutar `F2`: captura ligera sin polling.
+- Después ejecutar `F3`: snapshot completo compatible con variaciones, bookings y addons.
+- Usar `_dev/plan-produccion.md` como checklist antes de publicar.
+
+## No volver a investigar
+
+- El plugin vive en `app/public/wp-content/plugins/WooCommerce-Cart-Recovery`.
+- El repo remoto confirmado es `https://github.com/22MW/WooCommerce-Cart-Recovery.git`.
+- La rama de trabajo creada y activa es `wcrDev`.
+- El archivo principal confirmado es `woocommerce-cart-recovery.php`.
+- La versión actual confirmada en cabecera y constante es `0.1.48`.
+- No guardar tokens, credenciales ni secretos en `_dev/`.
+- `_dev/` no debe entrar en ZIP, release ni deploy público.
+- El replanteamiento aprobado como dirección: reducir JS/polling y restaurar carritos con datos completos, no solo producto/cantidad.

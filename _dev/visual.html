@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WooCommerce Cart Recovery - Replanteamiento</title>
+  <style>
+    :root { color-scheme: light; --ok: #12805c; --warn: #a15c00; --bad: #b42318; --bg: #f6f7f9; --card: #ffffff; --text: #1f2937; --muted: #667085; --line: #d0d5dd; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+    main { max-width: 1120px; margin: 0 auto; padding: 32px 20px; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: 32px; }
+    h2 { margin: 0 0 14px; font-size: 18px; }
+    p { margin: 0 0 10px; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+    .wide { grid-column: span 3; }
+    .badge { display: inline-block; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+    .ok { color: var(--ok); background: #ecfdf3; }
+    .warn { color: var(--warn); background: #fffaeb; }
+    .bad { color: var(--bad); background: #fef3f2; }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin: 6px 0; }
+    .areas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .area { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #fff; }
+    .checklist li { list-style: none; margin-left: -20px; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } .wide { grid-column: span 1; } .areas { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>WooCommerce Cart Recovery</h1>
+      <p class="muted">Última actualización: 2026-06-24</p>
+      <span class="badge warn">Estado: replanteamiento definido</span>
+    </header>
+
+    <section class="grid">
+      <article class="card wide">
+        <h2>Resumen humano</h2>
+        <p>El plugin se replantea para ser más ligero en checkout y más fiable al recuperar carritos con variaciones, bookings, addons y metadatos de terceros.</p>
+        <p class="muted">Versión: 0.1.48 · Rama: wcrDev · Siguiente bloque: F1 hooks de captura</p>
+      </article>
+
+      <article class="card">
+        <h2>Urgente</h2>
+        <ul>
+          <li>Confirmar hooks de captura clásica y Blocks.</li>
+          <li>Eliminar estrategia de polling JS como vía principal.</li>
+          <li>Preservar `variation` y `cart_item_data`.</li>
+          <li>Definir fallback si el carrito no se puede restaurar exacto.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Recomendado</h2>
+        <ul>
+          <li>Server-side first.</li>
+          <li>JS solo por eventos con debounce.</li>
+          <li>Snapshot completo en abandono/primer email.</li>
+          <li>Validación pre-email de restaurabilidad.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Futuro</h2>
+        <ul>
+          <li>Adaptadores para Bookings/Add-ons/Bundles si hay necesidad real.</li>
+          <li>Mejora visual del backend en fase separada.</li>
+          <li>Separar responsabilidades de repositorios.</li>
+        </ul>
+      </article>
+
+      <article class="card wide">
+        <h2>Áreas</h2>
+        <div class="areas">
+          <div class="area"><strong>Funcional</strong><br><span class="badge warn">Replanteado</span></div>
+          <div class="area"><strong>Arquitectura</strong><br><span class="badge warn">Diseño pendiente</span></div>
+          <div class="area"><strong>Desarrollo</strong><br><span class="badge warn">Rama wcrDev</span></div>
+          <div class="area"><strong>QA</strong><br><span class="badge bad">No ejecutado</span></div>
+          <div class="area"><strong>Seguridad</strong><br><span class="badge warn">Endurecer</span></div>
+          <div class="area"><strong>Documentación</strong><br><span class="badge bad">Desalineada</span></div>
+          <div class="area"><strong>Release</strong><br><span class="badge bad">Bloqueada</span></div>
+          <div class="area"><strong>Comercial</strong><br><span class="badge warn">No revisado</span></div>
+        </div>
+      </article>
+
+      <article class="card wide">
+        <h2>Checklist QA humano</h2>
+        <ul class="checklist">
+          <li>[ ] Checkout clásico sin polling.</li>
+          <li>[ ] Checkout Blocks sin polling.</li>
+          <li>[ ] Producto simple.</li>
+          <li>[ ] Producto variable talla/color.</li>
+          <li>[ ] Producto con `cart_item_data` personalizado.</li>
+          <li>[ ] WooCommerce Bookings.</li>
+          <li>[ ] Product Add-ons o equivalente.</li>
+          <li>[ ] Producto eliminado/sin stock.</li>
+          <li>[ ] Booking/slot no disponible.</li>
+          <li>[ ] Fallback cuando no se puede restaurar exacto.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Riesgos abiertos</h2>
+        <ul>
+          <li>Captura incompleta si faltan hooks.</li>
+          <li>JS pesado si se mantiene polling.</li>
+          <li>Restauración incompleta si se pierde `cart_item_data`.</li>
+          <li>Release sigue bloqueada.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Últimas decisiones</h2>
+        <ul>
+          <li>Replanteamiento documentado solo en `_dev/`.</li>
+          <li>No tocar código en esta fase.</li>
+          <li>No prometer recuperación exacta si no es verificable.</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <h2>Próximo paso</h2>
+        <p>Ejecutar F1: revisar y corregir hooks de captura. Después F2/F3.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
