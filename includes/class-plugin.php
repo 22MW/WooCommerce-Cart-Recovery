@@ -38,7 +38,9 @@ final class WCCR_Plugin
 		$pending_detector     = new WCCR_Pending_Order_Detector($cart_repository, $locale_resolver, $settings_repository, $exclusion_service);
 		$coupon_service       = new WCCR_Coupon_Service();
 		$email_renderer       = new WCCR_Email_Renderer($coupon_service);
-		$email_scheduler      = new WCCR_Email_Scheduler($cart_repository, $email_log_repository, $settings_repository, $email_eligibility, $coupon_service, $email_renderer, $recovery_service, $audit_logger);
+		$email_scheduler      = new WCCR_Email_Scheduler($email_log_repository, $settings_repository, $coupon_service, $email_renderer, $recovery_service, $audit_logger);
+		$purchase_checker     = new WCCR_Purchase_Checker($cart_repository);
+		$recovery_scheduler   = new WCCR_Recovery_Scheduler($cart_repository, $email_log_repository, $settings_repository, $email_eligibility, $email_scheduler, $purchase_checker);
 		$detector             = new WCCR_Abandoned_Cart_Detector($cart_repository, $settings_repository);
 		$cleanup_service      = new WCCR_Cleanup_Service($cart_repository, $email_log_repository, $stats_repository, $settings_repository, $audit_logger);
 		$stats_service        = new WCCR_Stats_Service($cart_repository, $email_log_repository, $stats_repository);
@@ -49,7 +51,7 @@ final class WCCR_Plugin
 		);
 		$checkout->register_hooks();
 
-		$settings_page = new WCCR_Settings_Page($settings_repository, $locale_resolver, $exclusion_translation_service, $detector, $email_scheduler, $pending_detector);
+		$settings_page = new WCCR_Settings_Page($settings_repository, $locale_resolver, $exclusion_translation_service, $detector, $recovery_scheduler, $pending_detector);
 		$settings_page->register_hooks();
 
 		$admin = new WCCR_Admin_Menu(
@@ -62,17 +64,23 @@ final class WCCR_Plugin
 		$recovery_service->init();
 		$pending_detector->register_hooks();
 
+		$purchase_checker->register_hooks();
+		$recovery_scheduler->register_hooks();
+		(new WCCR_Unsubscribe($cart_repository))->register_hooks();
+		(new WCCR_Privacy($cart_repository, $email_log_repository))->register_hooks();
+
 		add_action('wccr_detect_abandoned_carts', array($detector, 'run'));
 		add_action('wccr_sync_unpaid_orders', array($pending_detector, 'sync_stale_pending_orders'));
-		add_action('wccr_process_recovery_queue', array($email_scheduler, 'process_queue'));
 		add_action('wccr_cleanup_old_data', array($cleanup_service, 'run'));
 
-		add_action('wccr_cart_recovered', static function (int $cart_id) use ($email_log_repository, $coupon_service): void {
-			$codes = $email_log_repository->get_all_coupon_codes_for_cart($cart_id);
+		$revoke_case_coupons = static function ($cart_id) use ($email_log_repository, $coupon_service): void {
+			$codes = $email_log_repository->get_all_coupon_codes_for_cart(absint($cart_id));
 			if ($codes) {
 				$coupon_service->revoke_coupons($codes);
 			}
-		});
+		};
+		add_action('wccr_cart_recovered', $revoke_case_coupons, 10, 1);
+		add_action('wccr_case_closed', $revoke_case_coupons, 10, 1);
 
 		// Re-check recurring actions only in wp-admin, never on storefront requests.
 		add_action('admin_init', array('WCCR_Action_Scheduler', 'ensure_recurring_actions'));

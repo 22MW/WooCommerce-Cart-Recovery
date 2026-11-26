@@ -147,6 +147,10 @@ final class WCCR_Pending_Order_Detector
 			return 'skipped';
 		}
 
+		if (WCCR_Unsubscribe::is_unsubscribed($email)) {
+			return 'skipped';
+		}
+
 		$name   = trim(trim((string) $order->get_billing_first_name()) . ' ' . trim((string) $order->get_billing_last_name()));
 		$locale = $order->get_meta('_wccr_locale', true);
 		$locale = is_string($locale) && '' !== $locale ? sanitize_text_field($locale) : sanitize_text_field($this->locale_resolver->resolve_locale($user_id));
@@ -245,18 +249,7 @@ final class WCCR_Pending_Order_Detector
 	 */
 	private function get_order_items_snapshot(WC_Order $order): array
 	{
-		$items = array();
-
-		foreach ($order->get_items() as $item) {
-			$items[] = array(
-				'product_id'   => absint($item->get_product_id()),
-				'variation_id' => absint($item->get_variation_id()),
-				'quantity'     => absint($item->get_quantity()),
-				'cart_item'    => array(),
-			);
-		}
-
-		return $items;
+		return WCCR_Order_Snapshot_Builder::from_order($order);
 	}
 
 	/**

@@ -11,7 +11,7 @@ final class WCCR_Settings_Page
 		private WCCR_Locale_Resolver_Manager $locale_resolver,
 		private WCCR_Exclusion_Translation_Service $exclusion_translation_service,
 		private WCCR_Abandoned_Cart_Detector $detector,
-		private WCCR_Email_Scheduler $email_scheduler,
+		private WCCR_Recovery_Scheduler $recovery_scheduler,
 		private WCCR_Pending_Order_Detector $pending_order_detector
 	) {}
 
@@ -189,7 +189,7 @@ final class WCCR_Settings_Page
 
 		$this->detector->run();
 		$this->pending_order_detector->sync_stale_pending_orders();
-		$this->email_scheduler->process_queue();
+		$this->recovery_scheduler->process_due_now();
 
 		add_settings_error('wccr_settings', 'wccr_run_done', __('Recovery detector and email queue executed manually.', 'vfwoo_woocommerce-cart-recovery'), 'updated');
 	}

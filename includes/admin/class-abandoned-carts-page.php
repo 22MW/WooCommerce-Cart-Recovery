@@ -358,6 +358,8 @@ final class WCCR_Abandoned_Carts_Page
 				$this->build_meta_item(__('Abandoned cart created', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['abandoned_at_gmt'] ?? ''))),
 				'order' === ($cart['primary_source'] ?? '') ? $this->build_meta_item(__('Order date', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['created_at_gmt'] ?? ''))) : null,
 				$this->build_meta_item(__('Last update', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['updated_at_gmt'] ?? ''))),
+				! empty($cart['next_email_at_gmt']) ? $this->build_meta_item(__('Next email', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) $cart['next_email_at_gmt'])) : null,
+				'' !== (string) ($cart['closed_reason'] ?? '') ? $this->build_meta_item(__('Closed because', 'vfwoo_woocommerce-cart-recovery'), $this->get_closed_reason_label((string) $cart['closed_reason'])) : null,
 			)
 		);
 
@@ -577,6 +579,22 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
+	 * Return a translated reason for closed cases.
+	 */
+	private function get_closed_reason_label(string $reason): string
+	{
+		$labels = array(
+			'purchased'        => __('Bought before abandoning', 'vfwoo_woocommerce-cart-recovery'),
+			'partial_purchase' => __('Bought part of the cart', 'vfwoo_woocommerce-cart-recovery'),
+			'unsubscribed'     => __('Customer unsubscribed', 'vfwoo_woocommerce-cart-recovery'),
+			'send_failed'      => __('Email could not be sent (3 attempts)', 'vfwoo_woocommerce-cart-recovery'),
+			'not_recoverable'  => __('Cart cannot be recovered', 'vfwoo_woocommerce-cart-recovery'),
+		);
+
+		return $labels[$reason] ?? $reason;
+	}
+
+	/**
 	 * Return a translated status label.
 	 */
 	private function get_status_label(string $status): string
@@ -586,6 +604,7 @@ final class WCCR_Abandoned_Carts_Page
 			'abandoned' => __('Abandoned', 'vfwoo_woocommerce-cart-recovery'),
 			'clicked'   => __('Clicked', 'vfwoo_woocommerce-cart-recovery'),
 			'recovered' => __('Recovered', 'vfwoo_woocommerce-cart-recovery'),
+			'closed'    => __('Closed', 'vfwoo_woocommerce-cart-recovery'),
 		);
 
 		return $labels[$status] ?? $status;

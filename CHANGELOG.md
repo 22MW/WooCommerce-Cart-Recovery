@@ -4,6 +4,51 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## [0.2.5] - 2026-11-26
+
+v2 phases 2–6 (rebuild). Not released yet: pending QA in Local (`tests/qa-checklist.md`).
+
+### Phase 2 · Exact scheduling (no more pile-up of scheduled actions)
+
+- Each recovery email is now one single Action Scheduler action (`wccr_send_step`) at its exact time; at most one pending action per case.
+- Recurring jobs reduced to: detector every 15 min, unpaid-order sync every 15 min, daily cleanup. The every-minute queue (`wccr_process_recovery_queue`) is removed on upgrade.
+- Detector repairs cases without a scheduled action (imports, upgrades, lost actions). Cases abandoned more than 30 days ago are never started (`wccr_max_case_age_days`).
+- Finished plugin actions are purged after 7 days (`wccr_action_retention_days`).
+- Per-case lock prevents double sends between "Run now" and scheduled actions.
+- Fixed: the queue no longer stalls after 200 finished carts (finished cases are flagged `sequence_done`).
+- Admin shows "Next email" and the closing reason; notice recommending a real server cron.
+
+### Phase 3 · Purchase check and partial purchase
+
+- Paid orders (processing, completed, on-hold) close the buyer's open cases immediately; one `wc_get_orders()` safety check runs before each email.
+- Full purchase → recovered (or closed as `purchased` if the cart was never abandoned).
+- Partial purchase → only remaining lines are kept; one final reminder without coupon after 24 h, or the case is closed if the remainder is under 10 (`wccr_partial_min_remaining`).
+- Different products or earlier orders do not stop the sequence.
+
+### Phase 4 · Per-line snapshot and exact restore
+
+- Cart lines are saved as portable snapshots: product, variation, chosen attributes, quantity, safe `cart_item_data` (bookings, add-ons) and line value. WooCommerce internals, objects and stale `_booking_id` are dropped. Legacy payloads are upgraded on read.
+- Imported/linked orders keep chosen attributes of "any" variations.
+- Restore passes variation attributes and extra data to `add_to_cart()`, never empties the current cart, skips lines already in the cart, does not duplicate on a second click, and lists unavailable products with links.
+
+### Phase 5 · Light capture
+
+- Checkout Blocks: no plugin JavaScript; capture via `woocommerce_store_api_cart_update_customer_from_request` (old script available with `wccr_blocks_js_fallback`).
+- Classic checkout: tiny script that sends the email once on change.
+- Server-side capture on cart updates once the email is known; writes only when email/name/lines/total change.
+- Public AJAX endpoint rate limited (10/min per session, `wccr_capture_rate_limit`).
+
+### Phase 6 · Emails, unsubscribe and privacy
+
+- Unsubscribe link in every email (`{unsubscribe_link}` placeholder, footer link and `List-Unsubscribe` header). Unsubscribed emails are never captured, imported or emailed again.
+- Coupon is deleted if the send fails; failed sends retry after 15 min, 1 h and 6 h, then the case is closed (`send_failed`).
+- Coupons are revoked when a case is closed.
+- WordPress privacy exporter/eraser and suggested privacy policy text.
+
+### Developer
+
+- New unit tests for line snapshots and the partial-purchase rule (16 tests).
+
 ## [0.2.0] - 2026-11-26
 
 v2 phase 1: clean base.

@@ -6,7 +6,7 @@ final class WCCR_Installer
 	/**
 	 * Database schema/data version. Bump it whenever tables or migrations change.
 	 */
-	public const DB_VERSION = '0.2.0';
+	public const DB_VERSION = '0.2.1';
 
 	/**
 	 * Run activation tasks: create tables and schedule recurring actions.
@@ -108,11 +108,18 @@ final class WCCR_Installer
 				recovered_at_gmt DATETIME NULL,
 				recovered_order_id BIGINT UNSIGNED NULL,
 				recovered_total DECIMAL(18,4) NULL,
+				next_email_at_gmt DATETIME NULL,
+				sequence_done TINYINT(1) NOT NULL DEFAULT 0,
+				final_reminder TINYINT(1) NOT NULL DEFAULT 0,
+				closed_reason VARCHAR(30) NOT NULL DEFAULT '',
+				pending_lines LONGTEXT NULL,
 				created_at_gmt DATETIME NOT NULL,
 				updated_at_gmt DATETIME NOT NULL,
 				PRIMARY KEY (id),
 				KEY session_key (session_key),
 				KEY status_activity (status, last_activity_gmt),
+				KEY queue_state (status, sequence_done, next_email_at_gmt),
+				KEY user_id (user_id),
 				KEY email_hash (email_hash),
 				KEY linked_order_id (linked_order_id)
 			) {$charset_collate};"
@@ -173,6 +180,11 @@ final class WCCR_Installer
 
 		if (version_compare($current, '0.2.0', '<')) {
 			self::migrate_0200_one_off_fixes();
+		}
+
+		if (version_compare($current, '0.2.1', '<')) {
+			// Drop the old every-minute recurring actions; install() re-creates the new schedule.
+			WCCR_Action_Scheduler::unschedule_all_actions();
 		}
 	}
 

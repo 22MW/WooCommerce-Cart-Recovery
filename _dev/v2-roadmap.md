@@ -81,6 +81,8 @@ Así, un caso terminado **sale de la cola**.
 
 ## 2. Roadmap por fases (con pruebas de cada una)
 
+> **Estado 26/11/2026:** fases 1-6 hechas en código en la rama `wcrV2` (v0.2.5). Fase 7 (QA en Local) pendiente: checklist en `tests/qa-checklist.md`. Cambio respecto al plan: en la fase 2 cada carrito tiene **una sola acción pendiente** (su siguiente email), no las 3 a la vez.
+
 Regla: **no se pasa a la siguiente fase sin que pasen las pruebas de la actual.** Cada fase acaba en una versión 0.2.x instalable en tu Local.
 
 ### Fase 1 · Base limpia (0.2.0) · 1-2 días

@@ -8,12 +8,14 @@
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
 
-## Actualización 2026-11-26 · v2 fase 1
+## Actualización 2026-11-26 · v2 fases 1-6 en código
 
 - Elegida la opción B (rediseño v2). Plan: `_dev/v2-rediseno.md` y `_dev/v2-roadmap.md`.
-- Rama nueva `wcrV2` (desde `wcrDev`) para el desarrollo v2. `wcrDev` queda intacta hasta validar.
-- Fase 1 «base limpia» hecha en código (v0.2.0): instalador por versión de BD, sin trabajo en cada visita, hook de desactivación, declaración HPOS, PHPUnit y ZIP sin `_dev/`/`tests/`.
-- Pendiente: pruebas de la fase 1 en Local (lista en `_dev/v2-roadmap.md`, fase 1). Después, fase 2 (tareas exactas).
+- Rama `wcrV2` (desde `wcrDev`). `wcrDev` queda intacta hasta validar.
+- v0.2.0: fase 1 (base limpia). v0.2.5: fases 2-6 (tareas exactas, compra y compra parcial, copia por línea y recuperación exacta, captura ligera, baja/reintentos/privacidad).
+- Tests unitarios: 16/16. No probado aún en WordPress real.
+- Pendiente: QA en Local con `tests/qa-checklist.md` (fase 7). Después, fase 8: .pot/.mo, readme.txt, DOCUMENTATION.md, merge y release 1.0.
+- Riesgo a vigilar en QA: captura en checkout de bloques sin JS (si falla, filtro `wccr_blocks_js_fallback`). Bookings: probar con el plugin real.
 
 ## Estado general
 

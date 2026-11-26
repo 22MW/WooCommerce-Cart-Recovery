@@ -19,6 +19,24 @@ final class WCCR_Admin_Menu
 	{
 		add_action('admin_menu', array($this, 'register_menu'));
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
+		add_action('admin_notices', array($this, 'maybe_render_cron_notice'));
+	}
+
+	/**
+	 * Recommend a real server cron so reminders do not depend on site visits.
+	 */
+	public function maybe_render_cron_notice(): void
+	{
+		$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+		if ('wccr-cart-recovery' !== $page || ! current_user_can('manage_woocommerce')) {
+			return;
+		}
+
+		if (defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) {
+			return;
+		}
+
+		echo '<div class="notice notice-info"><p>' . esc_html__('Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. "wp action-scheduler run") and set DISABLE_WP_CRON to true in wp-config.php.', 'vfwoo_woocommerce-cart-recovery') . '</p></div>';
 	}
 
 	/**

@@ -94,20 +94,17 @@ final class WCCR_Recovery_Service
 			WC()->session->set('wccr_recovered_cart_id', $cart_id);
 		}
 
-		$payload = json_decode((string) $cart['cart_payload'], true);
-		if (! is_array($payload)) {
+		$lines = WCCR_Line_Snapshot::normalize_all(json_decode((string) $cart['cart_payload'], true));
+		if (empty($lines)) {
 			return;
 		}
 
-		WC()->cart->empty_cart();
-		foreach ($payload as $item) {
-			WC()->cart->add_to_cart(
-				absint($item['product_id'] ?? 0),
-				max(1, absint($item['quantity'] ?? 1)),
-				absint($item['variation_id'] ?? 0),
-				array(),
-				is_array($item['cart_item'] ?? null) ? $item['cart_item'] : array()
-			);
+		$already_restored = absint(WC()->session ? WC()->session->get('wccr_restored_cart_id', 0) : 0) === $cart_id;
+		if (! $already_restored) {
+			$this->restore_lines($lines);
+			if (WC()->session) {
+				WC()->session->set('wccr_restored_cart_id', $cart_id);
+			}
 		}
 
 		if ($coupon && ! WC()->cart->has_discount($coupon)) {
@@ -122,7 +119,10 @@ final class WCCR_Recovery_Service
 		// Persist session to DB before redirect so guest/incognito users retain the cart.
 		$this->persist_session();
 
-		$this->cart_repository->mark_clicked($cart_id, $step);
+		// A closed case (e.g. after the final reminder) can still restore the cart, but stays closed.
+		if ('closed' !== (string) ($cart['status'] ?? '')) {
+			$this->cart_repository->mark_clicked($cart_id, $step);
+		}
 		if ($step > 0) {
 			$this->email_log_repository->mark_step_clicked($cart_id, $step);
 		}
@@ -130,6 +130,68 @@ final class WCCR_Recovery_Service
 		do_action('wccr_cart_recovery_clicked', $cart_id);
 		wp_safe_redirect(wc_get_checkout_url());
 		exit;
+	}
+
+	/**
+	 * Add each saved line back with its variation attributes and extra data.
+	 *
+	 * - Lines already in the cart are not added twice (the customer keeps what they have).
+	 * - Lines that cannot be added (deleted, out of stock, booking slot taken) are listed in a notice
+	 *   with a link to the product, instead of pretending the cart was fully recovered.
+	 *
+	 * @param array<int, array<string, mixed>> $lines v2 snapshot lines.
+	 */
+	private function restore_lines(array $lines): void
+	{
+		$missing = array();
+
+		foreach ($lines as $line) {
+			$product_id   = absint($line['product_id']);
+			$variation_id = absint($line['variation_id']);
+			$variation    = is_array($line['variation']) ? $line['variation'] : array();
+			$extra        = is_array($line['extra']) ? $line['extra'] : array();
+			$product      = wc_get_product($variation_id ?: $product_id);
+
+			if (! $product instanceof WC_Product || ! $product->is_purchasable() || ! $product->is_in_stock()) {
+				$missing[] = $product_id;
+				continue;
+			}
+
+			$cart_key = WC()->cart->generate_cart_id($product_id, $variation_id, $variation, $extra);
+			if (WC()->cart->find_product_in_cart($cart_key)) {
+				continue;
+			}
+
+			$added = WC()->cart->add_to_cart($product_id, absint($line['quantity']), $variation_id, $variation, $extra);
+			if (! $added) {
+				$missing[] = $product_id;
+			}
+		}
+
+		$this->notify_missing_lines($missing);
+	}
+
+	/**
+	 * Tell the customer which products could not be restored, with links to choose them again.
+	 *
+	 * @param int[] $product_ids Product IDs.
+	 */
+	private function notify_missing_lines(array $product_ids): void
+	{
+		if (empty($product_ids) || ! function_exists('wc_add_notice')) {
+			return;
+		}
+
+		$links = array();
+		foreach (array_unique($product_ids) as $product_id) {
+			$product = wc_get_product($product_id);
+			if ($product instanceof WC_Product) {
+				$links[] = '<a href="' . esc_url($product->get_permalink()) . '">' . esc_html($product->get_name()) . '</a>';
+			}
+		}
+
+		$message = __('Some products from your saved cart are no longer available as they were. You can choose them again here:', 'vfwoo_woocommerce-cart-recovery');
+		wc_add_notice($message . ' ' . ($links ? implode(', ', $links) : ''), 'notice');
 	}
 
 	/**

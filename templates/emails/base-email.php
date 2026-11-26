@@ -92,3 +92,9 @@ $text_align = is_rtl() ? 'right' : 'left';
 </table>
 
 <p><small><?php echo esc_html($site_name); ?></small></p>
+<?php if (! empty($unsubscribe_url)) : ?>
+<p style="margin-top:24px;font-size:12px;color:#777;text-align:center;">
+	<?php esc_html_e('You received this reminder because you started an order at our store.', 'vfwoo_woocommerce-cart-recovery'); ?>
+	<a href="<?php echo esc_url($unsubscribe_url); ?>" style="color:#777;"><?php esc_html_e('Do not send me more reminders', 'vfwoo_woocommerce-cart-recovery'); ?></a>
+</p>
+<?php endif; ?>

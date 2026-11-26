@@ -17,7 +17,7 @@ final class WCCR_Email_Renderer
 	 * @param array<string, mixed> $step_settings Step settings.
 	 * @return array{subject:string,message:string}
 	 */
-	public function render(array $cart, array $step_settings, string $recovery_url, ?string $coupon_code): array
+	public function render(array $cart, array $step_settings, string $recovery_url, ?string $coupon_code, string $unsubscribe_url = ''): array
 	{
 		$site_name      = get_bloginfo('name');
 		$customer_name  = $this->get_customer_name($cart);
@@ -50,7 +50,8 @@ final class WCCR_Email_Renderer
 					$coupon_label,
 					$cart_total,
 					$site_name,
-					$customer_name
+					$customer_name,
+					$unsubscribe_url
 				),
 				'html'
 			),
@@ -121,7 +122,7 @@ final class WCCR_Email_Renderer
 	 */
 	private function get_cart_items(array $cart, ?WC_Order $order): array
 	{
-		if ($order) {
+		if ($order && empty($cart['pending_lines'])) {
 			return $this->get_order_items($order);
 		}
 
@@ -163,14 +164,11 @@ final class WCCR_Email_Renderer
 	 */
 	private function get_payload_items(array $cart): array
 	{
-		$payload = json_decode((string) ($cart['cart_payload'] ?? ''), true);
-		if (! is_array($payload)) {
-			return array();
-		}
+		$payload = WCCR_Line_Snapshot::normalize_all(json_decode((string) ($cart['cart_payload'] ?? ''), true));
 
 		$items = array();
 		foreach ($payload as $item) {
-			$email_item = $this->build_payload_item(is_array($item) ? $item : array(), (string) ($cart['currency'] ?? ''));
+			$email_item = $this->build_payload_item($item, (string) ($cart['currency'] ?? ''));
 			if (! empty($email_item)) {
 				$items[] = $email_item;
 			}
@@ -192,15 +190,14 @@ final class WCCR_Email_Renderer
 			return array();
 		}
 
-		$quantity  = max(1, absint($item['quantity'] ?? 1));
-		$cart_item = isset($item['cart_item']) && is_array($item['cart_item']) ? $item['cart_item'] : array();
+		$quantity = max(1, absint($item['quantity'] ?? 1));
 
 		return array(
 			'name'     => $product->get_name(),
 			'image'    => $product->get_image(array(48, 48)),
-			'meta'     => $this->get_payload_item_meta($cart_item, $product),
+			'meta'     => $this->get_payload_item_meta($item, $product),
 			'quantity' => $quantity,
-			'total'    => $this->get_payload_item_total($cart_item, $product, $quantity, $currency),
+			'total'    => $this->get_payload_item_total($item, $product, $quantity, $currency),
 		);
 	}
 
@@ -235,7 +232,10 @@ final class WCCR_Email_Renderer
 			return '';
 		}
 
-		return wc_get_formatted_variation($product, true, false, true);
+		// Prefer the attributes the customer chose (needed for "any size/colour" variations).
+		$variation = is_array($cart_item['variation'] ?? null) ? array_filter($cart_item['variation'], 'strlen') : array();
+
+		return wc_get_formatted_variation(! empty($variation) ? $variation : $product, true, false, true);
 	}
 
 	/**
@@ -245,11 +245,10 @@ final class WCCR_Email_Renderer
 	 */
 	private function get_payload_item_total(array $cart_item, WC_Product $product, int $quantity, string $currency): string
 	{
-		$line_total = isset($cart_item['line_total']) ? (float) $cart_item['line_total'] : null;
-		$line_tax   = isset($cart_item['line_tax']) ? (float) $cart_item['line_tax'] : null;
+		$line_total = (float) ($cart_item['line_total'] ?? 0);
 
-		if (null !== $line_total) {
-			return wc_price($line_total + ($line_tax ?? 0), array('currency' => $currency));
+		if ($line_total > 0) {
+			return wc_price($line_total, array('currency' => $currency));
 		}
 
 		return wc_price((float) $product->get_price() * $quantity, array('currency' => $currency));
@@ -288,10 +287,10 @@ final class WCCR_Email_Renderer
 	/**
 	 * Replace supported template variables in subject/body strings.
 	 */
-	private function replace_template_variables(string $template, string $recovery_url, ?string $coupon_code, string $coupon_label, string $cart_total, string $site_name, string $customer_name): string
+	private function replace_template_variables(string $template, string $recovery_url, ?string $coupon_code, string $coupon_label, string $cart_total, string $site_name, string $customer_name, string $unsubscribe_url = ''): string
 	{
 		return str_replace(
-			array('{recovery_link}', '{coupon_code}', '{coupon_label}', '{cart_total}', '{site_name}', '{customer_name}'),
+			array('{recovery_link}', '{coupon_code}', '{coupon_label}', '{cart_total}', '{site_name}', '{customer_name}', '{unsubscribe_link}'),
 			array(
 				esc_url($recovery_url),
 				esc_html((string) $coupon_code),
@@ -299,6 +298,7 @@ final class WCCR_Email_Renderer
 				wp_kses_post($cart_total),
 				esc_html($site_name),
 				esc_html($customer_name),
+				esc_url($unsubscribe_url),
 			),
 			$template
 		);
