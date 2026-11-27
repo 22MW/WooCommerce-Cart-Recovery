@@ -69,8 +69,34 @@ final class WCCR_Unsubscribe
 		$cart    = $cart_id ? $this->cart_repository->find_by_id($cart_id) : null;
 		$hash    = $cart ? (string) ($cart['email_hash'] ?? '') : '';
 
+		// [TF 2026-11-27] Mostrar la página en el idioma del caso (es, ca...).
+		$locale = $cart ? (string) ($cart['locale'] ?? '') : '';
+		if ('' !== $locale) {
+			WCCR_Plugin_Locale_Switcher::switch_to_locale($locale);
+		}
+
 		if ('' === $hash || ! hash_equals(self::token($cart_id, $hash), $token)) {
 			wp_die(esc_html__('This unsubscribe link is not valid.', 'vfwoo_woocommerce-cart-recovery'), esc_html__('Unsubscribe', 'vfwoo_woocommerce-cart-recovery'), array('response' => 400));
+		}
+
+		// [TF 2026-11-27] Pedir confirmación: el clic en el enlace (GET) solo muestra un botón.
+		// Se da de baja al pulsar el botón (POST) o con el «one-click» estándar de los gestores de correo.
+		$is_post   = 'POST' === strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+		$confirmed = $is_post && (
+			! empty($_POST['wccr_confirm'])
+			|| (isset($_POST['List-Unsubscribe']) && 'One-Click' === wp_unslash($_POST['List-Unsubscribe']))
+		);
+
+		if (! $confirmed) {
+			nocache_headers();
+			$form  = '<p>' . esc_html__('Do you want to stop receiving reminders about your cart?', 'vfwoo_woocommerce-cart-recovery') . '</p>';
+			$form .= '<form method="post" action="' . esc_url(self::build_url($cart)) . '">';
+			$form .= '<input type="hidden" name="wccr_confirm" value="1">';
+			$form .= '<p><button type="submit" class="button button-large">' . esc_html__('Yes, do not send me more reminders', 'vfwoo_woocommerce-cart-recovery') . '</button></p>';
+			$form .= '</form>';
+			$form .= '<p><a href="' . esc_url(home_url('/')) . '">' . esc_html__('No, I want to keep receiving them', 'vfwoo_woocommerce-cart-recovery') . '</a></p>';
+
+			wp_die($form, esc_html__('Unsubscribe', 'vfwoo_woocommerce-cart-recovery'), array('response' => 200));
 		}
 
 		$this->suppress($hash);

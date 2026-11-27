@@ -134,6 +134,8 @@ final class WCCR_Cart_Repository
 			array(
 				'status'           => 'recovered',
 				'recovered_at_gmt' => gmdate('Y-m-d H:i:s'),
+				'next_email_at_gmt' => null, // [TF 2026-11-27] caso recuperado: sin próxima hora
+				'sequence_done'     => 1,
 				'updated_at_gmt'   => gmdate('Y-m-d H:i:s'),
 			),
 			array('id' => $id)
@@ -148,6 +150,8 @@ final class WCCR_Cart_Repository
 		$data = array(
 			'status'             => 'recovered',
 			'recovered_at_gmt'   => gmdate('Y-m-d H:i:s'),
+			'next_email_at_gmt'  => null, // [TF 2026-11-27] caso recuperado: sin próxima hora
+			'sequence_done'      => 1,
 			'recovered_order_id' => $order_id,
 			'updated_at_gmt'     => gmdate('Y-m-d H:i:s'),
 		);
@@ -204,6 +208,8 @@ final class WCCR_Cart_Repository
 			array(
 				'status'             => 'recovered',
 				'recovered_at_gmt'   => gmdate('Y-m-d H:i:s'),
+				'next_email_at_gmt'  => null, // [TF 2026-11-27] caso recuperado: sin próxima hora
+				'sequence_done'      => 1,
 				'recovered_order_id' => $order_id,
 				'updated_at_gmt'     => gmdate('Y-m-d H:i:s'),
 			),

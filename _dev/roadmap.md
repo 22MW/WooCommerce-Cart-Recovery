@@ -2,6 +2,15 @@
 
 Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las propuestas antiguas de este documento se conservan como contexto y quedan sujetas a ese plan y a las decisiones funcionales pendientes. El JS inspeccionado ya usa eventos y debounce de 700 ms; no se confirmó polling.
 
+## Pendientes 0.2.6 (2026-11-27)
+
+- QA de la 0.2.6 con `tests/qa-checklist.md` (secciones 1, 2, 3, 6 y 8 cambian). Estado: pendiente.
+- `de_DE` y `en_US`: 32 frases nuevas sin traducir. Estado: pendiente de decisión.
+- «Guardando…», «Guardado», «Error al guardar» están en castellano como texto original en el JS de ajustes: pasar a inglés y traducir. Estado: pendiente de decisión.
+- Opcional: cabecera `List-Unsubscribe-Post: List-Unsubscribe=One-Click` para que Gmail y otros muestren su botón de baja. Estado: pendiente de decisión.
+- Estilo del email: botón negro fijo en `templates/emails/base-email.php`, sin override desde el tema. Estado: pendiente de decisión.
+- `first_run()` de la limpieza usa «mañana 03:00»: si se activa entre las 00:00 y las 03:00, la primera limpieza espera ~1 día más. Sin efecto práctico. Estado: anotado.
+
 ## Urgente
 
 - Validar captura y recuperación alrededor de la sesión temporal de WooCommerce: usar el carrito vivo como fuente y guardar una copia persistente utilizable mientras la sesión existe. Medir carga antes de cambiar JS. Estado: pendiente.

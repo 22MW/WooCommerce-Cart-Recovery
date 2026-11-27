@@ -4,6 +4,28 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## [0.2.6] - 2026-11-27
+
+Fixes and adjustments tested on a staging store on top of 0.2.5. Not released yet.
+
+### Fixed
+
+- Email 2 (and retries / the partial-purchase final reminder) was not scheduled: the next `wccr_send_step` is created from inside the running one, and Action Scheduler rejected it as a duplicate (`unique = true` counts in-progress actions). It is now scheduled with `unique = false`; `cancel_send()` still keeps at most one pending action per case. Before, the next email went out 1 h–1 h 15 min late, when the detector repaired the case.
+- Recovered cases (`mark_recovered()`, `mark_recovered_order()`, `mark_session_recovered()`) now clear `next_email_at_gmt` and set `sequence_done = 1`.
+
+### Changed
+
+- Lighter Action Scheduler queue:
+  - Pending plugin actions are **deleted** instead of cancelled (on purchase, unsubscribe, case closed and plugin deactivation).
+  - Email actions (`wccr_send_step`) are deleted as soon as they complete. Recurring actions cannot be deleted on completion (Action Scheduler reads their status to schedule the next run), so every detector run first deletes all finished plugin actions.
+  - `wccr_action_retention_days` now defaults to `0` (was 7). The email log and audit log tables keep the history.
+- Recurring actions start staggered: detector at +1 min, unpaid-order sync at +8 min, daily cleanup at 03:00 site time.
+- Unsubscribe link asks for confirmation: a click (GET) only shows a question with a button; the unsubscribe happens on the button (POST) or on the standard one-click POST (`List-Unsubscribe=One-Click`). The page is shown in the case language.
+
+### Translations
+
+- `.pot` regenerated. Spanish (`es_ES`) and Catalan (`ca_ES`) complete (32 new strings each).
+
 ## [0.2.5] - 2026-11-26
 
 v2 phases 2–6 (rebuild). Not released yet: pending QA in Local (`tests/qa-checklist.md`).

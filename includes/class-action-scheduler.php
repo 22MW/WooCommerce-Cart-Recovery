@@ -58,9 +58,44 @@ final class WCCR_Action_Scheduler {
 			return;
 		}
 
+		// [TF 2026-11-27] Borrar (no cancelar) las pendientes y no dejar filas terminadas.
 		$hooks = array_merge( array_keys( self::recurring_hooks() ), self::legacy_hooks(), array( self::SEND_STEP_HOOK ) );
 		foreach ( $hooks as $hook ) {
-			as_unschedule_all_actions( $hook, null, self::GROUP );
+			self::delete_pending( $hook, null );
+		}
+		self::purge_finished_actions( 0 );
+	}
+
+	/**
+	 * [TF 2026-11-27] Delete pending actions of a hook (optionally only those with these args)
+	 * instead of cancelling them, so no "canceled" rows are left behind.
+	 *
+	 * @param array<string, mixed>|null $args Exact args, or null for any args.
+	 */
+	private static function delete_pending( string $hook, ?array $args ): void {
+		if ( ! function_exists( 'as_get_scheduled_actions' ) || ! class_exists( 'ActionScheduler' ) ) {
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( $hook, $args, self::GROUP );
+			}
+			return;
+		}
+
+		$query = array(
+			'hook'     => $hook,
+			'group'    => self::GROUP,
+			'status'   => ActionScheduler_Store::STATUS_PENDING,
+			'per_page' => -1,
+		);
+		if ( null !== $args ) {
+			$query['args'] = $args;
+		}
+
+		foreach ( (array) as_get_scheduled_actions( $query, 'ids' ) as $action_id ) {
+			try {
+				ActionScheduler::store()->delete_action( (string) $action_id );
+			} catch ( Throwable $e ) {
+				as_unschedule_all_actions( $hook, $args, self::GROUP );
+			}
 		}
 	}
 
@@ -73,44 +108,45 @@ final class WCCR_Action_Scheduler {
 		}
 
 		self::cancel_send( $cart_id );
-		as_schedule_single_action( max( time(), $timestamp ), self::SEND_STEP_HOOK, array( 'cart_id' => $cart_id ), self::GROUP, true );
+		as_schedule_single_action( max( time(), $timestamp ), self::SEND_STEP_HOOK, array( 'cart_id' => $cart_id ), self::GROUP, false );
 	}
 
 	/**
 	 * Cancel pending email actions for one recovery case.
 	 */
 	public static function cancel_send( int $cart_id ): void {
-		if ( function_exists( 'as_unschedule_all_actions' ) ) {
-			as_unschedule_all_actions( self::SEND_STEP_HOOK, array( 'cart_id' => $cart_id ), self::GROUP );
-		}
+		// [TF 2026-11-27] Borrar en vez de cancelar.
+		self::delete_pending( self::SEND_STEP_HOOK, array( 'cart_id' => $cart_id ) );
 	}
 
 	/**
 	 * Delete completed/failed/cancelled plugin actions older than the retention period.
 	 *
-	 * Action Scheduler keeps finished actions for 30 days by default; the plugin keeps
-	 * its own for 7 days so the Scheduled Actions screen does not fill up.
+	 * Action Scheduler keeps finished actions for 30 days by default; the plugin deletes
+	 * its own right away (retention 0 days, filter `wccr_action_retention_days`).
+	 *
+	 * @param int|string|null $days Retention in days; null (or a non-numeric hook argument) uses the filter.
 	 */
-	public static function purge_finished_actions(): int {
+	public static function purge_finished_actions( $days = null ): int {
 		if ( ! function_exists( 'as_get_scheduled_actions' ) || ! class_exists( 'ActionScheduler' ) ) {
 			return 0;
 		}
 
-		$days    = max( 1, absint( apply_filters( 'wccr_action_retention_days', 7 ) ) );
-		$before  = time() - ( $days * DAY_IN_SECONDS );
+		// [TF 2026-11-27] Por defecto 0 días: se borran todas las terminadas de una vez.
+		$days    = is_numeric( $days ) ? absint( $days ) : absint( apply_filters( 'wccr_action_retention_days', 0 ) );
 		$deleted = 0;
 
 		foreach ( array( 'complete', 'failed', 'canceled' ) as $status ) {
-			$ids = as_get_scheduled_actions(
-				array(
-					'group'        => self::GROUP,
-					'status'       => $status,
-					'date'         => gmdate( 'Y-m-d H:i:s', $before ),
-					'date_compare' => '<',
-					'per_page'     => 500,
-				),
-				'ids'
+			$query = array(
+				'group'    => self::GROUP,
+				'status'   => $status,
+				'per_page' => 500,
 			);
+			if ( $days > 0 ) {
+				$query['date']         = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
+				$query['date_compare'] = '<';
+			}
+			$ids = as_get_scheduled_actions( $query, 'ids' );
 
 			foreach ( (array) $ids as $action_id ) {
 				try {
@@ -126,6 +162,85 @@ final class WCCR_Action_Scheduler {
 	}
 
 	/**
+	 * [TF 2026-11-27] IDs of email actions running in this request, to delete them once completed.
+	 *
+	 * @var array<int, bool>
+	 */
+	private static array $running_send_ids = array();
+
+	/**
+	 * [TF 2026-11-27] Hooks that delete finished plugin actions right away.
+	 *
+	 * - Email actions (single): deleted the moment Action Scheduler marks them complete.
+	 * - Recurring actions: they cannot be deleted on completion (Action Scheduler reads their
+	 *   status afterwards to schedule the next run), so every detector run first deletes all
+	 *   finished plugin actions. At most one finished row per recurring hook is ever left.
+	 */
+	public static function register_cleanup_hooks(): void {
+		add_action( 'action_scheduler_after_execute', array( self::class, 'remember_send_step' ), 10, 2 );
+		add_action( 'action_scheduler_completed_action', array( self::class, 'delete_completed_send_step' ), 100, 1 );
+		add_action( 'wccr_detect_abandoned_carts', array( self::class, 'purge_finished_now' ), 1 );
+	}
+
+	/**
+	 * [TF 2026-11-27] Remember an email action that has just run (no extra query).
+	 *
+	 * @param int|string $action_id Action ID.
+	 * @param mixed      $action    Action object.
+	 */
+	public static function remember_send_step( $action_id, $action = null ): void {
+		if ( $action instanceof ActionScheduler_Action && self::SEND_STEP_HOOK === $action->get_hook() ) {
+			self::$running_send_ids[ (int) $action_id ] = true;
+		}
+	}
+
+	/**
+	 * [TF 2026-11-27] Delete an email action (and its logs) as soon as it is marked complete.
+	 *
+	 * @param int|string $action_id Action ID.
+	 */
+	public static function delete_completed_send_step( $action_id ): void {
+		$action_id = (int) $action_id;
+		if ( empty( self::$running_send_ids[ $action_id ] ) ) {
+			return;
+		}
+
+		unset( self::$running_send_ids[ $action_id ] );
+		try {
+			ActionScheduler::store()->delete_action( (string) $action_id );
+		} catch ( Throwable $e ) {
+			return;
+		}
+	}
+
+	/**
+	 * [TF 2026-11-27] Delete every finished plugin action now (complete, failed, canceled).
+	 */
+	public static function purge_finished_now(): void {
+		self::purge_finished_actions( 0 );
+	}
+
+	/**
+	 * [TF 2026-11-27] First run of each recurring action, staggered so they never coincide:
+	 * detector at +1 min, unpaid-order sync at +8 min, daily cleanup at 03:00 site time.
+	 */
+	private static function first_run( string $hook ): int {
+		if ( 'wccr_sync_unpaid_orders' === $hook ) {
+			return time() + 8 * MINUTE_IN_SECONDS;
+		}
+
+		if ( 'wccr_cleanup_old_data' === $hook ) {
+			try {
+				return ( new DateTimeImmutable( 'tomorrow 03:00', wp_timezone() ) )->getTimestamp();
+			} catch ( Exception $e ) {
+				return time() + HOUR_IN_SECONDS;
+			}
+		}
+
+		return time() + MINUTE_IN_SECONDS;
+	}
+
+	/**
 	 * Schedule one recurring action unless an identical one already exists.
 	 */
 	private static function schedule_recurring_action( string $hook, int $interval ): void {
@@ -133,7 +248,7 @@ final class WCCR_Action_Scheduler {
 			return;
 		}
 
-		as_schedule_recurring_action( time() + MINUTE_IN_SECONDS, $interval, $hook, array(), self::GROUP, true );
+		as_schedule_recurring_action( self::first_run( $hook ), $interval, $hook, array(), self::GROUP, true );
 	}
 
 	/**

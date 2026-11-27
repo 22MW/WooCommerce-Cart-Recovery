@@ -2,11 +2,11 @@
 
 ## Última actualización
 
-2026-06-24
+2026-11-27
 
 ## Entrará en la próxima release
 
-- Pendiente de confirmar. No hay release preparada en esta fase.
+- 0.2.6 (en `wcrDev`, sin publicar): ajustes probados en staging sobre la 0.2.5. Detalle en `CHANGELOG.md`. Falta QA de la 0.2.6.
 
 ## Queda fuera
 

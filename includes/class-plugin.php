@@ -72,6 +72,7 @@ final class WCCR_Plugin
 		add_action('wccr_detect_abandoned_carts', array($detector, 'run'));
 		add_action('wccr_sync_unpaid_orders', array($pending_detector, 'sync_stale_pending_orders'));
 		add_action('wccr_cleanup_old_data', array($cleanup_service, 'run'));
+		WCCR_Action_Scheduler::register_cleanup_hooks(); // [TF 2026-11-27] borrar tareas terminadas al momento
 
 		$revoke_case_coupons = static function ($cart_id) use ($email_log_repository, $coupon_service): void {
 			$codes = $email_log_repository->get_all_coupon_codes_for_cart(absint($cart_id));

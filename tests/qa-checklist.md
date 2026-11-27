@@ -1,7 +1,7 @@
-# QA en Local · Carritos abandonados v2 (0.2.5, rama `wcrV2`)
+# QA en Local · Carritos abandonados v2 (0.2.6, rama `wcrDev`)
 
 Antes de empezar:
-- En el plugin: `git fetch && git checkout wcrV2`.
+- En el plugin: `git fetch && git checkout wcrDev`.
 - Activa **Query Monitor** y un capturador de emails (WP Mail Logging o Mailpit).
 - Para no esperar: en Ajustes pon «abandonar tras» = 1-2 min y los delays de los emails en 1, 2 y 3 min.
 - Las acciones se ven en *Herramientas > Acciones programadas* (filtra el grupo `wccr`). Puedes lanzarlas a mano con «Run».
@@ -11,19 +11,23 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 ## 1. Base limpia
 - [ ] Portada con Query Monitor: **ninguna consulta** de tablas `wccr_`.
 - [ ] Al activar, se crean las tablas y en Acciones programadas aparecen solo 3 recurrentes: detectar (15 min), sincronizar pedidos (15 min) y limpieza (diaria).
-- [ ] Al desactivar, desaparecen todas las acciones `wccr`.
+- [ ] Las 3 empiezan escalonadas: detectar a +1 min, sincronizar a +8 min (7 min después) y limpieza a las 03:00 hora de la web.
+- [ ] Al desactivar, desaparecen todas las acciones `wccr` (pendientes **y** terminadas; ninguna queda «Cancelada»).
 - [ ] Al reactivar, los carritos que había siguen ahí.
 - [ ] Con HPOS activo (*WooCommerce > Ajustes > Avanzado > Funciones*), el plugin no sale como incompatible.
 
 ## 2. Tareas exactas (adiós «clones»)
 - [ ] Carrito abandonado → aparece **1 acción `wccr_send_step`** pendiente a la hora del email 1.
-- [ ] Tras enviar el email 1, aparece la del email 2 (nunca más de 1 pendiente por carrito).
+- [ ] Tras enviar el email 1, aparece la del email 2 **a su hora exacta** (no 1 h tarde) y nunca más de 1 pendiente por carrito.
+- [ ] La acción del email ya enviado **desaparece** de la lista al terminar (no queda «Completada»).
+- [ ] Tras una pasada del detector, no quedan acciones `wccr` «Completadas», «Fallidas» ni «Canceladas» salvo, como mucho, la última de cada repetida.
 - [ ] En la ficha del carrito (admin) sale «Next email» con la hora correcta.
 - [ ] Al borrar el carrito desde el admin no queda su acción pendiente (o, si queda, al ejecutarse no hace nada).
 - [ ] «Run now» en Ajustes no envía el mismo email dos veces.
 
 ## 3. Comprobar compra y compra parcial
 - [ ] **Compra total** del mismo carrito (sin usar el enlace) → caso «Recovered», sin más emails y cupones borrados.
+- [ ] En un caso «Recovered» la ficha no muestra «Next email» y su acción pendiente se ha borrado (no cancelado).
 - [ ] **Compra parcial** (2 productos en el carrito, compra 1, el resto vale más de 10 €) → a las 24 h sale **1 email sin cupón** solo con lo que falta, y el caso pasa a «Closed / Bought part of the cart». Para probarlo rápido, ejecuta la acción a mano.
 - [ ] Compra parcial con un resto de menos de 10 € → se cierra sin email.
 - [ ] **Compra de otros productos** → los emails siguen.
@@ -51,7 +55,11 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] Producto excluido → no se captura.
 
 ## 6. Emails, baja y privacidad
-- [ ] El email lleva al pie «Do not send me more reminders». Al pulsarlo: página de confirmación, caso «Closed / Customer unsubscribed» y no llegan más emails a esa dirección (ni aunque abandone otro carrito).
+- [ ] El email lleva al pie «Do not send me more reminders». Al pulsarlo **solo** sale la pregunta «¿Quieres dejar de recibir recordatorios…?» con botón: el caso sigue abierto.
+- [ ] Al pulsar el botón: «Hecho…», caso «Closed / Customer unsubscribed» y no llegan más emails a esa dirección (ni aunque abandone otro carrito).
+- [ ] «No, quiero seguir recibiéndolos» vuelve a la tienda sin dar de baja.
+- [ ] La página de baja sale en el idioma del caso (castellano, catalán) aunque el enlace apunte a la portada en otro idioma.
+- [ ] Enlace con el token manipulado → «This unsubscribe link is not valid» (también por POST).
 - [ ] Forzar un fallo de `wp_mail` (por ejemplo con un SMTP mal configurado) → 3 reintentos (15 min, 1 h, 6 h), luego «Closed / Email could not be sent», y **ningún cupón huérfano** en *Marketing > Cupones*.
 - [ ] *Herramientas > Exportar datos personales* incluye «Cart Recovery». *Borrar datos personales* borra sus carritos.
 - [ ] Multidioma (WPML o Polylang): el email sale en el idioma del cliente.
@@ -60,3 +68,6 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] En una copia con carritos de la versión 0.1.48, al cambiar a `wcrV2` se ven igual en el admin.
 - [ ] Los carritos abandonados hace más de 30 días **no** reciben emails de golpe.
 - [ ] Desaparecen las acciones antiguas que corrían cada minuto.
+
+## 8. Traducciones
+- [ ] Con la web en castellano y en catalán, el pie del email, la página de baja y los textos nuevos del admin salen traducidos.

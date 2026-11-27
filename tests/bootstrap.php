@@ -6,6 +6,9 @@
 define('ABSPATH', __DIR__ . '/');
 
 require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once __DIR__ . '/stubs/wordpress.php';
 require_once dirname(__DIR__) . '/includes/class-installer.php';
+require_once dirname(__DIR__) . '/includes/class-action-scheduler.php';
+require_once dirname(__DIR__) . '/includes/email/class-unsubscribe.php';
 require_once dirname(__DIR__) . '/includes/snapshot/class-line-snapshot.php';
 require_once dirname(__DIR__) . '/includes/purchase/class-partial-purchase-rule.php';

@@ -2,11 +2,19 @@
 
 ## Última actualización
 
-2026-11-26
+2026-11-27
 
 ## Resumen humano
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Actualización 2026-11-27 · 0.2.6 (ajustes del staging de Técnica Forestal)
+
+- `wcrV2` integrada en `wcrDev` (fast-forward). Se trabaja en `wcrDev`.
+- 0.2.5 probada en un staging real: captura, emails 1 y 2, recuperación (también variaciones), compra total y parcial, baja, desactivación/reactivación. Informe: `tecnica forestal/informes/2026-11-27/` (fuera de este repo).
+- 0.2.6 aplica sus ajustes: email 2 que no se programaba (`unique=false`), borrar en vez de cancelar, terminadas borradas al momento, tareas escalonadas, recuperados sin próxima hora, baja con confirmación e idioma del caso, es_ES y ca_ES completos.
+- Tests unitarios: 33/33 (nuevos: `ActionSchedulerTest`, `UnsubscribeTest`). Stubs de WP en `tests/stubs/wordpress.php`.
+- Pendiente: QA de la 0.2.6 en Local/staging con `tests/qa-checklist.md`; decisiones abiertas en `roadmap.md`.
 
 ## Actualización 2026-11-26 · v2 fases 1-6 en código
 

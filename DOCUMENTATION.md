@@ -1,8 +1,8 @@
-# WooCommerce Cart Recovery · Documentación (v0.2.5)
+# WooCommerce Cart Recovery · Documentación (v0.2.6)
 
 Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
 
-Versión documentada: 0.2.5 (rama `wcrV2`, pendiente de QA en Local).
+Versión documentada: 0.2.6 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
 
 ---
 
@@ -87,6 +87,7 @@ Un invitado que compra con **otro email** no se puede detectar. Es un límite co
 - Se borran solos a los **90 días** (configurable).
 - Los clientes pueden pedir **exportar o borrar** sus datos desde las herramientas de privacidad de WordPress, y el plugin sugiere un texto para la política de privacidad.
 - La clave de cifrado deriva de las *salts* del `wp-config.php`. **Si se cambian las salts, los datos guardados dejan de poder leerse.**
+- **Baja:** el enlace del pie no da de baja con solo abrirlo (los antivirus de correo abren enlaces solos). Muestra una pregunta con un botón, en el idioma del cliente; la baja se hace al pulsar el botón o con la baja de un clic estándar de los gestores de correo (`List-Unsubscribe=One-Click`).
 
 ---
 
@@ -189,6 +190,8 @@ WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Compa
 En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones programadas*), filtra por **`wccr`**:
 
 - Debe haber **3 acciones repetidas** (detectar abandonos, sincronizar pedidos, limpieza) y, por cada carrito con emails pendientes, **una** `wccr_send_step`.
+- Las tres repetidas no coinciden: el detector arranca al minuto de activar, la sincronización 7 minutos después y la limpieza a las 03:00 (hora de la web).
+- Las acciones del plugin **no se acumulan**: los envíos se borran al terminar, lo que se anula se borra (no queda «cancelado») y el detector borra en cada pasada las repetidas ya terminadas. Como mucho verás una terminada por cada repetida. El historial de envíos está en la ficha del carrito.
 - Si hay muchas acciones repetidas o ninguna, ver los casos de abajo.
 
 ### 3.2 Problemas frecuentes
@@ -240,7 +243,7 @@ Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para
 | `wccr_partial_min_remaining` | Importe mínimo restante para mandar el recordatorio final | 10 |
 | `wccr_final_reminder_delay` | Espera del recordatorio final | 24 h |
 | `wccr_max_case_age_days` | Antigüedad máxima para empezar a enviar | 30 |
-| `wccr_action_retention_days` | Días que se conservan las acciones terminadas | 7 |
+| `wccr_action_retention_days` | Días que se conservan las acciones terminadas | 0 (se borran al momento) |
 | `wccr_capture_rate_limit` | Peticiones de captura por minuto y sesión | 10 |
 | `wccr_blocks_js_fallback` | `true` carga el script de captura en el checkout de bloques | `false` |
 | `wccr_detect_interval` / `wccr_sync_unpaid_interval` | Segundos entre ejecuciones del detector y de la sincronización | 900 |

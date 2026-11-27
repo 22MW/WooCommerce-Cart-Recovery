@@ -55,6 +55,13 @@ Yes. You can exclude individual products and taxonomy terms from Settings. Exclu
 
 == Changelog ==
 
+= 0.2.6 =
+* Fixed: the second reminder email was not scheduled on time.
+* Finished and cancelled plugin actions are deleted right away; scheduled tasks start staggered.
+* Unsubscribe link now asks for confirmation and is shown in the customer's language.
+* Recovered carts no longer keep a next email date.
+* Spanish and Catalan translations completed.
+
 = 0.1.28 =
 * Updated translation catalogs.
 * Added Catalan (`ca_ES`) language files.
