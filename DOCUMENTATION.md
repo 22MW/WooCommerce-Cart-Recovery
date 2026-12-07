@@ -80,7 +80,7 @@ Un invitado que compra con **otro email** no se puede detectar. Es un límite co
 - Cada pedido revisado queda marcado con el dato interno `_wccr_reviewed` (no cambia su estado, sus datos ni su fecha de modificación). La sincronización automática solo pide los no marcados, 50 por ronda del más antiguo al más nuevo. Un pedido demasiado reciente, o cuyo caso no se pudo guardar, no se marca. Un pedido omitido (por ejemplo, porque ese email ya tiene un caso abierto) no se vuelve a mirar solo; si pasa a *Failed* se intenta capturar igualmente.
 - **Import unpaid orders** (200 por pulsación, del más nuevo al más antiguo) deja fuera los ya importados y los bloqueados, empieza por los nunca revisados y, si le sobra cupo, repasa los revisados (útil tras cambiar las exclusiones).
 - Reglas: como mucho **1 caso por email**, se saltan los clientes que ya tienen una compra posterior pagada y los que contienen productos excluidos.
-- **El plugin nunca borra un pedido de WooCommerce**, ni lo manda a la papelera, ni lo cancela, ni le cambia el estado. Al borrar un carrito (botón **Delete**, **Bulk Delete**, limpieza diaria o *Borrar datos personales*) se borra solo el caso del plugin; el pedido sigue en WooCommerce tal cual.
+- **El plugin nunca borra un pedido de WooCommerce**, ni lo manda a la papelera, ni lo cancela, ni le cambia el estado. Al borrar un carrito (botón **Delete**, **Bulk delete**, limpieza diaria o *Borrar datos personales*) se borra solo el caso del plugin; el pedido sigue en WooCommerce tal cual.
 - Al pedido de ese caso se le añade el dato interno `_wccr_import_blocked` para que ni la sincronización automática ni **Import unpaid orders** lo vuelvan a traer.
 - Para quitar los pedidos viejos sin pagar está la limpieza propia de WooCommerce; los ajustes del plugin permiten activarla (ver 2.5, **Activate 30 days**).
 
@@ -103,9 +103,9 @@ Ruta: **WooCommerce > Cart Recovery**. Dos pestañas: **Carts** (carritos y esta
 
 | Opción | Qué hace | Por defecto | Notas |
 |---|---|---|---|
-| **Mark cart abandoned after minutes** | Minutos sin actividad para considerar abandonado un carrito. | 60 | Equivalencias: 2 h = 120 · 10 h = 600 · 1 día = 1440 · 10 días = 14400 · 30 días = 43200. También se usa como antigüedad mínima para importar pedidos impagados. |
-| **Cleanup data after days** | Días tras los que se borran carritos y registros antiguos. | 90 | Se ejecuta una vez al día. Los carritos con emails pendientes antiguos de más de este plazo se pierden. |
-| **Coupon expiry days** | Días de validez del cupón **y** del enlace de recuperación. | 7 | Pasado ese plazo, el enlace deja de funcionar. |
+| **Mark cart as abandoned after (minutes)** | Minutos sin actividad para considerar abandonado un carrito. | 60 | Equivalencias: 2 h = 120 · 10 h = 600 · 1 día = 1440 · 10 días = 14400 · 30 días = 43200. También se usa como antigüedad mínima para importar pedidos impagados. |
+| **Delete data after (days)** | Días tras los que se borran carritos y registros antiguos. | 90 | Se ejecuta una vez al día. Los carritos con emails pendientes antiguos de más de este plazo se pierden. |
+| **Coupon expiry (days)** | Días de validez del cupón **y** del enlace de recuperación. | 7 | Pasado ese plazo, el enlace deja de funcionar. |
 
 ### 2.2 Exclusiones
 
@@ -125,12 +125,12 @@ Sirven para que ciertos productos nunca entren en el flujo.
 | Opción | Qué hace | Por defecto |
 |---|---|---|
 | **Interruptor Enabled** | Activa o desactiva ese paso. Un paso desactivado no se envía. | Activado |
-| **Delay minutes** | Minutos tras el **abandono** en los que sale el email. | 60 · 1440 · 2880 |
-| **Discount type** | **None** (sin cupón), **Percentage** (porcentaje) o **Fixed cart** (importe fijo sobre el carrito). | None |
+| **Delay (minutes)** | Minutos tras el **abandono** en los que sale el email. | 60 · 1440 · 2880 |
+| **Discount type** | **None** (sin cupón), **Percentage** (porcentaje) o **Fixed cart discount** (importe fijo sobre el carrito). | None |
 | **Discount amount** | Importe del descuento (porcentaje o cantidad fija). | 0 |
 | **Minimum cart total** | Si el paso tiene descuento y el carrito vale menos, **no se envía ese email**. Sin descuento, no se aplica. | 0 |
 
-**Cupones:** son de **un solo uso**, caducan según *Coupon expiry days* y se **borran** si el cliente compra, si se cierra el caso o si el envío falla. El código tiene la forma `CartRecover-10P-XXXXXXXXXXXX` (P = porcentaje).
+**Cupones:** son de **un solo uso**, caducan según *Coupon expiry (days)* y se **borran** si el cliente compra, si se cierra el caso o si el envío falla. El código tiene la forma `CartRecover-10P-XXXXXXXXXXXX` (P = porcentaje).
 
 ### 2.4 Textos por idioma (pestañas de idioma)
 
@@ -160,7 +160,7 @@ Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto
 | **Import unpaid orders** | Carts | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
 | **Activate 30 days** | Settings, en un aviso | Ver 2.5.1. |
 | **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. |
-| **Bulk Delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
+| **Bulk delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
 | **Delete** | Carts, en cada ficha | Borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
 | **View / Hide email details** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
 | **Copy URL** | Carts, en cada paso | Copia el enlace de recuperación de ese email, para probarlo o enviarlo a mano. |

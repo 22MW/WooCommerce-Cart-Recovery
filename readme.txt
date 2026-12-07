@@ -25,7 +25,7 @@ Features:
 * Tracks sent, clicked and resolved recovery steps.
 * Imports eligible pending and failed WooCommerce orders into the recovery flow.
 * Supports multilingual email subjects and bodies by locale.
-* Includes translation catalogs for `es_ES`, `en_US`, `de_DE` and `ca_ES`.
+* Includes translation catalogs for `es_ES`, `en_US`, `de_DE` and `ca`.
 * Lets you exclude products and taxonomy terms from recovery, including their WPML/Polylang translations.
 * Uses WooCommerce Action Scheduler for recurring recovery jobs.
 

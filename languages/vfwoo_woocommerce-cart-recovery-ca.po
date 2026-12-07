@@ -6,7 +6,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-"
 "recovery\n"
 "POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
-"PO-Revision-Date: 2026-04-07 06:51+0200\n"
+"PO-Revision-Date: 2026-12-07 11:18+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Català <info@22mw.com>\n"
 "Language: ca_ES\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Codex\n"
+"X-Generator: Poedit 3.9\n"
 "X-Domain: vfwoo_woocommerce-cart-recovery\n"
 
 #. Plugin Name of the plugin
@@ -66,7 +66,7 @@ msgid "Recovery item deleted."
 msgstr "S’ha eliminat l’element de recuperació."
 
 #: includes/admin/class-abandoned-carts-page.php:180
-msgid "Bulk Delete"
+msgid "Bulk delete"
 msgstr "Eliminar en massa"
 
 #: includes/admin/class-abandoned-carts-page.php:184
@@ -416,7 +416,7 @@ msgstr "Error en desar"
 
 #: includes/admin/class-admin-menu.php:165
 msgid "Are you sure you want to delete the selected carts?"
-msgstr "Esteu segur que voleu eliminar els carrets seleccionats?"
+msgstr "Segur que vols eliminar els carrets seleccionats?"
 
 #: includes/admin/class-admin-menu.php:167
 msgid "Deselect all"
@@ -605,8 +605,8 @@ msgid "Cart Recovery Settings"
 msgstr "Ajustos de Recuperació de carrets"
 
 #: includes/admin/class-settings-page.php:259
-msgid "Mark cart abandoned after minutes"
-msgstr "Marca el carret com abandonat després de minuts"
+msgid "Mark cart as abandoned after (minutes)"
+msgstr "Marca el carret com a abandonat després de (minuts)"
 
 #: includes/admin/class-settings-page.php:259
 msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
@@ -614,11 +614,11 @@ msgstr ""
 "2 h = 120 · 10 h = 600 · 1 dia = 1440 · 10 dies = 14400 · 30 dies = 43200"
 
 #: includes/admin/class-settings-page.php:260
-msgid "Cleanup data after days"
+msgid "Delete data after (days)"
 msgstr "Neteja dades després de dies"
 
 #: includes/admin/class-settings-page.php:261
-msgid "Coupon expiry days"
+msgid "Coupon expiry (days)"
 msgstr "Dies de caducitat del cupó"
 
 #: includes/admin/class-settings-page.php:280
@@ -668,7 +668,7 @@ msgid "Enabled"
 msgstr "Activat"
 
 #: includes/admin/class-settings-page.php:383
-msgid "Delay minutes"
+msgid "Delay (minutes)"
 msgstr "Minuts d’espera"
 
 #: includes/admin/class-settings-page.php:384
@@ -684,7 +684,7 @@ msgid "Percentage"
 msgstr "Percentatge"
 
 #: includes/admin/class-settings-page.php:388
-msgid "Fixed cart"
+msgid "Fixed cart discount"
 msgstr "Import fix al carret"
 
 #: includes/admin/class-settings-page.php:391
@@ -761,8 +761,8 @@ msgid "Invalid abandoned date"
 msgstr "Data d’abandonament no vàlida"
 
 #: includes/domain/class-email-eligibility-service.php:103
-msgid "Waiting delay"
-msgstr "Esperant retard"
+msgid "Waiting for the delay"
+msgstr "Esperant el termini"
 
 #: includes/domain/class-email-eligibility-service.php:104
 msgid "Ready to send"

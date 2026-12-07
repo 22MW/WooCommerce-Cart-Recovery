@@ -6,7 +6,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-"
 "recovery\n"
 "POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
-"PO-Revision-Date: 2026-04-07 06:51+0200\n"
+"PO-Revision-Date: 2026-12-07 11:13+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Deutsch <info@22mw.com>\n"
 "Language: de_DE\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Codex\n"
+"X-Generator: Poedit 3.9\n"
 "X-Domain: vfwoo_woocommerce-cart-recovery\n"
 
 #. Plugin Name of the plugin
@@ -67,7 +67,7 @@ msgid "Recovery item deleted."
 msgstr "Recovery-Element gelöscht."
 
 #: includes/admin/class-abandoned-carts-page.php:180
-msgid "Bulk Delete"
+msgid "Bulk delete"
 msgstr "Massenlöschung"
 
 #: includes/admin/class-abandoned-carts-page.php:184
@@ -179,7 +179,7 @@ msgstr "Letzter Fehler"
 
 #: includes/admin/class-abandoned-carts-page.php:354
 msgid "Abandoned cart created"
-msgstr "Verlassener Warenkorb erstellt"
+msgstr "Abgebrochener Warenkorb erstellt"
 
 #: includes/admin/class-abandoned-carts-page.php:355
 msgid "Order date"
@@ -237,7 +237,7 @@ msgstr "Status"
 
 #: includes/admin/class-abandoned-carts-page.php:488
 msgid "Purchased first"
-msgstr "Zuerst gekauft"
+msgstr "Gekaufte zuerst"
 
 #: includes/admin/class-abandoned-carts-page.php:500
 msgid "Cards"
@@ -605,7 +605,7 @@ msgid "Cart Recovery Settings"
 msgstr "Einstellungen zur Warenkorbwiederherstellung"
 
 #: includes/admin/class-settings-page.php:259
-msgid "Mark cart abandoned after minutes"
+msgid "Mark cart as abandoned after (minutes)"
 msgstr "Warenkorb nach Minuten als abgebrochen markieren"
 
 #: includes/admin/class-settings-page.php:259
@@ -615,11 +615,11 @@ msgstr ""
 "43200"
 
 #: includes/admin/class-settings-page.php:260
-msgid "Cleanup data after days"
+msgid "Delete data after (days)"
 msgstr "Daten nach Tagen bereinigen"
 
 #: includes/admin/class-settings-page.php:261
-msgid "Coupon expiry days"
+msgid "Coupon expiry (days)"
 msgstr "Gültigkeitstage des Gutscheins"
 
 #: includes/admin/class-settings-page.php:280
@@ -672,7 +672,7 @@ msgid "Enabled"
 msgstr "Aktiviert"
 
 #: includes/admin/class-settings-page.php:383
-msgid "Delay minutes"
+msgid "Delay (minutes)"
 msgstr "Wartezeit in Minuten"
 
 #: includes/admin/class-settings-page.php:384
@@ -688,7 +688,7 @@ msgid "Percentage"
 msgstr "Prozentsatz"
 
 #: includes/admin/class-settings-page.php:388
-msgid "Fixed cart"
+msgid "Fixed cart discount"
 msgstr "Fester Warenkorbrabatt"
 
 #: includes/admin/class-settings-page.php:391
@@ -765,7 +765,7 @@ msgid "Invalid abandoned date"
 msgstr "Ungültiges Abbruchdatum"
 
 #: includes/domain/class-email-eligibility-service.php:103
-msgid "Waiting delay"
+msgid "Waiting for the delay"
 msgstr "Wartezeit läuft"
 
 #: includes/domain/class-email-eligibility-service.php:104

@@ -19,7 +19,7 @@ Aquí ves los resultados y cada carrito guardado.
 
 - **Ejecutar ahora:** revisa al momento los carritos abandonados y los pedidos sin pagar, y envía los emails a los que ya les toca. Útil para hacer pruebas.
 - **Importar pedidos impagados:** incorpora pedidos pendientes y fallidos, también los antiguos. **Esos clientes pueden recibir emails.** Al terminar te dice cuántos ha revisado, importado y omitido. Revisa hasta 200 por pulsación.
-- **Eliminación Masiva:** activa la selección. Marca carritos (o usa **Seleccionar todos**) y pulsa **Eliminar seleccionados**.
+- **Eliminación masiva:** activa la selección. Marca carritos (o usa **Seleccionar todos**) y pulsa **Eliminar seleccionados**.
 
 Al borrar un carrito no recibe más emails. Si venía de un pedido, **el pedido no se toca** y no se vuelve a importar.
 

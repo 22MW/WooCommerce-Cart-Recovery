@@ -1,0 +1,56 @@
+# Carts
+
+[← Back to the index](index.md)
+
+Here you see the results and every saved cart.
+
+## The figures
+
+| Figure | What it counts |
+|---|---|
+| Abandoned carts | Carts marked as abandoned. |
+| Recovery clicks | Clicks on the link in the emails. |
+| Recovered carts | Carts that ended in a purchase. |
+| Recovery rate | Percentage of recovered carts. |
+| Recovered revenue | What was actually paid, after discounts. |
+| Emails sent | Reminders sent. |
+
+## Actions
+
+- **Run now:** checks abandoned carts and unpaid orders right away, and sends the emails that are due. Handy for testing.
+- **Import unpaid orders:** adds pending and failed orders, including old ones. **Those customers may receive emails.** When it finishes, it tells you how many it reviewed, imported and skipped. It reviews up to 200 per click.
+- **Bulk delete:** turns on selection. Tick carts (or use **Select all**) and click **Delete selected**.
+
+A deleted cart gets no more emails. If it came from an order, **the order is left untouched** and is not imported again.
+
+## Sorting and changing the view
+
+Choose **Sort by** and **View** (**Cards** or **List**) and click **Apply**. Your choice of view is remembered.
+
+## A cart's record
+
+It shows the customer, the total, the source (**Captured** at checkout or **Imported** from an order), the dates, the **Next email**, the linked order and the last sending error, if there was one.
+
+- **View email details:** shows what happened with each reminder: whether it was sent, when, whether it was clicked and which coupon it had.
+- **Copy URL:** copies the recovery link of that email, to test it or send it yourself.
+- **Delete:** removes that cart.
+
+## Statuses
+
+| Status | What it means |
+|---|---|
+| Active | Saved; the customer may still be shopping. Nothing is sent. |
+| Abandoned | Receiving reminders. |
+| Clicked | Clicked the link but has not bought. Reminders carry on. |
+| Recovered | Bought, with or without the link. |
+| Closed | Ended without being recovered. The record gives the reason. |
+
+## Closing reasons
+
+| Reason | What happened |
+|---|---|
+| Bought before abandoning | Bought before the cart was marked as abandoned. |
+| Bought part of the cart | Bought part of it and there are no reminders left. |
+| Customer unsubscribed | Asked to receive no more. |
+| Email could not be sent (3 attempts) | Check your site's email. |
+| Cart cannot be recovered | It cannot be rebuilt. |

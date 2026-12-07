@@ -6,7 +6,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-"
 "recovery\n"
 "POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
-"PO-Revision-Date: 2026-04-09 10:56+0200\n"
+"PO-Revision-Date: 2026-12-07 11:13+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Español <info@22mw.com>\n"
 "Language: es_ES\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Poedit 3.4.2\n"
+"X-Generator: Poedit 3.9\n"
 "X-Domain: vfwoo_woocommerce-cart-recovery\n"
 
 #. Plugin Name of the plugin
@@ -66,8 +66,8 @@ msgid "Recovery item deleted."
 msgstr "Elemento de recuperación eliminado."
 
 #: includes/admin/class-abandoned-carts-page.php:180
-msgid "Bulk Delete"
-msgstr "Eliminación Masiva"
+msgid "Bulk delete"
+msgstr "Eliminación masiva"
 
 #: includes/admin/class-abandoned-carts-page.php:184
 #: includes/admin/class-admin-menu.php:166
@@ -605,7 +605,7 @@ msgid "Cart Recovery Settings"
 msgstr "Ajustes de recuperación de carritos"
 
 #: includes/admin/class-settings-page.php:259
-msgid "Mark cart abandoned after minutes"
+msgid "Mark cart as abandoned after (minutes)"
 msgstr "Marcar carrito como abandonado tras minutos"
 
 #: includes/admin/class-settings-page.php:259
@@ -614,11 +614,11 @@ msgstr ""
 "2 h = 120 · 10 h = 600 · 1 día = 1440 · 10 días = 14400 · 30 días = 43200"
 
 #: includes/admin/class-settings-page.php:260
-msgid "Cleanup data after days"
+msgid "Delete data after (days)"
 msgstr "Limpiar datos después de días"
 
 #: includes/admin/class-settings-page.php:261
-msgid "Coupon expiry days"
+msgid "Coupon expiry (days)"
 msgstr "Días de caducidad del cupón"
 
 #: includes/admin/class-settings-page.php:280
@@ -668,7 +668,7 @@ msgid "Enabled"
 msgstr "Activado"
 
 #: includes/admin/class-settings-page.php:383
-msgid "Delay minutes"
+msgid "Delay (minutes)"
 msgstr "Minutos de espera"
 
 #: includes/admin/class-settings-page.php:384
@@ -684,7 +684,7 @@ msgid "Percentage"
 msgstr "Porcentaje"
 
 #: includes/admin/class-settings-page.php:388
-msgid "Fixed cart"
+msgid "Fixed cart discount"
 msgstr "Importe fijo en carrito"
 
 #: includes/admin/class-settings-page.php:391
@@ -761,8 +761,8 @@ msgid "Invalid abandoned date"
 msgstr "Fecha de abandono no válida"
 
 #: includes/domain/class-email-eligibility-service.php:103
-msgid "Waiting delay"
-msgstr "Esperando el retraso"
+msgid "Waiting for the delay"
+msgstr "Esperando su hora"
 
 #: includes/domain/class-email-eligibility-service.php:104
 msgid "Ready to send"

@@ -204,7 +204,7 @@ Además, el plugin incluye catálogos para:
 - `es_ES`
 - `en_US`
 - `de_DE`
-- `ca_ES`
+- `ca`
 
 ## Cómo marca una compra recuperada
 

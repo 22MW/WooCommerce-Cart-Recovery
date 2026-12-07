@@ -169,15 +169,15 @@ final class WCCR_Abandoned_Carts_Page
 	/**
 	 * Render the bulk actions bar.
 	 *
-	 * Phase 1 (normal): "Bulk Delete" button + warning text.
-	 * Phase 2 (bulk mode, revealed by JS): buttons visible, Bulk Delete hidden.
+	 * Phase 1 (normal): "Bulk delete" button + warning text.
+	 * Phase 2 (bulk mode, revealed by JS): buttons visible, Bulk delete hidden.
 	 */
 	private function render_bulk_bar(): void
 	{
 	?>
 		<div class="wccr-bulk-bar wccr-toolbar">
 			<button type="button" id="wccr-bulk-mode-btn" class="button">
-				<?php esc_html_e('Bulk Delete', 'vfwoo_woocommerce-cart-recovery'); ?>
+				<?php esc_html_e('Bulk delete', 'vfwoo_woocommerce-cart-recovery'); ?>
 			</button>
 			<div id="wccr-bulk-controls" hidden>
 				<button type="button" id="wccr-select-all" class="button button-secondary">

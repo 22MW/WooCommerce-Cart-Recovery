@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
+"POT-Creation-Date: 2026-12-07T10:08:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.6.0\n"
 "X-Domain: vfwoo_woocommerce-cart-recovery\n"
@@ -61,7 +61,7 @@ msgid "Recovery item deleted."
 msgstr ""
 
 #: includes/admin/class-abandoned-carts-page.php:180
-msgid "Bulk Delete"
+msgid "Bulk delete"
 msgstr ""
 
 #: includes/admin/class-abandoned-carts-page.php:184
@@ -544,7 +544,7 @@ msgid "Cart Recovery Settings"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:259
-msgid "Mark cart abandoned after minutes"
+msgid "Mark cart as abandoned after (minutes)"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:259
@@ -552,11 +552,11 @@ msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:260
-msgid "Cleanup data after days"
+msgid "Delete data after (days)"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:261
-msgid "Coupon expiry days"
+msgid "Coupon expiry (days)"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:280
@@ -598,7 +598,7 @@ msgid "Enabled"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:383
-msgid "Delay minutes"
+msgid "Delay (minutes)"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:384
@@ -614,7 +614,7 @@ msgid "Percentage"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:388
-msgid "Fixed cart"
+msgid "Fixed cart discount"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:391
@@ -683,7 +683,7 @@ msgid "Invalid abandoned date"
 msgstr ""
 
 #: includes/domain/class-email-eligibility-service.php:103
-msgid "Waiting delay"
+msgid "Waiting for the delay"
 msgstr ""
 
 #: includes/domain/class-email-eligibility-service.php:104

@@ -13,7 +13,9 @@ Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico do
 - Línea fija en Ajustes con los plazos de limpieza de WooCommerce (vista en Local).
 - Visor «Leer documentación» (`includes/admin/class-documentation.php`): `es` y `ca` leen `docs/`, el resto `docs/en_US/`. Probado en Local en las dos pestañas; móvil sin probar.
 - `Vista`, `Tarjetas`, `Lista` pasan a fuente en inglés. Tests 86/86.
-- Textos en español en `docs/`, pendientes de aprobación; falta el inglés.
+- Guías en `docs/` (español, aprobadas) y `docs/en_US/`. Siete etiquetas en inglés mejoradas. Sin probar con el admin en inglés. Sin ZIP (el próximo será 0.2.6.1).
+- Catalán: los archivos pasan de `ca_ES` a `ca` (el locale de WordPress); siete textos corregidos en los `.po`.
+- Revisión del arquitecto hecha; plan de arreglos aprobado entero (`temp/plan-arreglos-wccr.md` del workspace).
 - Visto sin tocar: el catalán de WordPress es `ca` y solo hay `ca_ES.mo`; llave `}` suelta en `admin.css` (hacia la línea 347); `--vfwoo-rojo` no existe en el aviso de error.
 
 ## Actualización 2026-12-07 · 0.2.6: pedidos y limpieza

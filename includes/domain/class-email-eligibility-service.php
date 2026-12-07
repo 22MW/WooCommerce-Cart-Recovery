@@ -100,7 +100,7 @@ final class WCCR_Email_Eligibility_Service
 			'step_disabled'       => __('Step disabled', 'vfwoo_woocommerce-cart-recovery'),
 			'below_min_cart_total' => __('Below minimum cart total', 'vfwoo_woocommerce-cart-recovery'),
 			'invalid_abandoned_at' => __('Invalid abandoned date', 'vfwoo_woocommerce-cart-recovery'),
-			'waiting_delay'       => __('Waiting delay', 'vfwoo_woocommerce-cart-recovery'),
+			'waiting_delay'       => __('Waiting for the delay', 'vfwoo_woocommerce-cart-recovery'),
 			'eligible_now'        => __('Ready to send', 'vfwoo_woocommerce-cart-recovery'),
 		);
 
