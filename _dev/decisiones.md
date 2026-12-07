@@ -18,8 +18,10 @@
 - La nueva dirección de diseño es usar el carrito temporal de WooCommerce como fuente viva y una copia persistente del plugin como histórico de abandono; no se sustituye la copia persistente por la sesión temporal.
 - La comprobación de compra posterior debe ejecutarse antes de cada aviso y admitir usuarios logueados e invitados.
 - (2026-11-27) `wccr_send_step` se programa con `unique=false`: se crea desde dentro de la acción en curso y Action Scheduler la rechazaría como duplicada. La unicidad por caso la garantiza `cancel_send()` antes de programar.
-- (2026-11-27) Cola mínima: lo pendiente que sobra se borra (no se cancela); los envíos se borran al completarse; las recurrentes terminadas se purgan al empezar cada detector (no se pueden borrar al completarse: Action Scheduler lee su estado después). Retención por defecto 0 días. El historial vive en `wccr_email_log` y `wccr_audit_log`.
+- (2026-11-27) Cola mínima: lo pendiente que sobra se borra (no se cancela); todas las terminadas (envíos y recurrentes) se purgan al empezar cada detector. No se borran al completarse: las recurrentes porque Action Scheduler lee su estado después, y los envíos porque en QA (opción B) un «Run» manual simultáneo acababa en fatal de Action Scheduler. Retención por defecto 0 días. El historial vive en `wccr_email_log` y `wccr_audit_log`.
 - (2026-11-27) Tareas recurrentes escalonadas: detector +1 min, sincronización +8 min, limpieza a las 03:00 hora de la web. Sin cron real obligatorio.
+- (2026-11-27) El estilo del email no se cambia: botón negro fijo en `templates/emails/base-email.php`.
+- (2026-11-27) `Stable tag` = 0.2.6 por decisión del responsable.
 - (2026-11-27) La baja exige confirmación: GET solo pregunta; POST con `wccr_confirm` o one-click estándar da de baja. Sin nonce: la autorización es el token firmado del enlace (los clientes no están logueados y la página puede estar cacheada).
 
 ## Pendientes de decisión

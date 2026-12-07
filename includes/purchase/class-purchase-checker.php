@@ -14,6 +14,21 @@ final class WCCR_Purchase_Checker
 {
 	private const PAID_STATUSES = array('processing', 'completed', 'on-hold');
 
+	/**
+	 * Margin (seconds) for a case created right after its own order: when the email is first given
+	 * in the checkout request itself, the case can start a second or two after the order (QA 2026-11-27).
+	 */
+	public const ORDER_MATCH_WINDOW = 120;
+
+	/**
+	 * Whether an order can resolve a case: created after the case started, or at most
+	 * ORDER_MATCH_WINDOW seconds before it.
+	 */
+	public static function order_counts_for_case(int $case_ts, int $order_ts): bool
+	{
+		return $order_ts >= $case_ts - self::ORDER_MATCH_WINDOW;
+	}
+
 	public function __construct(
 		private WCCR_Cart_Repository $cart_repository
 	) {}
@@ -45,7 +60,7 @@ final class WCCR_Purchase_Checker
 		$order_ts = $order->get_date_created() ? $order->get_date_created()->getTimestamp() : time();
 
 		foreach ($cases as $case) {
-			if ($this->case_timestamp($case) > $order_ts) {
+			if (! self::order_counts_for_case($this->case_timestamp($case), $order_ts)) {
 				continue;
 			}
 
@@ -160,7 +175,7 @@ final class WCCR_Purchase_Checker
 			array(
 				'customer'     => $customer,
 				'status'       => self::PAID_STATUSES,
-				'date_created' => '>=' . $this->case_timestamp($case),
+				'date_created' => '>=' . ($this->case_timestamp($case) - self::ORDER_MATCH_WINDOW),
 				'limit'        => 5,
 				'orderby'      => 'date',
 				'order'        => 'ASC',

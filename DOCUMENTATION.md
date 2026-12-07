@@ -75,10 +75,14 @@ Un invitado que compra con **otro email** no se puede detectar. Es un límite co
 ### 1.7 Pedidos impagados (pending y failed)
 
 - El plugin también trabaja con pedidos **Pending** y **Failed** de WooCommerce, a los que trata como carritos abandonados.
-- **Automático:** cada 15 minutos importa los que se crearon **después de activar el plugin** y tienen más tiempo que el configurado como «abandonado».
-- **Manual:** el botón **Import unpaid orders** también revisa el histórico anterior.
+- **Automático:** cada 15 minutos importa los que se crearon **después de instalar o actualizar a esta versión** (fecha guardada una sola vez; desactivar y reactivar no la mueve) y tienen más tiempo que el configurado como «abandonado».
+- **Manual:** el botón **Import unpaid orders** también revisa el histórico anterior (esos clientes pueden recibir emails: es una acción explícita). Un pedido que pasa a *Failed* se captura aunque sea antiguo.
+- Cada pedido revisado queda marcado con el dato interno `_wccr_reviewed` (no cambia su estado, sus datos ni su fecha de modificación). La sincronización automática solo pide los no marcados, 50 por ronda del más antiguo al más nuevo. Un pedido demasiado reciente, o cuyo caso no se pudo guardar, no se marca. Un pedido omitido (por ejemplo, porque ese email ya tiene un caso abierto) no se vuelve a mirar solo; si pasa a *Failed* se intenta capturar igualmente.
+- **Import unpaid orders** (200 por pulsación, del más nuevo al más antiguo) deja fuera los ya importados y los bloqueados, empieza por los nunca revisados y, si le sobra cupo, repasa los revisados (útil tras cambiar las exclusiones).
 - Reglas: como mucho **1 caso por email**, se saltan los clientes que ya tienen una compra posterior pagada y los que contienen productos excluidos.
-- Al limpiar datos antiguos, el plugin borra los pedidos impagados que él mismo marcó como suyos.
+- **El plugin nunca borra un pedido de WooCommerce**, ni lo manda a la papelera, ni lo cancela, ni le cambia el estado. Al borrar un carrito (botón **Delete**, **Bulk Delete**, limpieza diaria o *Borrar datos personales*) se borra solo el caso del plugin; el pedido sigue en WooCommerce tal cual.
+- Al pedido de ese caso se le añade el dato interno `_wccr_import_blocked` para que ni la sincronización automática ni **Import unpaid orders** lo vuelvan a traer.
+- Para quitar los pedidos viejos sin pagar está la limpieza propia de WooCommerce; los ajustes del plugin permiten activarla (ver 2.5, **Activate 30 days**).
 
 ### 1.8 Qué se guarda y qué privacidad tiene
 
@@ -153,12 +157,23 @@ Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto
 | Botón | Dónde | Qué hace |
 |---|---|---|
 | **Run now** | Settings | Lanza a mano el detector, la sincronización de pedidos y los emails que ya tocan. Útil para pruebas. |
-| **Import unpaid orders** | Settings | Importa pedidos Pending y Failed, también los anteriores a la activación. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
+| **Import unpaid orders** | Settings | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
+| **Activate 30 days** | Settings, en un aviso | Ver 2.5.1. |
 | **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. |
 | **Bulk Delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
-| **Delete** | Carts, en cada ficha | Borra ese carrito. |
+| **Delete** | Carts, en cada ficha | Borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
 | **Show/Hide emails** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
 | **Copy URL** | Carts, en cada paso | Copia el enlace de recuperación de ese email, para probarlo o enviarlo a mano. |
+
+#### 2.5.1 Limpieza de pedidos viejos (WooCommerce)
+
+El aviso sale solo mientras esté vacío alguno de los plazos de *WooCommerce > Ajustes > Cuentas y privacidad* para pedidos **pendientes**, **fallidos** o **cancelados**. Con los tres puestos no aparece.
+
+- **Activate 30 days** pide confirmación y pone 30 días **solo en los plazos vacíos**; los que ya tengan valor no se tocan. Nada se activa solo, ni al instalar ni al actualizar.
+- La limpieza la hace WooCommerce, una vez al día: manda a la papelera los pedidos en esos estados **creados** hace más del plazo, también los antiguos y los que no pasaron por el plugin. Un pedido cancelado a mano entra aunque antes se hubiera pagado. No afecta a pedidos en proceso, en espera, completados ni reembolsados.
+- La papelera se vacía sola pasados `EMPTY_TRASH_DAYS` días (30 por defecto): entonces el borrado es definitivo. Necesita que corran las tareas programadas (3.4).
+- Si `EMPTY_TRASH_DAYS` es 0 no hay botón: el aviso lo explica (la limpieza podría borrar definitivamente).
+- Para cambiar o quitar los plazos, el aviso enlaza a los ajustes de WooCommerce.
 
 ### 2.6 La ficha de cada carrito
 
@@ -191,7 +206,7 @@ En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones p
 
 - Debe haber **3 acciones repetidas** (detectar abandonos, sincronizar pedidos, limpieza) y, por cada carrito con emails pendientes, **una** `wccr_send_step`.
 - Las tres repetidas no coinciden: el detector arranca al minuto de activar, la sincronización 7 minutos después y la limpieza a las 03:00 (hora de la web).
-- Las acciones del plugin **no se acumulan**: los envíos se borran al terminar, lo que se anula se borra (no queda «cancelado») y el detector borra en cada pasada las repetidas ya terminadas. Como mucho verás una terminada por cada repetida. El historial de envíos está en la ficha del carrito.
+- Las acciones del plugin **no se acumulan**: lo que se anula se borra (no queda «cancelado») y el detector borra en cada pasada (cada 15 min) todas las terminadas. Como mucho verás las terminadas de los últimos 15 minutos. El historial de envíos está en la ficha del carrito.
 - Si hay muchas acciones repetidas o ninguna, ver los casos de abajo.
 
 ### 3.2 Problemas frecuentes
@@ -267,6 +282,7 @@ Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para
 - Las reservas se reconstruyen con la misma fecha, pero **solo está probado con WooCommerce Bookings**; otros plugins de reservas necesitan pruebas.
 - Solo se compara por producto y variación; los descuentos y precios de la compra no se comparan.
 - Hasta 3 emails por carrito, más el recordatorio final tras una compra parcial.
+- **Import unpaid orders** repasa como mucho 200 pedidos ya revisados: si hay más, los más antiguos no se repasan.
 
 ---
 

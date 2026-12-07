@@ -5,11 +5,19 @@ Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las 
 ## Pendientes 0.2.6 (2026-11-27)
 
 - QA de la 0.2.6 con `tests/qa-checklist.md` (secciones 1, 2, 3, 6 y 8 cambian). Estado: pendiente.
-- `de_DE` y `en_US`: 32 frases nuevas sin traducir. Estado: pendiente de decisión.
-- «Guardando…», «Guardado», «Error al guardar» están en castellano como texto original en el JS de ajustes: pasar a inglés y traducir. Estado: pendiente de decisión.
-- Opcional: cabecera `List-Unsubscribe-Post: List-Unsubscribe=One-Click` para que Gmail y otros muestren su botón de baja. Estado: pendiente de decisión.
-- Estilo del email: botón negro fijo en `templates/emails/base-email.php`, sin override desde el tema. Estado: pendiente de decisión.
-- `first_run()` de la limpieza usa «mañana 03:00»: si se activa entre las 00:00 y las 03:00, la primera limpieza espera ~1 día más. Sin efecto práctico. Estado: anotado.
+- `de_DE` y `en_US` completos. Estado: hecho.
+- Textos de guardado del admin en inglés como original y traducidos. Estado: hecho.
+- Cabecera `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. Estado: hecho.
+- Estilo del email (botón negro fijo en `templates/emails/base-email.php`): se mantiene como está por decisión del responsable (2026-11-27). Estado: cerrado.
+- Primera limpieza a las próximas 03:00 (hoy si aún no han pasado). Estado: hecho.
+- Envío en cadena tras un parón del cron: si la cola corre muy tarde, el email siguiente se programa «ya» (su hora pasó) y salen seguidos (visto en QA: emails 2 y 3 en el mismo segundo). Estado: pendiente de decisión.
+- QA pendiente: compra parcial con resto < 10 € (no hay productos baratos en Local), usuario logueado, cupones (los pasos están sin descuento), «Next email» en la ficha y borrar carrito desde el admin. Estado: pendiente.
+- El plugin nunca borra ni cambia un pedido de WooCommerce (decisión 2026-12-07): al borrar su caso solo se marca con `_wccr_import_blocked` para no reimportarlo. Rutas: borrar en el admin (uno y en bloque), limpieza diaria (antiguos, sin email y duplicados) y borrado de datos personales. Tests en `tests/unit/OrdersNeverDeletedTest.php`. Estado: hecho; falta probarlo en Local (`tests/qa-checklist.md`, sección 2).
+- Sincronización de pedidos impagados: con `limit 50` y orden ASC, los pedidos que siguen pendientes o fallidos pero se omiten (ya importados, marcados, excluidos…) ocupan siempre los 50 primeros puestos y los nuevos pueden no revisarse nunca. Propuesta: excluir en la consulta los que ya tienen `_wccr_managed_unpaid_order` o `_wccr_import_blocked` y ordenar del más nuevo al más antiguo. Estado: hecho en código y tests (2026-12-07): marca `_wccr_reviewed` y consulta solo de los no revisados; falta probarlo en Local.
+- Sincronización automática sin resultados por el formato del rango de fechas: corregido con rango numérico. Decisión 2026-12-07: solo entran los impagados creados desde que se actualice (`wccr_sync_orders_since`); también corregida la comparación por día de la compra posterior. Estado: hecho en código y tests; falta probarlo en Local.
+- En HPOS, `save()` al importar (`_wccr_managed_unpaid_order`) y al bloquear (`_wccr_import_blocked`) actualiza la fecha de modificación del pedido y retrasa su cancelación por «Mantener inventario». Valorar escribirlas como la marca de revisado. Estado: pendiente de decisión.
+- Carrito excluido: `delete_open_carts_by_session_key()` puede borrar un caso de sesión fusionado con un pedido sin marcar el pedido, que podría importarse como caso nuevo. No se borra ningún pedido. Estado: pendiente de revisar.
+- Escalonado detector/sincronización: se pierde si el cron va tarde (sin visitas, Action Scheduler programa la siguiente desde la hora real de ejecución y ambas acaban juntas). Con cron real se mantiene. Visto en QA 2026-11-27. Estado: anotado.
 
 ## Urgente
 

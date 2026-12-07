@@ -44,7 +44,31 @@ final class ActionSchedulerTest extends TestCase
 		$run = (new DateTimeImmutable('@' . $this->first_run('wccr_cleanup_old_data')))->setTimezone($tz);
 
 		$this->assertSame('03:00:00', $run->format('H:i:s'));
-		$this->assertSame((new DateTimeImmutable('tomorrow', $tz))->format('Y-m-d'), $run->format('Y-m-d'));
+		// The next 03:00: always ahead and never more than one day away.
+		$this->assertGreaterThan(time(), $run->getTimestamp());
+		$this->assertLessThanOrEqual(time() + DAY_IN_SECONDS, $run->getTimestamp());
+	}
+
+	public function test_cleanup_is_today_at_three_when_activated_before_three(): void
+	{
+		// Pick a timezone where it is currently between 00:00 and 02:59.
+		$tz_name = null;
+		foreach (DateTimeZone::listIdentifiers() as $candidate) {
+			$hour = (int) (new DateTimeImmutable('now', new DateTimeZone($candidate)))->format('G');
+			if ($hour < 2) {
+				$tz_name = $candidate;
+				break;
+			}
+		}
+		if (null === $tz_name) {
+			$this->markTestSkipped('No timezone is between 00:00 and 02:00 right now.');
+		}
+
+		$GLOBALS['wccr_test']['timezone'] = $tz_name;
+		$tz  = new DateTimeZone($tz_name);
+		$run = (new DateTimeImmutable('@' . $this->first_run('wccr_cleanup_old_data')))->setTimezone($tz);
+
+		$this->assertSame((new DateTimeImmutable('today', $tz))->format('Y-m-d') . ' 03:00', $run->format('Y-m-d H:i'));
 	}
 
 	public function test_recurring_actions_use_their_staggered_first_run(): void
@@ -80,31 +104,14 @@ final class ActionSchedulerTest extends TestCase
 		$this->assertSame(array('cart_id' => 42), $GLOBALS['wccr_test']['as_queries'][0]['args']);
 	}
 
-	public function test_completed_email_action_is_deleted_right_away(): void
-	{
-		WCCR_Action_Scheduler::remember_send_step(101, new ActionScheduler_Action('wccr_send_step'));
-		WCCR_Action_Scheduler::delete_completed_send_step(101);
-
-		$this->assertSame(array('101'), $GLOBALS['wccr_test']['as_deleted']);
-	}
-
-	public function test_completed_recurring_or_foreign_actions_are_not_deleted_on_completion(): void
-	{
-		WCCR_Action_Scheduler::remember_send_step(102, new ActionScheduler_Action('wccr_detect_abandoned_carts'));
-		WCCR_Action_Scheduler::delete_completed_send_step(102);
-		WCCR_Action_Scheduler::delete_completed_send_step(103);
-
-		$this->assertSame(array(), $GLOBALS['wccr_test']['as_deleted']);
-	}
-
-	public function test_cleanup_hooks_delete_after_action_scheduler_logs(): void
+	public function test_finished_actions_are_purged_by_the_detector_not_on_completion(): void
 	{
 		WCCR_Action_Scheduler::register_cleanup_hooks();
 
 		$hooks = array_column($GLOBALS['wccr_test']['hooks'], 2, 0);
-		$this->assertSame(100, $hooks['action_scheduler_completed_action']);
-		$this->assertArrayHasKey('action_scheduler_after_execute', $hooks);
-		$this->assertArrayHasKey('wccr_detect_abandoned_carts', $hooks);
+		$this->assertSame(1, $hooks['wccr_detect_abandoned_carts']);
+		$this->assertArrayNotHasKey('action_scheduler_completed_action', $hooks);
+		$this->assertArrayNotHasKey('action_scheduler_after_execute', $hooks);
 	}
 
 	public function test_default_purge_deletes_all_finished_actions(): void

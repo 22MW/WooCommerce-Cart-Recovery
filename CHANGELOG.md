@@ -8,23 +8,36 @@ The format is based on Keep a Changelog, and this project follows a simple `MAJO
 
 Fixes and adjustments tested on a staging store on top of 0.2.5. Not released yet.
 
+### Added
+
+- Settings tab notice with an **Activate 30 days** button for the native WooCommerce cleanup of pending, failed and cancelled orders (`woocommerce_trash_*_orders`). Shown while any of the three periods is empty; fills only the empty ones after a confirmation; no button when `EMPTY_TRASH_DAYS` is 0. WooCommerce does the cleanup, not the plugin, and nothing is activated on install or update.
+
 ### Fixed
 
 - Email 2 (and retries / the partial-purchase final reminder) was not scheduled: the next `wccr_send_step` is created from inside the running one, and Action Scheduler rejected it as a duplicate (`unique = true` counts in-progress actions). It is now scheduled with `unique = false`; `cancel_send()` still keeps at most one pending action per case. Before, the next email went out 1 h–1 h 15 min late, when the detector repaired the case.
+- The periodic unpaid-order sync found no orders at all: its `date_created` range (`<=to&>=from`) is not a format WooCommerce understands. It is now a numeric range. It only imports orders created since this code was first run (new option `wccr_sync_orders_since`, stored once, kept across deactivation, removed on uninstall), so older unpaid orders get no emails. The manual import and the failed-order hook are unchanged.
+- A paid order placed earlier the same day no longer counts as a later purchase when importing an unpaid order.
+- Reviewed pending/failed orders no longer fill the unpaid-order sync quota (50 per run, oldest first; manual import 200). Each reviewed order gets the meta `_wccr_reviewed = 1` and the periodic sync only asks for orders without it (HPOS and posts storage). Orders still too recent, or whose recovery row could not be stored, are not marked. The manual import leaves out imported and blocked orders, goes from newest to oldest, takes never reviewed orders first and uses the remaining quota to review older ones again. The mark does not save the order or change its modification date.
 - Recovered cases (`mark_recovered()`, `mark_recovered_order()`, `mark_session_recovered()`) now clear `next_email_at_gmt` and set `sequence_done = 1`.
+- A cart whose email was first given in the checkout request itself kept receiving reminders after the purchase: the case started a second after the order and both purchase checks only looked at later orders. Orders up to 2 minutes before the case now count (`WCCR_Purchase_Checker::ORDER_MATCH_WINDOW`).
 
 ### Changed
 
+- The plugin **never deletes a WooCommerce order** (nor trashes it, cancels it or changes its status). Before, deleting a recovery item (admin, single or bulk) and the daily cleanup deleted the linked pending/failed order when the plugin had marked it as its own. Now, whenever a recovery row linked to an order is deleted (admin single and bulk delete, daily cleanup of old rows, rows without email and duplicates, and the privacy eraser), the order only gets the meta `_wccr_import_blocked = 1` (WooCommerce order API, HPOS compatible), so neither the periodic sync, the manual import nor the failed-order hook import it again. The "Recovery item and linked unpaid order deleted." notice is gone.
 - Lighter Action Scheduler queue:
   - Pending plugin actions are **deleted** instead of cancelled (on purchase, unsubscribe, case closed and plugin deactivation).
-  - Email actions (`wccr_send_step`) are deleted as soon as they complete. Recurring actions cannot be deleted on completion (Action Scheduler reads their status to schedule the next run), so every detector run first deletes all finished plugin actions.
+  - Every detector run (every 15 min) first deletes all finished plugin actions (email and recurring). They are not deleted at the moment they complete: Action Scheduler reads a recurring action's status afterwards, and deleting an email action on completion made a concurrent manual "Run" of the same action end in a fatal error.
   - `wccr_action_retention_days` now defaults to `0` (was 7). The email log and audit log tables keep the history.
 - Recurring actions start staggered: detector at +1 min, unpaid-order sync at +8 min, daily cleanup at 03:00 site time.
 - Unsubscribe link asks for confirmation: a click (GET) only shows a question with a button; the unsubscribe happens on the button (POST) or on the standard one-click POST (`List-Unsubscribe=One-Click`). The page is shown in the case language.
+- Emails now also send `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058), so Gmail and other clients show their own unsubscribe button.
+- The first daily cleanup runs at the next 03:00 site time (today if still ahead), not always tomorrow.
+- Admin save messages ("Saving…", "Saved", "Error saving") are now English source strings and translated.
+- `readme.txt` Stable tag set to 0.2.6.
 
 ### Translations
 
-- `.pot` regenerated. Spanish (`es_ES`) and Catalan (`ca_ES`) complete (32 new strings each).
+- `.pot` regenerated. Spanish (`es_ES`), Catalan (`ca_ES`), German (`de_DE`) and English (`en_US`) complete.
 
 ## [0.2.5] - 2026-11-26
 

@@ -66,6 +66,7 @@ require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-blocks-checkout-capture-
 require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-checkout-capture-coordinator.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-admin-menu.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-settings-page.php';
+require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-notice.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-abandoned-carts-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-stats-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-plugin.php';

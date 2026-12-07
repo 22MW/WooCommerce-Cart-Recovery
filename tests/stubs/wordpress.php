@@ -13,7 +13,8 @@ const DAY_IN_SECONDS    = 86400;
 function wccr_test_reset(): void
 {
 	$GLOBALS['wccr_test'] = array(
-		'options'          => array(),
+		// Cutoff far in the past so the periodic sync sees the test orders.
+		'options'          => array('wccr_sync_orders_since' => 1),
 		'actions'          => array(),
 		'hooks'            => array(),
 		'timezone'         => 'UTC',
@@ -26,6 +27,15 @@ function wccr_test_reset(): void
 		'locale'           => null,
 		'nocache'          => false,
 		'closed'           => array(),
+		'orders'           => array(),
+		'filters'          => array(),
+		'hpos'             => true,
+		'linked'           => null,
+		'upsert_fails'     => false,
+		'order_queries'    => array(),
+		'cart_calls'       => array(),
+		'can'              => true,
+		'settings_errors'  => array(),
 	);
 }
 wccr_test_reset();
@@ -43,7 +53,31 @@ final class WCCR_Test_Wp_Die extends Exception
 
 function apply_filters(string $hook, $value, ...$args)
 {
+	foreach ($GLOBALS['wccr_test']['filters'][$hook] ?? array() as $callback) {
+		$value = $callback($value, ...$args);
+	}
 	return $value;
+}
+
+function add_filter(string $hook, $callback, int $priority = 10, int $accepted_args = 1): bool
+{
+	$GLOBALS['wccr_test']['filters'][$hook][] = $callback;
+	return true;
+}
+
+function remove_filter(string $hook, $callback, int $priority = 10): bool
+{
+	$key = array_search($callback, $GLOBALS['wccr_test']['filters'][$hook] ?? array(), true);
+	if (false === $key) {
+		return false;
+	}
+	unset($GLOBALS['wccr_test']['filters'][$hook][$key]);
+	return true;
+}
+
+function __return_false(): bool
+{
+	return false;
 }
 
 function do_action(string $hook, ...$args): void
@@ -118,6 +152,20 @@ function update_option(string $name, $value, $autoload = null): bool
 	return true;
 }
 
+function add_option(string $name, $value = '', $deprecated = '', $autoload = null): bool
+{
+	if (isset($GLOBALS['wccr_test']['options'][$name])) {
+		return false;
+	}
+	$GLOBALS['wccr_test']['options'][$name] = $value;
+	return true;
+}
+
+function sanitize_email(string $email): string
+{
+	return trim($email);
+}
+
 function get_bloginfo(string $show = ''): string
 {
 	return 'Test shop';
@@ -141,6 +189,61 @@ function wp_next_scheduled(string $hook)
 function wp_clear_scheduled_hook(string $hook): int
 {
 	return 0;
+}
+
+// --- Admin forms ------------------------------------------------------------
+
+function __(string $text, string $domain = 'default'): string
+{
+	return $text;
+}
+
+function _n(string $single, string $plural, int $number, string $domain = 'default'): string
+{
+	return 1 === $number ? $single : $plural;
+}
+
+function esc_html_e(string $text, string $domain = 'default'): void
+{
+	echo htmlspecialchars($text, ENT_QUOTES);
+}
+
+function admin_url(string $path = ''): string
+{
+	return 'https://shop.test/wp-admin/' . $path;
+}
+
+function current_user_can(string $capability): bool
+{
+	return $GLOBALS['wccr_test']['can'];
+}
+
+function wp_verify_nonce(string $nonce, string $action): bool
+{
+	return 'nonce-' . $action === $nonce;
+}
+
+function wp_nonce_field(string $action, string $name): void
+{
+	echo '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">';
+}
+
+function add_settings_error(string $setting, string $code, string $message, string $type = 'error'): void
+{
+	$GLOBALS['wccr_test']['settings_errors'][] = array($code, $message, $type);
+}
+
+// Same result as WooCommerce's function for the stored shapes used here.
+function wc_parse_relative_date_option($raw_value): array
+{
+	$value           = array_merge(array('number' => '', 'unit' => 'days'), (array) $raw_value);
+	$value['number'] = ! empty($value['number']) ? absint($value['number']) : '';
+	return $value;
+}
+
+function wc_get_order_status_name(string $status): string
+{
+	return ucfirst($status);
 }
 
 // --- Action Scheduler -------------------------------------------------------
@@ -191,13 +294,175 @@ class ActionScheduler
 	}
 }
 
-class ActionScheduler_Action
-{
-	public function __construct(private string $hook) {}
+// --- WooCommerce orders -----------------------------------------------------
 
-	public function get_hook(): string
+/** In-memory order: records meta writes, saves, modification date bumps and any delete attempt. */
+class WC_Order
+{
+	public array $meta  = array();
+	public int $saves   = 0;
+	public int $deletes = 0;
+	/** Times a meta-only write would have bumped the modification date on HPOS. */
+	public int $touches = 0;
+	public int $age     = DAY_IN_SECONDS;
+	public string $email = '';
+
+	public function __construct(private int $id, private string $status = 'pending') {}
+
+	public function save_meta_data(): void
 	{
-		return $this->hook;
+		if (apply_filters('woocommerce_orders_table_datastore_should_save_after_meta_change', true)) {
+			++$this->touches;
+		}
+	}
+
+	public function get_date_created(): DateTime
+	{
+		return new class('@' . (time() - $this->age)) extends DateTime {
+			public function date(string $format): string
+			{
+				return $this->format($format);
+			}
+		};
+	}
+
+	public function get_user_id(): int
+	{
+		return 0;
+	}
+
+	public function get_billing_email(): string
+	{
+		return $this->email;
+	}
+
+	public function get_billing_first_name(): string
+	{
+		return '';
+	}
+
+	public function get_billing_last_name(): string
+	{
+		return '';
+	}
+
+	public function get_total(string $context = 'view'): float
+	{
+		return 10.0;
+	}
+
+	public function get_currency(): string
+	{
+		return 'EUR';
+	}
+
+	public function get_id(): int
+	{
+		return $this->id;
+	}
+
+	public function get_status(): string
+	{
+		return $this->status;
+	}
+
+	public function get_meta(string $key, bool $single = true)
+	{
+		return $this->meta[$key] ?? '';
+	}
+
+	public function update_meta_data(string $key, $value): void
+	{
+		$this->meta[$key] = $value;
+	}
+
+	public function save(): int
+	{
+		++$this->saves;
+		return $this->id;
+	}
+
+	public function delete(bool $force_delete = false): bool
+	{
+		++$this->deletes;
+		return true;
+	}
+}
+
+function wc_get_order($order_id)
+{
+	return $GLOBALS['wccr_test']['orders'][absint($order_id)] ?? false;
+}
+
+/**
+ * Reads `date_created` like WooCommerce does (same regex on both storages): numeric values are
+ * compared to the second, date strings only by day, and an unparsable date becomes 1970-01-01.
+ */
+function wccr_test_date_matches(string $spec, int $created): bool
+{
+	if (! preg_match('/([^.<>]*)(>=|<=|>|<|\.\.\.)([^.<>]+)/', $spec, $parts)) {
+		return false;
+	}
+
+	$by_day = ! is_numeric($parts[1]) && ! is_numeric($parts[3]);
+	$parse  = static fn(string $raw): int => is_numeric($raw) ? (int) $raw : (int) strtotime($raw . ' UTC');
+	$value  = $by_day ? intdiv($created, DAY_IN_SECONDS) : $created;
+	$bound  = static fn(string $raw): int => $by_day ? intdiv($parse($raw), DAY_IN_SECONDS) : $parse($raw);
+
+	return match ($parts[2]) {
+		'>='  => $value >= $bound($parts[3]),
+		'<='  => $value <= $bound($parts[3]),
+		'>'   => $value > $bound($parts[3]),
+		'<'   => $value < $bound($parts[3]),
+		'...' => $value >= $bound($parts[1]) && $value <= $bound($parts[3]),
+	};
+}
+
+/**
+ * Honors status, billing email, creation date, meta clauses, order (by order ID) and limit. Like
+ * WooCommerce, the posts storage ignores `meta_query` and only applies what the CPT data store
+ * filter adds.
+ */
+function wc_get_orders(array $query): array
+{
+	$GLOBALS['wccr_test']['order_queries'][] = $query;
+
+	if ($GLOBALS['wccr_test']['hpos']) {
+		$clauses = $query['meta_query'] ?? array();
+	} else {
+		$wp_args = apply_filters('woocommerce_order_data_store_cpt_get_orders_query', array('meta_query' => array()), $query);
+		$clauses = $wp_args['meta_query'];
+	}
+
+	$orders = array_filter(
+		$GLOBALS['wccr_test']['orders'],
+		static fn(WC_Order $order): bool => (! isset($query['status']) || in_array($order->get_status(), (array) $query['status'], true))
+			&& (! isset($query['billing_email']) || $order->email === $query['billing_email'])
+			&& (! isset($query['date_created']) || wccr_test_date_matches($query['date_created'], $order->get_date_created()->getTimestamp()))
+	);
+	'DESC' === ($query['order'] ?? 'DESC') ? krsort($orders) : ksort($orders);
+
+	foreach ($clauses as $clause) {
+		$orders = array_filter(
+			$orders,
+			static fn(WC_Order $order): bool => isset($order->meta[$clause['key']]) === ('EXISTS' === $clause['compare'])
+		);
+	}
+
+	return array_slice(array_keys($orders), 0, $query['limit'] ?? null);
+}
+
+function wp_json_encode($data)
+{
+	return json_encode($data);
+}
+
+final class WCCR_Order_Snapshot_Builder
+{
+	/** @return array<int, array<string, mixed>> */
+	public static function from_order(WC_Order $order): array
+	{
+		return array(array('product_id' => 1, 'quantity' => 1));
 	}
 }
 
@@ -222,9 +487,117 @@ final class WCCR_Cart_Repository
 		return $this->rows[$id] ?? null;
 	}
 
+	public static function compute_email_hash(?string $email): string
+	{
+		return hash('sha256', strtolower((string) $email));
+	}
+
 	public function close_open_cases_by_email_hash(string $email_hash, string $reason): int
 	{
 		$GLOBALS['wccr_test']['closed'][] = array($email_hash, $reason);
 		return 1;
+	}
+
+	/** @return array<int, array<string, mixed>> */
+	public function get_rows_older_than(int $days): array
+	{
+		return array_values($this->rows);
+	}
+
+	public function delete_rows_without_email(): int
+	{
+		return 0;
+	}
+
+	public function delete_historical_duplicates(): int
+	{
+		return 0;
+	}
+
+	public function delete_by_id(int $id): void
+	{
+		$GLOBALS['wccr_test']['cart_calls'][] = array('delete_by_id', $id);
+		unset($this->rows[$id]);
+	}
+
+	public function has_linked_order_row(int $order_id): bool
+	{
+		$GLOBALS['wccr_test']['cart_calls'][] = array('has_linked_order_row', $order_id);
+		// null: every order already has a row; array: only the listed order IDs have one.
+		$linked = $GLOBALS['wccr_test']['linked'];
+		return null === $linked || in_array($order_id, $linked, true);
+	}
+
+	/** @return array<int, array<string, mixed>> */
+	public function find_all_by_email(string $email): array
+	{
+		return array_values($this->rows);
+	}
+
+	public function has_open_recovery_row_for_email(string $email): bool
+	{
+		return false;
+	}
+
+	public function upsert_unpaid_order(int $order_id, ...$args): string
+	{
+		$GLOBALS['wccr_test']['cart_calls'][] = array('upsert_unpaid_order', $order_id);
+		if (! $GLOBALS['wccr_test']['upsert_fails'] && is_array($GLOBALS['wccr_test']['linked'])) {
+			$GLOBALS['wccr_test']['linked'][] = $order_id;
+		}
+		return 'imported';
+	}
+}
+
+final class WCCR_Email_Log_Repository
+{
+	public function count_sent_for_cart(int $cart_id): int
+	{
+		return 0;
+	}
+
+	public function delete_for_cart(int $cart_id): void {}
+
+	public function delete_old_failed_rows(int $days): int
+	{
+		return 0;
+	}
+}
+
+final class WCCR_Stats_Repository
+{
+	public function archive_cart_metrics(array $cart, int $emails_sent): void {}
+}
+
+final class WCCR_Settings_Repository
+{
+	/** @return array<string, mixed> */
+	public function get(): array
+	{
+		return array('cleanup_days' => 90, 'abandon_after_minutes' => 60);
+	}
+}
+
+final class WCCR_Audit_Logger
+{
+	public function delete_older_than(int $days): int
+	{
+		return 0;
+	}
+}
+
+final class WCCR_Locale_Resolver_Manager
+{
+	public function resolve_locale(?int $user_id): string
+	{
+		return 'en_US';
+	}
+}
+
+final class WCCR_Exclusion_Service
+{
+	public function payload_is_excluded(array $items): bool
+	{
+		return false;
 	}
 }

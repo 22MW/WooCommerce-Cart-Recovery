@@ -2,9 +2,10 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Cart Recovery 0.1.27\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-recovery\n"
-"POT-Creation-Date: 2026-11-27T07:32:15+00:00\n"
+"Project-Id-Version: WooCommerce Cart Recovery 0.2.6\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-"
+"recovery\n"
+"POT-Creation-Date: 2026-12-07T09:33:55+00:00\n"
 "PO-Revision-Date: 2026-04-07 06:51+0200\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Català <info@22mw.com>\n"
@@ -17,30 +18,30 @@ msgstr ""
 "X-Domain: vfwoo_woocommerce-cart-recovery\n"
 
 #. Plugin Name of the plugin
-#: woocommerce-cart-recovery.php:4
 msgid "WooCommerce Cart Recovery"
 msgstr "WooCommerce Cart Recovery"
 
 #. Plugin URI of the plugin
-#: woocommerce-cart-recovery.php:5
 msgid "https://example.com/plugins/woocommerce-cart-recovery"
 msgstr ""
 
 #. Description of the plugin
-#: woocommerce-cart-recovery.php:6
-msgid "Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails."
-msgstr "Recupera carrets abandonats de WooCommerce i comandes pendents amb recordatoris programats, cupons natius i emails adaptats a l’idioma."
+msgid ""
+"Recover abandoned WooCommerce carts and pending orders with scheduled "
+"reminders, native coupons and locale-aware emails."
+msgstr ""
+"Recupera carrets abandonats de WooCommerce i comandes pendents amb "
+"recordatoris programats, cupons natius i emails adaptats a l’idioma."
 
 #. Author of the plugin
-#: woocommerce-cart-recovery.php:10
 msgid "22MW"
 msgstr ""
 
 #: includes/admin/class-abandoned-carts-page.php:26
 #: includes/admin/class-abandoned-carts-page.php:43
 #: includes/admin/class-admin-menu.php:63
-#: includes/admin/class-settings-page.php:226
-#: includes/admin/class-settings-page.php:244
+#: includes/admin/class-settings-page.php:227
+#: includes/admin/class-settings-page.php:245
 #: includes/admin/class-stats-page.php:17
 msgid "You do not have permission to access this page."
 msgstr "No tens permisos per accedir a aquesta pàgina."
@@ -49,295 +50,304 @@ msgstr "No tens permisos per accedir a aquesta pàgina."
 #: includes/admin/class-admin-menu.php:49
 #: includes/admin/class-admin-menu.php:50
 #: includes/admin/class-admin-menu.php:76 includes/privacy/class-privacy.php:31
-#: includes/privacy/class-privacy.php:45 includes/privacy/class-privacy.php:107
+#: includes/privacy/class-privacy.php:45 includes/privacy/class-privacy.php:109
 msgid "Cart Recovery"
 msgstr "Recuperació de carrets"
 
 #. translators: %d: number of deleted items
 #: includes/admin/class-abandoned-carts-page.php:158
-#, php-format
 msgid "%d item deleted."
 msgid_plural "%d items deleted."
 msgstr[0] "%d element eliminat."
 msgstr[1] "%d elements eliminats."
 
-#: includes/admin/class-abandoned-carts-page.php:163
-msgid "Recovery item and linked unpaid order deleted."
-msgstr "S’ha eliminat l’element de recuperació i la comanda impagada enllaçada."
-
-#: includes/admin/class-abandoned-carts-page.php:164
+#: includes/admin/class-abandoned-carts-page.php:161
 msgid "Recovery item deleted."
 msgstr "S’ha eliminat l’element de recuperació."
 
-#: includes/admin/class-abandoned-carts-page.php:184
+#: includes/admin/class-abandoned-carts-page.php:180
 msgid "Bulk Delete"
 msgstr "Eliminar en massa"
 
-#: includes/admin/class-abandoned-carts-page.php:188
-#: includes/admin/class-admin-menu.php:162
+#: includes/admin/class-abandoned-carts-page.php:184
+#: includes/admin/class-admin-menu.php:163
 msgid "Select all"
 msgstr "Seleccionar tots"
 
-#: includes/admin/class-abandoned-carts-page.php:191
+#: includes/admin/class-abandoned-carts-page.php:187
 msgid "Delete selected"
 msgstr "Eliminar seleccionats"
 
-#: includes/admin/class-abandoned-carts-page.php:195
+#: includes/admin/class-abandoned-carts-page.php:191
 msgid "Recovery emails will not be sent to deleted carts."
 msgstr "No s'enviaran correus de recuperació als carrets eliminats."
 
-#: includes/admin/class-abandoned-carts-page.php:210
+#: includes/admin/class-abandoned-carts-page.php:206
 #: includes/admin/class-stats-page.php:25
 msgid "Abandoned carts"
 msgstr "Carrets abandonats"
 
-#: includes/admin/class-abandoned-carts-page.php:211
+#: includes/admin/class-abandoned-carts-page.php:207
 #: includes/admin/class-stats-page.php:26
 msgid "Recovery clicks"
 msgstr "Clics de recuperació"
 
-#: includes/admin/class-abandoned-carts-page.php:212
+#: includes/admin/class-abandoned-carts-page.php:208
 #: includes/admin/class-stats-page.php:27
 msgid "Recovered carts"
 msgstr "Carrets recuperats"
 
-#: includes/admin/class-abandoned-carts-page.php:213
+#: includes/admin/class-abandoned-carts-page.php:209
 #: includes/admin/class-stats-page.php:28
 msgid "Recovery rate"
 msgstr "Taxa de recuperació"
 
-#: includes/admin/class-abandoned-carts-page.php:214
+#: includes/admin/class-abandoned-carts-page.php:210
 #: includes/admin/class-stats-page.php:29
 msgid "Recovered revenue"
 msgstr "Ingressos recuperats"
 
-#: includes/admin/class-abandoned-carts-page.php:215
+#: includes/admin/class-abandoned-carts-page.php:211
 #: includes/admin/class-stats-page.php:30
-#: includes/privacy/class-privacy.php:128
+#: includes/privacy/class-privacy.php:130
 msgid "Emails sent"
 msgstr "Emails enviats"
 
-#: includes/admin/class-abandoned-carts-page.php:229
-msgid "Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately."
-msgstr "Executa immediatament la detecció de carrets abandonats, la sincronització de comandes impagades i la cua d’emails de recuperació."
+#: includes/admin/class-abandoned-carts-page.php:225
+msgid ""
+"Runs abandoned-cart detection, unpaid-order sync and recovery email queue "
+"immediately."
+msgstr ""
+"Executa immediatament la detecció de carrets abandonats, la sincronització "
+"de comandes impagades i la cua d’emails de recuperació."
 
-#: includes/admin/class-abandoned-carts-page.php:231
+#: includes/admin/class-abandoned-carts-page.php:227
 msgid "Run now"
 msgstr "Executa ara"
 
-#: includes/admin/class-abandoned-carts-page.php:236
-msgid "Imports existing pending and failed WooCommerce orders that match the recovery rules."
-msgstr "Importa les comandes pendents i fallides de WooCommerce que compleixen les regles de recuperació."
+#: includes/admin/class-abandoned-carts-page.php:232
+msgid ""
+"Imports existing pending and failed WooCommerce orders that match the "
+"recovery rules."
+msgstr ""
+"Importa les comandes pendents i fallides de WooCommerce que compleixen les "
+"regles de recuperació."
 
-#: includes/admin/class-abandoned-carts-page.php:238
+#: includes/admin/class-abandoned-carts-page.php:234
 msgid "Import unpaid orders"
 msgstr "Importa comandes impagades"
 
-#: includes/admin/class-abandoned-carts-page.php:253
+#: includes/admin/class-abandoned-carts-page.php:249
 msgid "Sort by"
 msgstr "Ordena per"
 
-#: includes/admin/class-abandoned-carts-page.php:259
+#: includes/admin/class-abandoned-carts-page.php:255
 msgid "Vista"
 msgstr "Vista"
 
-#: includes/admin/class-abandoned-carts-page.php:265
+#: includes/admin/class-abandoned-carts-page.php:261
 msgid "Apply"
 msgstr "Aplica"
 
-#: includes/admin/class-abandoned-carts-page.php:297
+#: includes/admin/class-abandoned-carts-page.php:293
 msgid "Select item"
 msgstr "Seleccionar element"
 
-#: includes/admin/class-abandoned-carts-page.php:319
-#: includes/admin/class-abandoned-carts-page.php:578
+#: includes/admin/class-abandoned-carts-page.php:315
+#: includes/admin/class-abandoned-carts-page.php:574
 msgid "No email"
 msgstr "Sense email"
 
-#: includes/admin/class-abandoned-carts-page.php:354
+#: includes/admin/class-abandoned-carts-page.php:350
 msgid "Source"
 msgstr "Origen"
 
-#: includes/admin/class-abandoned-carts-page.php:355
+#: includes/admin/class-abandoned-carts-page.php:351
 msgid "Linked order"
 msgstr "Comanda enllaçada"
 
-#: includes/admin/class-abandoned-carts-page.php:356
-#: includes/admin/class-abandoned-carts-page.php:623
+#: includes/admin/class-abandoned-carts-page.php:352
+#: includes/admin/class-abandoned-carts-page.php:619
 msgid "Order"
 msgstr "Comanda"
 
-#: includes/admin/class-abandoned-carts-page.php:357
+#: includes/admin/class-abandoned-carts-page.php:353
 msgid "Last error"
 msgstr "Últim error"
 
-#: includes/admin/class-abandoned-carts-page.php:358
+#: includes/admin/class-abandoned-carts-page.php:354
 msgid "Abandoned cart created"
 msgstr "Carret abandonat creat"
 
-#: includes/admin/class-abandoned-carts-page.php:359
+#: includes/admin/class-abandoned-carts-page.php:355
 msgid "Order date"
 msgstr "Data de la comanda"
 
-#: includes/admin/class-abandoned-carts-page.php:360
+#: includes/admin/class-abandoned-carts-page.php:356
 msgid "Last update"
 msgstr "Última actualització"
 
-#: includes/admin/class-abandoned-carts-page.php:361
+#: includes/admin/class-abandoned-carts-page.php:357
 msgid "Next email"
 msgstr "Pròxim email"
 
-#: includes/admin/class-abandoned-carts-page.php:362
+#: includes/admin/class-abandoned-carts-page.php:358
 msgid "Closed because"
 msgstr "Tancat perquè"
 
-#: includes/admin/class-abandoned-carts-page.php:400
+#: includes/admin/class-abandoned-carts-page.php:396
 msgid "Delete"
 msgstr "Esborra"
 
-#: includes/admin/class-abandoned-carts-page.php:416
-#: includes/admin/class-admin-menu.php:148
+#: includes/admin/class-abandoned-carts-page.php:412
+#: includes/admin/class-admin-menu.php:149
 msgid "View email details"
 msgstr "Veure detall dels emails"
 
 #. translators: %d: email step number
-#: includes/admin/class-abandoned-carts-page.php:450
-#: includes/admin/class-settings-page.php:374
-#: includes/admin/class-settings-page.php:679
-#: includes/admin/class-settings-page.php:704
-#, php-format
+#: includes/admin/class-abandoned-carts-page.php:446
+#: includes/admin/class-settings-page.php:378
+#: includes/admin/class-settings-page.php:683
+#: includes/admin/class-settings-page.php:708
 msgid "Email %d"
 msgstr "Email %d"
 
-#: includes/admin/class-abandoned-carts-page.php:487
+#: includes/admin/class-abandoned-carts-page.php:483
 msgid "Most recent"
 msgstr "Més recents"
 
-#: includes/admin/class-abandoned-carts-page.php:488
+#: includes/admin/class-abandoned-carts-page.php:484
 msgid "Oldest first"
 msgstr "Més antics primer"
 
-#: includes/admin/class-abandoned-carts-page.php:489
+#: includes/admin/class-abandoned-carts-page.php:485
 msgid "Abandoned date"
 msgstr "Data d’abandonament"
 
-#: includes/admin/class-abandoned-carts-page.php:490
+#: includes/admin/class-abandoned-carts-page.php:486
 msgid "Email A-Z"
 msgstr "Email A-Z"
 
-#: includes/admin/class-abandoned-carts-page.php:491
-#: includes/privacy/class-privacy.php:125
+#: includes/admin/class-abandoned-carts-page.php:487
+#: includes/privacy/class-privacy.php:127
 msgid "Status"
 msgstr "Estat"
 
-#: includes/admin/class-abandoned-carts-page.php:492
+#: includes/admin/class-abandoned-carts-page.php:488
 msgid "Purchased first"
 msgstr "Comprats primer"
 
-#: includes/admin/class-abandoned-carts-page.php:504
+#: includes/admin/class-abandoned-carts-page.php:500
 msgid "Tarjetas"
 msgstr "Targetes"
 
-#: includes/admin/class-abandoned-carts-page.php:505
+#: includes/admin/class-abandoned-carts-page.php:501
 msgid "Lista"
 msgstr "Llista"
 
-#: includes/admin/class-abandoned-carts-page.php:587
+#: includes/admin/class-abandoned-carts-page.php:583
 msgid "Bought before abandoning"
 msgstr "Va comprar abans d'abandonar"
 
-#: includes/admin/class-abandoned-carts-page.php:588
+#: includes/admin/class-abandoned-carts-page.php:584
 msgid "Bought part of the cart"
 msgstr "Va comprar part del carret"
 
-#: includes/admin/class-abandoned-carts-page.php:589
+#: includes/admin/class-abandoned-carts-page.php:585
 msgid "Customer unsubscribed"
 msgstr "El client s'ha donat de baixa"
 
-#: includes/admin/class-abandoned-carts-page.php:590
+#: includes/admin/class-abandoned-carts-page.php:586
 msgid "Email could not be sent (3 attempts)"
 msgstr "No s'ha pogut enviar l'email (3 intents)"
 
-#: includes/admin/class-abandoned-carts-page.php:591
+#: includes/admin/class-abandoned-carts-page.php:587
 msgid "Cart cannot be recovered"
 msgstr "El carret no es pot recuperar"
 
-#: includes/admin/class-abandoned-carts-page.php:603
+#: includes/admin/class-abandoned-carts-page.php:599
 msgid "Active"
 msgstr "Actiu"
 
-#: includes/admin/class-abandoned-carts-page.php:604
+#: includes/admin/class-abandoned-carts-page.php:600
 msgid "Abandoned"
 msgstr "Abandonat"
 
-#: includes/admin/class-abandoned-carts-page.php:605
-#: includes/admin/class-abandoned-carts-page.php:749
+#: includes/admin/class-abandoned-carts-page.php:601
+#: includes/admin/class-abandoned-carts-page.php:745
 msgid "Clicked"
 msgstr "Clicat"
 
-#: includes/admin/class-abandoned-carts-page.php:606
+#: includes/admin/class-abandoned-carts-page.php:602
 msgid "Recovered"
 msgstr "Recuperat"
 
-#: includes/admin/class-abandoned-carts-page.php:607
+#: includes/admin/class-abandoned-carts-page.php:603
 msgid "Closed"
 msgstr "Tancat"
 
-#: includes/admin/class-abandoned-carts-page.php:622
+#: includes/admin/class-abandoned-carts-page.php:618
 msgid "Cart"
 msgstr "Carret"
 
-#: includes/admin/class-abandoned-carts-page.php:639
+#: includes/admin/class-abandoned-carts-page.php:635
 msgid "Imported"
 msgstr "Importat"
 
-#: includes/admin/class-abandoned-carts-page.php:642
+#: includes/admin/class-abandoned-carts-page.php:638
 msgid "Captured"
 msgstr "Capturat"
 
-#: includes/admin/class-abandoned-carts-page.php:690
+#: includes/admin/class-abandoned-carts-page.php:686
 #: includes/admin/class-admin-menu.php:145
 msgid "Copy URL"
 msgstr "Copia URL"
 
-#: includes/admin/class-abandoned-carts-page.php:702
-#: includes/admin/class-abandoned-carts-page.php:711
-#: includes/admin/class-abandoned-carts-page.php:729
+#: includes/admin/class-abandoned-carts-page.php:698
+#: includes/admin/class-abandoned-carts-page.php:707
+#: includes/admin/class-abandoned-carts-page.php:725
 msgid "Yes"
 msgstr "Sí"
 
-#: includes/admin/class-abandoned-carts-page.php:707
-#: includes/admin/class-abandoned-carts-page.php:712
-#: includes/admin/class-abandoned-carts-page.php:729
-#: includes/admin/class-abandoned-carts-page.php:781
+#: includes/admin/class-abandoned-carts-page.php:703
+#: includes/admin/class-abandoned-carts-page.php:708
+#: includes/admin/class-abandoned-carts-page.php:725
+#: includes/admin/class-abandoned-carts-page.php:777
 msgid "No"
 msgstr "No"
 
-#: includes/admin/class-abandoned-carts-page.php:728
+#: includes/admin/class-abandoned-carts-page.php:724
 msgid "Sent"
 msgstr "Enviat"
 
-#: includes/admin/class-abandoned-carts-page.php:735
+#: includes/admin/class-abandoned-carts-page.php:731
 msgid "Sent at"
 msgstr "Enviat el"
 
-#: includes/admin/class-abandoned-carts-page.php:743
+#: includes/admin/class-abandoned-carts-page.php:739
 msgid "Coupon"
 msgstr "Cupó"
 
-#: includes/admin/class-abandoned-carts-page.php:754
+#: includes/admin/class-abandoned-carts-page.php:750
 msgid "Resolved"
 msgstr "Resolt"
 
 #. translators: %s: recovered amount.
-#: includes/admin/class-abandoned-carts-page.php:792
-#, php-format
+#: includes/admin/class-abandoned-carts-page.php:788
 msgid "Yes (%s)"
 msgstr "Sí (%s)"
 
 #: includes/admin/class-admin-menu.php:39
-msgid "Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON to true in wp-config.php."
-msgstr "Consell: els recordatoris els envien les accions programades de WooCommerce, que per defecte només s'executen quan algú visita el web. Per tenir hores exactes, afegeix un cron del servidor cada 5 minuts (p. ex. \"wp action-scheduler run\") i posa DISABLE_WP_CRON a true a wp-config.php."
+msgid ""
+"Tip: reminders are sent by WooCommerce scheduled actions, which by default "
+"only run when someone visits the site. For exact timing, add a server cron "
+"every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON "
+"to true in wp-config.php."
+msgstr ""
+"Consell: els recordatoris els envien les accions programades de WooCommerce, "
+"que per defecte només s'executen quan algú visita el web. Per tenir hores "
+"exactes, afegeix un cron del servidor cada 5 minuts (p. ex. \"wp action-"
+"scheduler run\") i posa DISABLE_WP_CRON a true a wp-config.php."
 
 #: includes/admin/class-admin-menu.php:74
 msgid "Plugin logo"
@@ -363,182 +373,294 @@ msgstr "Copiat"
 msgid "Delete this recovery item?"
 msgstr "Vols esborrar aquest element de recuperació?"
 
-#: includes/admin/class-admin-menu.php:149
+#: includes/admin/class-admin-menu.php:148
+msgid ""
+"Activate 30 days? WooCommerce will move old unpaid orders to the trash, "
+"including those that already exist."
+msgstr ""
+"Vols activar 30 dies? WooCommerce enviarà a la paperera les comandes "
+"antigues sense pagar, incloses les que ja existeixen."
+
+#: includes/admin/class-admin-menu.php:150
 msgid "Hide email details"
 msgstr "Ocultar detall dels emails"
 
-#: includes/admin/class-admin-menu.php:152
+#: includes/admin/class-admin-menu.php:153
 msgid "Searching…"
 msgstr "Cercant…"
 
-#: includes/admin/class-admin-menu.php:153
+#: includes/admin/class-admin-menu.php:154
 msgid "No matches found."
 msgstr "No s’han trobat coincidències."
 
-#: includes/admin/class-admin-menu.php:155
-#: includes/admin/class-settings-page.php:709
+#: includes/admin/class-admin-menu.php:156
+#: includes/admin/class-settings-page.php:713
 msgid "Reset to translated defaults"
 msgstr "Restableix als valors predeterminats traduïts"
 
-#: includes/admin/class-admin-menu.php:156
+#: includes/admin/class-admin-menu.php:157
 msgid "Resetting…"
 msgstr "Restablint…"
 
-#: includes/admin/class-admin-menu.php:158
-msgid "Guardando…"
+#: includes/admin/class-admin-menu.php:159
+msgid "Saving…"
 msgstr "Desant…"
 
-#: includes/admin/class-admin-menu.php:159
-msgid "Guardado"
+#: includes/admin/class-admin-menu.php:160
+msgid "Saved"
 msgstr "Desat"
 
-#: includes/admin/class-admin-menu.php:160
-msgid "Error al guardar"
+#: includes/admin/class-admin-menu.php:161
+msgid "Error saving"
 msgstr "Error en desar"
 
-#: includes/admin/class-admin-menu.php:161
+#: includes/admin/class-admin-menu.php:162
 msgid "Are you sure you want to delete the selected carts?"
 msgstr "Esteu segur que voleu eliminar els carrets seleccionats?"
 
-#: includes/admin/class-admin-menu.php:163
+#: includes/admin/class-admin-menu.php:164
 msgid "Deselect all"
 msgstr "Deseleccionar tots"
 
-#: includes/admin/class-settings-page.php:41
+#: includes/admin/class-order-cleanup-notice.php:38
+msgid ""
+"Nothing was changed: the confirmation was not received. Reload the page and "
+"try again."
+msgstr ""
+"No s'ha canviat res: no ha arribat la confirmació. Torna a carregar la "
+"pàgina i prova-ho de nou."
+
+#. translators: %s: list of order status names
+#: includes/admin/class-order-cleanup-notice.php:53
+msgid "30 days set in WooCommerce for: %s."
+msgstr "S'han posat 30 dies a WooCommerce per a: %s."
+
+#: includes/admin/class-order-cleanup-notice.php:71
+msgid "Old unpaid orders are not cleaned up automatically"
+msgstr "Les comandes antigues sense pagar no es netegen soles"
+
+#. translators: %s: list of order status names
+#: includes/admin/class-order-cleanup-notice.php:75
+msgid "WooCommerce has no retention period for these order statuses: %s."
+msgstr ""
+"WooCommerce no té termini de conservació per a aquests estats de comanda: %s."
+
+#: includes/admin/class-order-cleanup-notice.php:79
+msgid ""
+"The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup "
+"could delete orders permanently. For that reason it cannot be activated from "
+"here."
+msgstr ""
+"La paperera està desactivada en aquest lloc (EMPTY_TRASH_DAYS és 0), així "
+"que la neteja podria esborrar comandes definitivament. Per això no es pot "
+"activar des d'aquí."
+
+#: includes/admin/class-order-cleanup-notice.php:80
+msgid "Open the WooCommerce privacy settings"
+msgstr "Obre els ajustos de privacitat de WooCommerce"
+
+#: includes/admin/class-order-cleanup-notice.php:82
+msgid ""
+"If you activate it, WooCommerce will move to the trash the orders in those "
+"statuses created more than 30 days ago, including old ones and ones this "
+"plugin never handled."
+msgstr ""
+"Si ho actives, WooCommerce enviarà a la paperera les comandes en aquests "
+"estats creades fa més de 30 dies, també les antigues i les que mai no han "
+"passat per aquest plugin."
+
+#: includes/admin/class-order-cleanup-notice.php:84
+msgid ""
+"Cancelled orders include those cancelled by hand, even if they had been paid "
+"before."
+msgstr ""
+"Entre les cancel·lades hi ha les cancel·lades a mà, encara que abans "
+"s'haguessin pagat."
+
+#: includes/admin/class-order-cleanup-notice.php:86
+msgid ""
+"WooCommerce does this once a day, not this plugin. Orders that are "
+"processing, on hold, completed or refunded are not affected, and periods "
+"already set are not changed."
+msgstr ""
+"Ho fa WooCommerce un cop al dia, no aquest plugin. No afecta les comandes en "
+"procés, en espera, completades ni reemborsades, i els terminis ja posats no "
+"es canvien."
+
+#. translators: %d: number of days orders stay in the trash
+#: includes/admin/class-order-cleanup-notice.php:90
+msgid ""
+"The trash is emptied automatically: after %d day those orders are deleted "
+"permanently."
+msgid_plural ""
+"The trash is emptied automatically: after %d days those orders are deleted "
+"permanently."
+msgstr[0] ""
+"La paperera es buida sola: passat %d dia aquestes comandes s'esborren "
+"definitivament."
+msgstr[1] ""
+"La paperera es buida sola: passats %d dies aquestes comandes s'esborren "
+"definitivament."
+
+#: includes/admin/class-order-cleanup-notice.php:97
+msgid "Activate 30 days"
+msgstr "Activa 30 dies"
+
+#: includes/admin/class-order-cleanup-notice.php:98
+msgid "Change the periods in WooCommerce"
+msgstr "Canvia els terminis a WooCommerce"
+
+#: includes/admin/class-settings-page.php:42
 msgid "WooCommerce Cart Recovery settings."
 msgstr "Ajustos de WooCommerce Cart Recovery."
 
-#: includes/admin/class-settings-page.php:66
-#: includes/admin/class-settings-page.php:82
+#: includes/admin/class-settings-page.php:67
+#: includes/admin/class-settings-page.php:83
 msgid "Settings saved."
 msgstr "Ajustos desats."
 
-#: includes/admin/class-settings-page.php:149
+#: includes/admin/class-settings-page.php:150
 msgid "Translated defaults restored."
 msgstr "S’han restaurat els valors predeterminats traduïts."
 
-#: includes/admin/class-settings-page.php:194
+#: includes/admin/class-settings-page.php:195
 msgid "Recovery detector and email queue executed manually."
-msgstr "El detector de recuperació i la cua d’emails s’han executat manualment."
+msgstr ""
+"El detector de recuperació i la cua d’emails s’han executat manualment."
 
-#: includes/admin/class-settings-page.php:231
+#: includes/admin/class-settings-page.php:232
 msgid "Cart Recovery Settings"
 msgstr "Ajustos de Recuperació de carrets"
 
-#: includes/admin/class-settings-page.php:254
+#: includes/admin/class-settings-page.php:258
 msgid "Mark cart abandoned after minutes"
 msgstr "Marca el carret com abandonat després de minuts"
 
-#: includes/admin/class-settings-page.php:254
+#: includes/admin/class-settings-page.php:258
 msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
-msgstr "2 h = 120 · 10 h = 600 · 1 dia = 1440 · 10 dies = 14400 · 30 dies = 43200"
+msgstr ""
+"2 h = 120 · 10 h = 600 · 1 dia = 1440 · 10 dies = 14400 · 30 dies = 43200"
 
-#: includes/admin/class-settings-page.php:255
+#: includes/admin/class-settings-page.php:259
 msgid "Cleanup data after days"
 msgstr "Neteja dades després de dies"
 
-#: includes/admin/class-settings-page.php:256
+#: includes/admin/class-settings-page.php:260
 msgid "Coupon expiry days"
 msgstr "Dies de caducitat del cupó"
 
-#: includes/admin/class-settings-page.php:275
+#: includes/admin/class-settings-page.php:279
 msgid "No eligible pending or failed orders were found."
 msgstr "No s’han trobat comandes pendents o fallides elegibles."
 
 #. translators: 1: reviewed count, 2: imported count, 3: merged count, 4: updated count, 5: skipped count
-#: includes/admin/class-settings-page.php:280
-#, php-format
-msgid "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d."
-msgstr "Comandes impagades revisades: %1$d. Importades: %2$d. Fusionades: %3$d. Actualitzades: %4$d. Omeses: %5$d."
+#: includes/admin/class-settings-page.php:284
+msgid ""
+"Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. "
+"Skipped: %5$d."
+msgstr ""
+"Comandes impagades revisades: %1$d. Importades: %2$d. Fusionades: %3$d. "
+"Actualitzades: %4$d. Omeses: %5$d."
 
-#: includes/admin/class-settings-page.php:349
+#: includes/admin/class-settings-page.php:353
 msgid "Recovery exclusions"
 msgstr "Exclusions de recuperació"
 
-#: includes/admin/class-settings-page.php:350
-msgid "If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery."
-msgstr "Si un carret o una comanda impagada conté qualsevol producte o terme taxonòmic exclòs, no es capturarà ni s’importarà a la recuperació."
+#: includes/admin/class-settings-page.php:354
+msgid ""
+"If a cart or unpaid order contains any excluded product or taxonomy term, it "
+"will not be captured or imported into recovery."
+msgstr ""
+"Si un carret o una comanda impagada conté qualsevol producte o terme "
+"taxonòmic exclòs, no es capturarà ni s’importarà a la recuperació."
 
-#: includes/admin/class-settings-page.php:352
+#: includes/admin/class-settings-page.php:356
 msgid "Excluded products"
 msgstr "Productes exclosos"
 
-#: includes/admin/class-settings-page.php:352
+#: includes/admin/class-settings-page.php:356
 msgid "Start typing a product name…"
 msgstr "Comença a escriure un nom de producte…"
 
-#: includes/admin/class-settings-page.php:353
+#: includes/admin/class-settings-page.php:357
 msgid "Excluded taxonomy terms"
 msgstr "Termes taxonòmics exclosos"
 
-#: includes/admin/class-settings-page.php:353
+#: includes/admin/class-settings-page.php:357
 msgid "Start typing a taxonomy term…"
 msgstr "Comença a escriure un terme taxonòmic…"
 
 #. translators: %d: email step number
-#: includes/admin/class-settings-page.php:375
+#: includes/admin/class-settings-page.php:379
 msgid "Enabled"
 msgstr "Activat"
 
-#: includes/admin/class-settings-page.php:378
+#: includes/admin/class-settings-page.php:382
 msgid "Delay minutes"
 msgstr "Minuts d’espera"
 
-#: includes/admin/class-settings-page.php:379
+#: includes/admin/class-settings-page.php:383
 msgid "Discount type"
 msgstr "Tipus de descompte"
 
-#: includes/admin/class-settings-page.php:381
+#: includes/admin/class-settings-page.php:385
 msgid "None"
 msgstr "Cap"
 
-#: includes/admin/class-settings-page.php:382
+#: includes/admin/class-settings-page.php:386
 msgid "Percentage"
 msgstr "Percentatge"
 
-#: includes/admin/class-settings-page.php:383
+#: includes/admin/class-settings-page.php:387
 msgid "Fixed cart"
 msgstr "Import fix al carret"
 
-#: includes/admin/class-settings-page.php:386
+#: includes/admin/class-settings-page.php:390
 msgid "Discount amount"
 msgstr "Import del descompte"
 
-#: includes/admin/class-settings-page.php:387
+#: includes/admin/class-settings-page.php:391
 msgid "Minimum cart total"
 msgstr "Total mínim del carret"
 
-#: includes/admin/class-settings-page.php:430
+#: includes/admin/class-settings-page.php:434
 msgid "Remove exclusion"
 msgstr "Treu exclusió"
 
-#: includes/admin/class-settings-page.php:614
+#: includes/admin/class-settings-page.php:618
 msgid "Email languages"
 msgstr "Idiomes d’email"
 
-#: includes/admin/class-settings-page.php:705
+#: includes/admin/class-settings-page.php:709
 msgid "Subject"
 msgstr "Assumpte"
 
-#: includes/admin/class-settings-page.php:706
+#: includes/admin/class-settings-page.php:710
 msgid "Body"
 msgstr "Cos"
 
-#: includes/admin/class-settings-page.php:707
-msgid "Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}"
-msgstr "Variables disponibles: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}"
+#: includes/admin/class-settings-page.php:711
+msgid ""
+"Available variables: {recovery_link}, {coupon_code}, {coupon_label}, "
+"{cart_total}, {site_name}, {customer_name}"
+msgstr ""
+"Variables disponibles: {recovery_link}, {coupon_code}, {coupon_label}, "
+"{cart_total}, {site_name}, {customer_name}"
 
 #: includes/admin/class-stats-page.php:23
 msgid "Cart Recovery Statistics"
 msgstr "Estadístiques de Recuperació de carrets"
 
 #: includes/class-requirements.php:29
-msgid "WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 or higher."
-msgstr "WooCommerce Cart Recovery necessita WooCommerce 9.0 o superior actiu i PHP 8.1 o superior."
+msgid ""
+"WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 or "
+"higher."
+msgstr ""
+"WooCommerce Cart Recovery necessita WooCommerce 9.0 o superior actiu i PHP "
+"8.1 o superior."
 
 #. translators: %s: formatted discount label.
 #: includes/domain/class-coupon-service.php:74
-#, php-format
 msgid "%s off"
 msgstr "%s de descompte"
 
@@ -587,8 +709,12 @@ msgid "Localized email content is empty."
 msgstr "El contingut localitzat de l’email és buit."
 
 #: includes/domain/class-recovery-service.php:193
-msgid "Some products from your saved cart are no longer available as they were. You can choose them again here:"
-msgstr "Alguns productes del teu carret desat ja no estan disponibles com estaven. Els pots tornar a triar aquí:"
+msgid ""
+"Some products from your saved cart are no longer available as they were. You "
+"can choose them again here:"
+msgstr ""
+"Alguns productes del teu carret desat ja no estan disponibles com estaven. "
+"Els pots tornar a triar aquí:"
 
 #: includes/email/class-unsubscribe.php:79
 msgid "This unsubscribe link is not valid."
@@ -623,23 +749,32 @@ msgstr "Baixa confirmada"
 msgid "Abandoned cart recovery"
 msgstr "Recuperació de carrets abandonats"
 
-#: includes/privacy/class-privacy.php:109
-msgid "When you enter your email at checkout and do not complete the purchase, we store your email, name, language and cart contents to send you up to three reminders. Every reminder includes a link to stop them. This data is deleted automatically after the retention period configured by the store."
-msgstr "Quan introdueixes el teu email a la pàgina de pagament i no completes la compra, desem el teu email, nom, idioma i el contingut del carret per enviar-te fins a tres recordatoris. Cada recordatori inclou un enllaç per deixar de rebre'ls. Aquestes dades s'esborren automàticament després del període de conservació configurat per la botiga."
+#: includes/privacy/class-privacy.php:111
+msgid ""
+"When you enter your email at checkout and do not complete the purchase, we "
+"store your email, name, language and cart contents to send you up to three "
+"reminders. Every reminder includes a link to stop them. This data is deleted "
+"automatically after the retention period configured by the store."
+msgstr ""
+"Quan introdueixes el teu email a la pàgina de pagament i no completes la "
+"compra, desem el teu email, nom, idioma i el contingut del carret per enviar-"
+"te fins a tres recordatoris. Cada recordatori inclou un enllaç per deixar de "
+"rebre'ls. Aquestes dades s'esborren automàticament després del període de "
+"conservació configurat per la botiga."
 
-#: includes/privacy/class-privacy.php:123
+#: includes/privacy/class-privacy.php:125
 msgid "Email"
 msgstr "Email"
 
-#: includes/privacy/class-privacy.php:124
+#: includes/privacy/class-privacy.php:126
 msgid "Name"
 msgstr "Nom"
 
-#: includes/privacy/class-privacy.php:126
+#: includes/privacy/class-privacy.php:128
 msgid "Created"
 msgstr "Creat"
 
-#: includes/privacy/class-privacy.php:127
+#: includes/privacy/class-privacy.php:129
 msgid "Products"
 msgstr "Productes"
 
@@ -648,34 +783,49 @@ msgid "{customer_name}, you left something in your cart"
 msgstr "{customer_name}, vas deixar alguna cosa al teu carret"
 
 #: includes/repositories/class-settings-repository.php:293
-msgid "Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — just click the button below to complete your order in a few clicks."
-msgstr "Hola {customer_name}, vas deixar alguns articles al teu carret a {site_name}. Ho hem guardat tot — fes clic al botó de sota per completar la teva comanda en pocs passos."
+msgid ""
+"Hi {customer_name}, you left some items in your cart at {site_name}. We "
+"saved everything for you — just click the button below to complete your "
+"order in a few clicks."
+msgstr ""
+"Hola {customer_name}, vas deixar alguns articles al teu carret a "
+"{site_name}. Ho hem guardat tot — fes clic al botó de sota per completar la "
+"teva comanda en pocs passos."
 
 #: includes/repositories/class-settings-repository.php:301
 msgid "{customer_name}, your cart is waiting for you"
 msgstr "{customer_name}, el teu carret t’està esperant"
 
 #: includes/repositories/class-settings-repository.php:302
-msgid "Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still available — come back and complete your order before it is gone."
-msgstr "Hola {customer_name}, el teu carret a {site_name} t'està esperant. Tot el que has seleccionat segueix disponible — torna i completa la teva comanda abans que desaparegui."
+msgid ""
+"Hi {customer_name}, your cart at {site_name} is still waiting. Everything "
+"you selected is still available — come back and complete your order before "
+"it is gone."
+msgstr ""
+"Hola {customer_name}, el teu carret a {site_name} t'està esperant. Tot el "
+"que has seleccionat segueix disponible — torna i completa la teva comanda "
+"abans que desaparegui."
 
 #: includes/repositories/class-settings-repository.php:310
 msgid "{customer_name}, last reminder for your cart"
 msgstr "{customer_name}, últim recordatori del teu carret"
 
 #: includes/repositories/class-settings-repository.php:311
-msgid "Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don't miss out — complete your order today."
-msgstr "Hola {customer_name}, aquest és el teu últim recordatori. El teu carret a {site_name} està a punt de caducar. No t'ho perdis — completa la teva comanda avui."
+msgid ""
+"Hi {customer_name}, this is your last reminder. Your cart at {site_name} is "
+"about to expire. Don't miss out — complete your order today."
+msgstr ""
+"Hola {customer_name}, aquest és el teu últim recordatori. El teu carret a "
+"{site_name} està a punt de caducar. No t'ho perdis — completa la teva "
+"comanda avui."
 
 #. translators: %s: customer name
 #: templates/emails/base-email.php:9
-#, php-format
 msgid "Hello %s,"
 msgstr "Hola %s,"
 
 #. translators: %s: discount label
 #: templates/emails/base-email.php:20
-#, php-format
 msgid "Complete your order with %s."
 msgstr "Completa la teva comanda amb %s."
 
@@ -701,17 +851,10 @@ msgstr "Recupera el teu carret"
 
 #: templates/emails/base-email.php:97
 msgid "You received this reminder because you started an order at our store."
-msgstr "Has rebut aquest recordatori perquè vas començar una comanda a la nostra botiga."
+msgstr ""
+"Has rebut aquest recordatori perquè vas començar una comanda a la nostra "
+"botiga."
 
 #: templates/emails/base-email.php:98
 msgid "Do not send me more reminders"
 msgstr "No vull rebre més recordatoris"
-
-#~ msgid "Save settings"
-#~ msgstr "Desa ajustos"
-
-#~ msgid "Email configuration"
-#~ msgstr "Configuració d’emails"
-
-#~ msgid "WooCommerce Cart Recovery requires WooCommerce active and PHP 8.1 or higher."
-#~ msgstr "WooCommerce Cart Recovery requereix WooCommerce actiu i PHP 8.1 o superior."

@@ -2,11 +2,22 @@
 
 ## Última actualización
 
-2026-11-27
+2026-12-07
 
 ## Resumen humano
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Actualización 2026-12-07 · 0.2.6: pedidos y limpieza
+
+- El plugin nunca borra ni cambia el estado de un pedido de WooCommerce.
+- Corregida la revisión automática de pedidos sin pagar (no encontraba ninguno). Cada pedido se revisa una vez; solo entran los creados desde la actualización (`wccr_sync_orders_since`). Probado en Local (HPOS).
+- Aviso y botón «Activar 30 días» para la limpieza nativa de WooCommerce. Aplicado por el usuario en el Local (tres plazos a 30 días); falta su OK expreso de cómo se ve.
+- Tests 69/69. ZIP en `dist/woocommerce-cart-recovery-0.2.6.zip` (raíz del workspace, 66 archivos).
+- QA en Local (2026-11-27): partes 1, 2 y 3 hechas. Faltan 4 a 8, almacenamiento clásico, la tarea lanzada por el cron y el ZIP en una web limpia.
+- El Local sigue con FluentSMTP en modo simular (antes: desactivado).
+- Siguiente: documentación de usuario visible en el plugin (plan sin aprobar, en `temp/siguiente-tarea.md` del workspace). Revisión del arquitecto, en pausa.
+- Pendientes de decisión en `roadmap.md`.
 
 ## Actualización 2026-11-27 · 0.2.6 (ajustes del staging de Técnica Forestal)
 

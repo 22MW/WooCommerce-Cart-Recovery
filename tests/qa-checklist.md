@@ -19,11 +19,16 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 ## 2. Tareas exactas (adiós «clones»)
 - [ ] Carrito abandonado → aparece **1 acción `wccr_send_step`** pendiente a la hora del email 1.
 - [ ] Tras enviar el email 1, aparece la del email 2 **a su hora exacta** (no 1 h tarde) y nunca más de 1 pendiente por carrito.
-- [ ] La acción del email ya enviado **desaparece** de la lista al terminar (no queda «Completada»).
-- [ ] Tras una pasada del detector, no quedan acciones `wccr` «Completadas», «Fallidas» ni «Canceladas» salvo, como mucho, la última de cada repetida.
+- [ ] Tras una pasada del detector, no quedan acciones `wccr` «Completadas», «Fallidas» ni «Canceladas» salvo la ejecución del propio detector (las de envío también se borran ahí, no al terminar).
 - [ ] En la ficha del carrito (admin) sale «Next email» con la hora correcta.
 - [ ] Al borrar el carrito desde el admin no queda su acción pendiente (o, si queda, al ejecutarse no hace nada).
+- [ ] Borrar desde el admin (uno y en bloque) un carrito que viene de un **pedido pendiente o fallido** → el pedido sigue en *WooCommerce > Pedidos* con el mismo estado (ni borrado ni en la papelera), con el dato `_wccr_import_blocked`. Tras «Run now» e «Import unpaid orders» no vuelve a la lista.
 - [ ] «Run now» en Ajustes no envía el mismo email dos veces.
+- [ ] Tras «Import unpaid orders», un pedido pendiente o fallido revisado tiene el dato `_wccr_reviewed` y conserva estado y **fecha de modificación** si no se importó (probar con HPOS y con almacenamiento clásico).
+- [ ] Con más de 50 pedidos antiguos ya revisados, «Run now» importa un pedido pendiente nuevo.
+- [ ] Tras actualizar, existe la opción `wccr_sync_orders_since`; «Run now» no importa un impagado anterior a esa fecha y sí uno posterior (cuando supera los minutos de abandono). Desactivar y reactivar no cambia la fecha.
+- [ ] Cliente con una compra pagada y, más tarde el mismo día, un pedido impagado → el impagado se importa.
+- [ ] Excluir un producto, importar, quitar la exclusión y volver a importar → el pedido entra.
 
 ## 3. Comprobar compra y compra parcial
 - [ ] **Compra total** del mismo carrito (sin usar el enlace) → caso «Recovered», sin más emails y cupones borrados.
@@ -32,6 +37,7 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] Compra parcial con un resto de menos de 10 € → se cierra sin email.
 - [ ] **Compra de otros productos** → los emails siguen.
 - [ ] Pedido **pendiente o fallido** → no cuenta como compra.
+- [ ] Cliente que da el email **solo al pulsar «Comprar»** (sin escribirlo antes) → su caso se cierra como «purchased» al momento y no recibe emails.
 - [ ] Pedido creado **a mano desde el admin** (en procesando) → el siguiente email no sale.
 - [ ] Invitado (por email) y usuario logueado.
 
@@ -60,8 +66,9 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] «No, quiero seguir recibiéndolos» vuelve a la tienda sin dar de baja.
 - [ ] La página de baja sale en el idioma del caso (castellano, catalán) aunque el enlace apunte a la portada en otro idioma.
 - [ ] Enlace con el token manipulado → «This unsubscribe link is not valid» (también por POST).
+- [ ] En las cabeceras del email (ver original) están `List-Unsubscribe` y `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. En Gmail aparece «Cancelar suscripción» junto al remitente (puede tardar o no salir con remitentes nuevos).
 - [ ] Forzar un fallo de `wp_mail` (por ejemplo con un SMTP mal configurado) → 3 reintentos (15 min, 1 h, 6 h), luego «Closed / Email could not be sent», y **ningún cupón huérfano** en *Marketing > Cupones*.
-- [ ] *Herramientas > Exportar datos personales* incluye «Cart Recovery». *Borrar datos personales* borra sus carritos.
+- [ ] *Herramientas > Exportar datos personales* incluye «Cart Recovery». *Borrar datos personales* borra sus carritos, pero no sus pedidos de WooCommerce.
 - [ ] Multidioma (WPML o Polylang): el email sale en el idioma del cliente.
 
 ## 7. Actualización desde 0.1.48
@@ -70,4 +77,12 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] Desaparecen las acciones antiguas que corrían cada minuto.
 
 ## 8. Traducciones
-- [ ] Con la web en castellano y en catalán, el pie del email, la página de baja y los textos nuevos del admin salen traducidos.
+- [ ] Con la web en castellano, catalán, alemán e inglés, el pie del email, la página de baja y los textos nuevos del admin salen traducidos.
+- [ ] Al guardar ajustes, el aviso sale en el idioma del admin («Guardando…», «Desant…», «Wird gespeichert…», «Saving…»).
+
+## 9. Limpieza de pedidos viejos (usar una copia: manda pedidos a la papelera)
+- [ ] Con algún plazo vacío en *Cuentas y privacidad*, la pestaña Settings muestra el aviso con los estados vacíos; con los tres puestos no aparece.
+- [ ] «Activate 30 days» pregunta antes; al cancelar no cambia nada.
+- [ ] Al aceptar: aviso de éxito, los plazos vacíos quedan en 30 días en WooCommerce, los que ya tenían valor siguen igual y los ajustes del plugin no cambian.
+- [ ] Tras la tarea diaria `woocommerce_cleanup_personal_data`, van a la papelera solo los pendientes, fallidos y cancelados de más de 30 días.
+- [ ] Con `EMPTY_TRASH_DAYS` a 0 el aviso no tiene botón.

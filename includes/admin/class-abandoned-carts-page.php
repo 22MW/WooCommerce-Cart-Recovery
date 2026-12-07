@@ -92,7 +92,7 @@ final class WCCR_Abandoned_Carts_Page
 			if (! $cart) {
 				continue;
 			}
-			$this->delete_plugin_owned_order(absint($cart['linked_order_id'] ?? 0));
+			WCCR_Pending_Order_Detector::block_reimport(absint($cart['linked_order_id'] ?? 0));
 			$this->stats_repository->archive_cart_metrics($cart, $this->email_log_repository->count_sent_for_cart($cart_id));
 			$this->email_log_repository->delete_for_cart($cart_id);
 			$this->cart_repository->delete_by_id($cart_id);
@@ -128,13 +128,13 @@ final class WCCR_Abandoned_Carts_Page
 			return;
 		}
 
-		$deleted_order = $this->delete_plugin_owned_order(absint($cart['linked_order_id'] ?? 0));
+		WCCR_Pending_Order_Detector::block_reimport(absint($cart['linked_order_id'] ?? 0));
 		$this->stats_repository->archive_cart_metrics($cart, $this->email_log_repository->count_sent_for_cart($cart_id));
 		$this->email_log_repository->delete_for_cart($cart_id);
 		$this->cart_repository->delete_by_id($cart_id);
 		$this->audit_logger->log('cart_deleted', 'cart', $cart_id);
 
-		wp_safe_redirect($this->get_dashboard_url(array('wccr_deleted' => $deleted_order ? 'order' : 'item')));
+		wp_safe_redirect($this->get_dashboard_url(array('wccr_deleted' => 'item')));
 		exit;
 	}
 
@@ -158,11 +158,7 @@ final class WCCR_Abandoned_Carts_Page
 						sprintf(_n('%d item deleted.', '%d items deleted.', $bulk_count, 'vfwoo_woocommerce-cart-recovery'), $bulk_count)
 					);
 				} else {
-					echo esc_html(
-						'order' === $deleted
-							? __('Recovery item and linked unpaid order deleted.', 'vfwoo_woocommerce-cart-recovery')
-							: __('Recovery item deleted.', 'vfwoo_woocommerce-cart-recovery')
-					);
+					echo esc_html__('Recovery item deleted.', 'vfwoo_woocommerce-cart-recovery');
 				}
 				?>
 			</p>
@@ -817,23 +813,5 @@ final class WCCR_Abandoned_Carts_Page
 		);
 
 		return trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(html_entity_decode($formatted, ENT_QUOTES, 'UTF-8'))));
-	}
-
-	/**
-	 * Delete a linked WooCommerce order only if it belongs to this plugin and is still unpaid.
-	 */
-	private function delete_plugin_owned_order(int $order_id): bool
-	{
-		$order = $order_id ? wc_get_order($order_id) : null;
-		if (! $order || ! in_array($order->get_status(), array('pending', 'failed'), true)) {
-			return false;
-		}
-
-		if (1 !== absint($order->get_meta('_wccr_managed_unpaid_order', true))) {
-			return false;
-		}
-
-		$order->delete(true);
-		return true;
 	}
 }

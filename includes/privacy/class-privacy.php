@@ -82,6 +82,8 @@ final class WCCR_Privacy
 		foreach ($rows as $row) {
 			$cart_id = absint($row['id']);
 			WCCR_Action_Scheduler::cancel_send($cart_id);
+			// The WooCommerce order is never deleted; it is only flagged so the sync does not import it again.
+			WCCR_Pending_Order_Detector::block_reimport(absint($row['linked_order_id'] ?? 0));
 			$this->email_log_repository->delete_for_cart($cart_id);
 			$this->cart_repository->delete_by_id($cart_id);
 		}

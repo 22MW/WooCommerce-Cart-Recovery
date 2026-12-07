@@ -162,55 +162,15 @@ final class WCCR_Action_Scheduler {
 	}
 
 	/**
-	 * [TF 2026-11-27] IDs of email actions running in this request, to delete them once completed.
+	 * [TF 2026-11-27] Delete finished plugin actions on every detector run (every 15 min).
 	 *
-	 * @var array<int, bool>
-	 */
-	private static array $running_send_ids = array();
-
-	/**
-	 * [TF 2026-11-27] Hooks that delete finished plugin actions right away.
-	 *
-	 * - Email actions (single): deleted the moment Action Scheduler marks them complete.
-	 * - Recurring actions: they cannot be deleted on completion (Action Scheduler reads their
-	 *   status afterwards to schedule the next run), so every detector run first deletes all
-	 *   finished plugin actions. At most one finished row per recurring hook is ever left.
+	 * Finished actions are not deleted at the moment they complete: Action Scheduler reads a
+	 * recurring action's status afterwards to schedule the next run, and deleting an email action
+	 * on completion made a concurrent manual "Run" of the same action end in a fatal error
+	 * (QA 2026-11-27). The detector purge covers email and recurring actions alike.
 	 */
 	public static function register_cleanup_hooks(): void {
-		add_action( 'action_scheduler_after_execute', array( self::class, 'remember_send_step' ), 10, 2 );
-		add_action( 'action_scheduler_completed_action', array( self::class, 'delete_completed_send_step' ), 100, 1 );
 		add_action( 'wccr_detect_abandoned_carts', array( self::class, 'purge_finished_now' ), 1 );
-	}
-
-	/**
-	 * [TF 2026-11-27] Remember an email action that has just run (no extra query).
-	 *
-	 * @param int|string $action_id Action ID.
-	 * @param mixed      $action    Action object.
-	 */
-	public static function remember_send_step( $action_id, $action = null ): void {
-		if ( $action instanceof ActionScheduler_Action && self::SEND_STEP_HOOK === $action->get_hook() ) {
-			self::$running_send_ids[ (int) $action_id ] = true;
-		}
-	}
-
-	/**
-	 * [TF 2026-11-27] Delete an email action (and its logs) as soon as it is marked complete.
-	 *
-	 * @param int|string $action_id Action ID.
-	 */
-	public static function delete_completed_send_step( $action_id ): void {
-		$action_id = (int) $action_id;
-		if ( empty( self::$running_send_ids[ $action_id ] ) ) {
-			return;
-		}
-
-		unset( self::$running_send_ids[ $action_id ] );
-		try {
-			ActionScheduler::store()->delete_action( (string) $action_id );
-		} catch ( Throwable $e ) {
-			return;
-		}
 	}
 
 	/**
@@ -231,7 +191,12 @@ final class WCCR_Action_Scheduler {
 
 		if ( 'wccr_cleanup_old_data' === $hook ) {
 			try {
-				return ( new DateTimeImmutable( 'tomorrow 03:00', wp_timezone() ) )->getTimestamp();
+				// Next 03:00 site time: today if it is still ahead, otherwise tomorrow.
+				$next = new DateTimeImmutable( 'today 03:00', wp_timezone() );
+				if ( $next->getTimestamp() <= time() ) {
+					$next = $next->modify( '+1 day' );
+				}
+				return $next->getTimestamp();
 			} catch ( Exception $e ) {
 				return time() + HOUR_IN_SECONDS;
 			}

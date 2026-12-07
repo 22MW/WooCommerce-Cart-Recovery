@@ -4,7 +4,7 @@ Tags: woocommerce, abandoned cart, cart recovery, coupons
 Requires at least: 6.7
 Tested up to: 6.8
 Requires PHP: 8.1
-Stable tag: 0.1.34
+Stable tag: 0.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,10 +57,16 @@ Yes. You can exclude individual products and taxonomy terms from Settings. Exclu
 
 = 0.2.6 =
 * Fixed: the second reminder email was not scheduled on time.
+* Fixed: the automatic check of unpaid orders found none. It now picks up orders created from this update on; older ones are only imported with the manual button.
+* Fixed: already reviewed unpaid orders no longer prevent newer ones from being checked.
+* Fixed: an earlier purchase made the same day no longer stops an unpaid order from being imported.
+* The plugin never deletes, trashes, cancels or changes WooCommerce orders. Deleting a recovery item only flags its linked order so it is not imported again.
 * Finished and cancelled plugin actions are deleted right away; scheduled tasks start staggered.
 * Unsubscribe link now asks for confirmation and is shown in the customer's language.
 * Recovered carts no longer keep a next email date.
-* Spanish and Catalan translations completed.
+* Emails include the one-click unsubscribe header (List-Unsubscribe-Post).
+* New: a settings notice can set the empty WooCommerce retention periods for pending, failed and cancelled orders to 30 days (WooCommerce then moves them to the trash). Nothing is activated on its own.
+* Spanish, Catalan, German and English translations completed.
 
 = 0.1.28 =
 * Updated translation catalogs.

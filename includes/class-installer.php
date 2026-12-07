@@ -31,11 +31,32 @@ final class WCCR_Installer
 	 */
 	public static function maybe_upgrade(): void
 	{
+		// Not tied to DB_VERSION: stored on the first request after the code is deployed.
+		self::order_sync_cutoff();
+
 		if (! self::needs_upgrade((string) get_option('wccr_db_version', '0'))) {
 			return;
 		}
 
 		self::install();
+	}
+
+	/**
+	 * Timestamp from which the periodic unpaid order sync imports orders.
+	 *
+	 * Stored only once (first activation, or first request after updating) and never moved, so
+	 * orders created before it never get recovery emails from the periodic sync.
+	 */
+	public static function order_sync_cutoff(): int
+	{
+		$cutoff = (int) get_option('wccr_sync_orders_since', 0);
+		if ($cutoff > 0) {
+			return $cutoff;
+		}
+
+		$cutoff = time();
+		add_option('wccr_sync_orders_since', $cutoff, '', true);
+		return $cutoff;
 	}
 
 	/**
@@ -164,6 +185,7 @@ final class WCCR_Installer
 
 		add_option('wccr_settings', WCCR_Settings_Repository::default_settings());
 		add_option('wccr_first_activated_at', gmdate('Y-m-d H:i:s'));
+		self::order_sync_cutoff();
 	}
 
 	/**

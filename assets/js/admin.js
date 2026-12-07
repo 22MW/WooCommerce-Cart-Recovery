@@ -95,6 +95,27 @@
 	}
 
 	/**
+	 * Ask for confirmation before activating the WooCommerce order cleanup. The server
+	 * ignores the request unless the hidden field says the dialog was accepted.
+	 *
+	 * @param {SubmitEvent} event Browser submit event.
+	 * @return {void}
+	 */
+	function handleCleanupSubmit( event ) {
+		var form = event.target.closest( '.wccr-order-cleanup-form' );
+		if ( ! form ) {
+			return;
+		}
+
+		if ( ! window.confirm( getLabel( 'cleanupConfirm', 'Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist.' ) ) ) {
+			event.preventDefault();
+			return;
+		}
+
+		form.querySelector( 'input[name="wccr_order_cleanup_confirmed"]' ).value = '1';
+	}
+
+	/**
 	 * Activate one locale tab and its matching panel.
 	 *
 	 * @param {HTMLElement} button Selected tab button.
@@ -497,6 +518,7 @@
 	document.addEventListener( 'click', handleEmailTabClick );
 	document.addEventListener( 'input', handleExclusionSearchInput );
 	document.addEventListener( 'submit', handleDeleteSubmit );
+	document.addEventListener( 'submit', handleCleanupSubmit );
 
 	/* ─────────────────────────────────────────────────────────────
 	 * WCCRSettingsSaver
@@ -582,7 +604,7 @@
 			data.set( 'action', 'wccr_save_settings' );
 			data.set( 'nonce',  WCCRAdminI18n.saveNonce );
 
-			showToast( WCCRAdminI18n.savingLabel || 'Guardando…', '' );
+			showToast( WCCRAdminI18n.savingLabel || 'Saving…', '' );
 
 			window.fetch( WCCRAdminI18n.ajaxUrl, {
 				method:      'POST',
@@ -594,13 +616,13 @@
 				} )
 				.then( function ( payload ) {
 					if ( payload && payload.success ) {
-						showToast( WCCRAdminI18n.savedLabel || 'Guardado', 'success' );
+						showToast( WCCRAdminI18n.savedLabel || 'Saved', 'success' );
 					} else {
-						showToast( WCCRAdminI18n.saveErrorLabel || 'Error al guardar', 'error' );
+						showToast( WCCRAdminI18n.saveErrorLabel || 'Error saving', 'error' );
 					}
 				} )
 				.catch( function () {
-					showToast( WCCRAdminI18n.saveErrorLabel || 'Error al guardar', 'error' );
+					showToast( WCCRAdminI18n.saveErrorLabel || 'Error saving', 'error' );
 				} );
 		}
 

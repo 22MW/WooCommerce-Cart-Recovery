@@ -276,10 +276,17 @@ final class WCCR_Cart_Repository
 
 	/**
 	 * Delete rows with missing email.
+	 *
+	 * Linked WooCommerce orders are never deleted: they are only flagged so the unpaid order sync does not import them again.
 	 */
 	public function delete_rows_without_email(): int
 	{
 		global $wpdb;
+
+		$order_ids = $wpdb->get_col("SELECT linked_order_id FROM {$this->table} WHERE (email IS NULL OR email = '') AND linked_order_id > 0");
+		foreach ((array) $order_ids as $order_id) {
+			WCCR_Pending_Order_Detector::block_reimport(absint($order_id));
+		}
 
 		return (int) $wpdb->query("DELETE FROM {$this->table} WHERE email IS NULL OR email = ''");
 	}
@@ -344,7 +351,7 @@ final class WCCR_Cart_Repository
 		global $wpdb;
 
 		$rows = $wpdb->get_results(
-			"SELECT id, email_hash, cart_hash, status, recovered_order_id, updated_at_gmt
+			"SELECT id, email_hash, cart_hash, status, recovered_order_id, linked_order_id, updated_at_gmt
 			FROM {$this->table}
 			WHERE status IN ('abandoned','clicked','recovered')
 			AND email_hash != ''
@@ -761,6 +768,7 @@ final class WCCR_Cart_Repository
 
 		$deleted = 0;
 		foreach ($items as $item) {
+			WCCR_Pending_Order_Detector::block_reimport(absint($item['linked_order_id'] ?? 0));
 			$this->delete_by_id(absint($item['id']));
 			++$deleted;
 		}

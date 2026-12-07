@@ -25,6 +25,7 @@ final class WCCR_Settings_Page
 		add_action('admin_init', array($this, 'maybe_save'));
 		add_action('admin_init', array($this, 'maybe_run_now'));
 		add_action('admin_init', array($this, 'maybe_import_unpaid_orders'));
+		add_action('admin_init', array('WCCR_Order_Cleanup_Notice', 'maybe_activate'));
 		add_action('wp_ajax_wccr_search_excluded_products', array($this, 'ajax_search_excluded_products'));
 		add_action('wp_ajax_wccr_search_excluded_terms', array($this, 'ajax_search_excluded_terms'));
 		add_action('wp_ajax_wccr_reset_step_locale', array($this, 'ajax_reset_step_locale'));
@@ -246,6 +247,9 @@ final class WCCR_Settings_Page
 
 		$settings = $this->settings_repository->get();
 		$locales  = $this->locale_resolver->get_available_locales();
+
+		// Own form: it must stay outside the settings form.
+		WCCR_Order_Cleanup_Notice::render();
 	?>
 		<form method="post" id="wccr-settings-form">
 			<?php wp_nonce_field('wccr_save_settings', 'wccr_settings_nonce'); ?>

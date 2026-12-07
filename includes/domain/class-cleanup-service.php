@@ -33,31 +33,17 @@ final class WCCR_Cleanup_Service
 
 	/**
 	 * Archive and delete expired operational rows.
+	 *
+	 * WooCommerce orders are never deleted: a linked order is only flagged so the
+	 * unpaid order sync does not import it again.
 	 */
 	private function delete_old_recovery_rows(int $days): void
 	{
 		foreach ($this->cart_repository->get_rows_older_than($days) as $cart) {
 			$this->stats_repository->archive_cart_metrics($cart, $this->email_log_repository->count_sent_for_cart(absint($cart['id'])));
-			$this->delete_plugin_owned_order(absint($cart['linked_order_id'] ?? 0));
+			WCCR_Pending_Order_Detector::block_reimport(absint($cart['linked_order_id'] ?? 0));
 			$this->email_log_repository->delete_for_cart(absint($cart['id']));
 			$this->cart_repository->delete_by_id(absint($cart['id']));
 		}
-	}
-
-	/**
-	 * Delete a linked WooCommerce order only if it belongs to this plugin and is still unpaid.
-	 */
-	private function delete_plugin_owned_order(int $order_id): void
-	{
-		$order = $order_id ? wc_get_order($order_id) : null;
-		if (! $order || ! in_array($order->get_status(), array('pending', 'failed'), true)) {
-			return;
-		}
-
-		if (1 !== absint($order->get_meta('_wccr_managed_unpaid_order', true))) {
-			return;
-		}
-
-		$order->delete(true);
 	}
 }

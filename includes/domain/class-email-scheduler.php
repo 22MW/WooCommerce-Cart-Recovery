@@ -129,6 +129,8 @@ final class WCCR_Email_Scheduler
 	{
 		if ('' !== $unsubscribe_url) {
 			$headers[] = 'List-Unsubscribe: <' . esc_url_raw($unsubscribe_url) . '>';
+			// RFC 8058: lets Gmail and others show their one-click unsubscribe (POST handled by WCCR_Unsubscribe).
+			$headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
 		}
 
 		return $headers;
