@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: WooCommerce Cart Recovery 0.2.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-"
 "recovery\n"
-"POT-Creation-Date: 2026-12-07T09:33:55+00:00\n"
+"POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
 "PO-Revision-Date: 2026-04-07 06:51+0200\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: English <info@22mw.com>\n"
@@ -49,7 +49,7 @@ msgstr "You do not have permission to access this page."
 #: includes/admin/class-abandoned-carts-page.php:31
 #: includes/admin/class-admin-menu.php:49
 #: includes/admin/class-admin-menu.php:50
-#: includes/admin/class-admin-menu.php:76 includes/privacy/class-privacy.php:31
+#: includes/admin/class-admin-menu.php:77 includes/privacy/class-privacy.php:31
 #: includes/privacy/class-privacy.php:45 includes/privacy/class-privacy.php:109
 msgid "Cart Recovery"
 msgstr "Cart Recovery"
@@ -70,7 +70,7 @@ msgid "Bulk Delete"
 msgstr "Bulk Delete"
 
 #: includes/admin/class-abandoned-carts-page.php:184
-#: includes/admin/class-admin-menu.php:163
+#: includes/admin/class-admin-menu.php:166
 msgid "Select all"
 msgstr "Select all"
 
@@ -142,7 +142,7 @@ msgid "Sort by"
 msgstr "Sort by"
 
 #: includes/admin/class-abandoned-carts-page.php:255
-msgid "Vista"
+msgid "View"
 msgstr "View"
 
 #: includes/admin/class-abandoned-carts-page.php:261
@@ -200,15 +200,15 @@ msgid "Delete"
 msgstr "Delete"
 
 #: includes/admin/class-abandoned-carts-page.php:412
-#: includes/admin/class-admin-menu.php:149
+#: includes/admin/class-admin-menu.php:152
 msgid "View email details"
 msgstr "View email details"
 
 #. translators: %d: email step number
 #: includes/admin/class-abandoned-carts-page.php:446
-#: includes/admin/class-settings-page.php:378
-#: includes/admin/class-settings-page.php:683
-#: includes/admin/class-settings-page.php:708
+#: includes/admin/class-settings-page.php:379
+#: includes/admin/class-settings-page.php:684
+#: includes/admin/class-settings-page.php:709
 msgid "Email %d"
 msgstr "Email %d"
 
@@ -238,11 +238,11 @@ msgid "Purchased first"
 msgstr "Purchased first"
 
 #: includes/admin/class-abandoned-carts-page.php:500
-msgid "Tarjetas"
+msgid "Cards"
 msgstr "Cards"
 
 #: includes/admin/class-abandoned-carts-page.php:501
-msgid "Lista"
+msgid "List"
 msgstr "List"
 
 #: includes/admin/class-abandoned-carts-page.php:583
@@ -299,7 +299,7 @@ msgid "Captured"
 msgstr "Captured"
 
 #: includes/admin/class-abandoned-carts-page.php:686
-#: includes/admin/class-admin-menu.php:145
+#: includes/admin/class-admin-menu.php:148
 msgid "Copy URL"
 msgstr "Copy URL"
 
@@ -349,31 +349,31 @@ msgstr ""
 "every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON "
 "to true in wp-config.php."
 
-#: includes/admin/class-admin-menu.php:74
+#: includes/admin/class-admin-menu.php:75
 msgid "Plugin logo"
 msgstr "Plugin logo"
 
-#: includes/admin/class-admin-menu.php:79
+#: includes/admin/class-admin-menu.php:80
 msgid "Cart Recovery sections"
 msgstr "Cart Recovery sections"
 
-#: includes/admin/class-admin-menu.php:81
+#: includes/admin/class-admin-menu.php:82
 msgid "Carts"
 msgstr "Carts"
 
-#: includes/admin/class-admin-menu.php:84
+#: includes/admin/class-admin-menu.php:85
 msgid "Settings"
 msgstr "Settings"
 
-#: includes/admin/class-admin-menu.php:146
+#: includes/admin/class-admin-menu.php:149
 msgid "Copied"
 msgstr "Copied"
 
-#: includes/admin/class-admin-menu.php:147
+#: includes/admin/class-admin-menu.php:150
 msgid "Delete this recovery item?"
 msgstr "Delete this recovery item?"
 
-#: includes/admin/class-admin-menu.php:148
+#: includes/admin/class-admin-menu.php:151
 msgid ""
 "Activate 30 days? WooCommerce will move old unpaid orders to the trash, "
 "including those that already exist."
@@ -381,46 +381,63 @@ msgstr ""
 "Activate 30 days? WooCommerce will move old unpaid orders to the trash, "
 "including those that already exist."
 
-#: includes/admin/class-admin-menu.php:150
+#: includes/admin/class-admin-menu.php:153
 msgid "Hide email details"
 msgstr "Hide email details"
 
-#: includes/admin/class-admin-menu.php:153
+#: includes/admin/class-admin-menu.php:156
 msgid "Searching…"
 msgstr "Searching…"
 
-#: includes/admin/class-admin-menu.php:154
+#: includes/admin/class-admin-menu.php:157
 msgid "No matches found."
 msgstr "No matches found."
 
-#: includes/admin/class-admin-menu.php:156
-#: includes/admin/class-settings-page.php:713
+#: includes/admin/class-admin-menu.php:159
+#: includes/admin/class-settings-page.php:714
 msgid "Reset to translated defaults"
 msgstr "Reset to translated defaults"
 
-#: includes/admin/class-admin-menu.php:157
+#: includes/admin/class-admin-menu.php:160
 msgid "Resetting…"
 msgstr "Resetting…"
 
-#: includes/admin/class-admin-menu.php:159
+#: includes/admin/class-admin-menu.php:162
 msgid "Saving…"
 msgstr "Saving…"
 
-#: includes/admin/class-admin-menu.php:160
+#: includes/admin/class-admin-menu.php:163
 msgid "Saved"
 msgstr "Saved"
 
-#: includes/admin/class-admin-menu.php:161
+#: includes/admin/class-admin-menu.php:164
 msgid "Error saving"
 msgstr "Error saving"
 
-#: includes/admin/class-admin-menu.php:162
+#: includes/admin/class-admin-menu.php:165
 msgid "Are you sure you want to delete the selected carts?"
 msgstr "Are you sure you want to delete the selected carts?"
 
-#: includes/admin/class-admin-menu.php:164
+#: includes/admin/class-admin-menu.php:167
 msgid "Deselect all"
 msgstr "Deselect all"
+
+#: includes/admin/class-documentation.php:31
+msgid "Read documentation"
+msgstr "Read documentation"
+
+#: includes/admin/class-documentation.php:54
+#: includes/admin/class-documentation.php:57
+msgid "Documentation"
+msgstr "Documentation"
+
+#: includes/admin/class-documentation.php:56
+msgid "Back"
+msgstr "Back"
+
+#: includes/admin/class-documentation.php:58
+msgid "Close documentation"
+msgstr "Close documentation"
 
 #: includes/admin/class-order-cleanup-notice.php:38
 msgid ""
@@ -509,6 +526,61 @@ msgstr "Activate 30 days"
 msgid "Change the periods in WooCommerce"
 msgstr "Change the periods in WooCommerce"
 
+#. translators: %s: retention period of pending orders, e.g. "30 days"
+#: includes/admin/class-order-cleanup-notice.php:117
+msgid "Pending %s"
+msgstr "Pending %s"
+
+#. translators: %s: retention period of failed orders, e.g. "30 days"
+#: includes/admin/class-order-cleanup-notice.php:119
+msgid "failed %s"
+msgstr "failed %s"
+
+#. translators: %s: retention period of cancelled orders, e.g. "30 days"
+#: includes/admin/class-order-cleanup-notice.php:121
+msgid "cancelled %s"
+msgstr "cancelled %s"
+
+#: includes/admin/class-order-cleanup-notice.php:131
+msgid "WooCommerce order cleanup:"
+msgstr "WooCommerce order cleanup:"
+
+#: includes/admin/class-order-cleanup-notice.php:133
+msgid "Change"
+msgstr "Change"
+
+#: includes/admin/class-order-cleanup-notice.php:146
+msgid "no period"
+msgstr "no period"
+
+#. translators: %d: number of weeks
+#: includes/admin/class-order-cleanup-notice.php:151
+msgid "%d week"
+msgid_plural "%d weeks"
+msgstr[0] "%d week"
+msgstr[1] "%d weeks"
+
+#. translators: %d: number of months
+#: includes/admin/class-order-cleanup-notice.php:153
+msgid "%d month"
+msgid_plural "%d months"
+msgstr[0] "%d month"
+msgstr[1] "%d months"
+
+#. translators: %d: number of years
+#: includes/admin/class-order-cleanup-notice.php:155
+msgid "%d year"
+msgid_plural "%d years"
+msgstr[0] "%d year"
+msgstr[1] "%d years"
+
+#. translators: %d: number of days
+#: includes/admin/class-order-cleanup-notice.php:157
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d day"
+msgstr[1] "%d days"
+
 #: includes/admin/class-settings-page.php:42
 msgid "WooCommerce Cart Recovery settings."
 msgstr "WooCommerce Cart Recovery settings."
@@ -530,28 +602,28 @@ msgstr "Recovery detector and email queue executed manually."
 msgid "Cart Recovery Settings"
 msgstr "Cart Recovery Settings"
 
-#: includes/admin/class-settings-page.php:258
+#: includes/admin/class-settings-page.php:259
 msgid "Mark cart abandoned after minutes"
 msgstr "Mark cart abandoned after minutes"
 
-#: includes/admin/class-settings-page.php:258
+#: includes/admin/class-settings-page.php:259
 msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
 msgstr "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
 
-#: includes/admin/class-settings-page.php:259
+#: includes/admin/class-settings-page.php:260
 msgid "Cleanup data after days"
 msgstr "Cleanup data after days"
 
-#: includes/admin/class-settings-page.php:260
+#: includes/admin/class-settings-page.php:261
 msgid "Coupon expiry days"
 msgstr "Coupon expiry days"
 
-#: includes/admin/class-settings-page.php:279
+#: includes/admin/class-settings-page.php:280
 msgid "No eligible pending or failed orders were found."
 msgstr "No eligible pending or failed orders were found."
 
 #. translators: 1: reviewed count, 2: imported count, 3: merged count, 4: updated count, 5: skipped count
-#: includes/admin/class-settings-page.php:284
+#: includes/admin/class-settings-page.php:285
 msgid ""
 "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. "
 "Skipped: %5$d."
@@ -559,11 +631,11 @@ msgstr ""
 "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. "
 "Skipped: %5$d."
 
-#: includes/admin/class-settings-page.php:353
+#: includes/admin/class-settings-page.php:354
 msgid "Recovery exclusions"
 msgstr "Recovery exclusions"
 
-#: includes/admin/class-settings-page.php:354
+#: includes/admin/class-settings-page.php:355
 msgid ""
 "If a cart or unpaid order contains any excluded product or taxonomy term, it "
 "will not be captured or imported into recovery."
@@ -571,72 +643,72 @@ msgstr ""
 "If a cart or unpaid order contains any excluded product or taxonomy term, it "
 "will not be captured or imported into recovery."
 
-#: includes/admin/class-settings-page.php:356
+#: includes/admin/class-settings-page.php:357
 msgid "Excluded products"
 msgstr "Excluded products"
 
-#: includes/admin/class-settings-page.php:356
+#: includes/admin/class-settings-page.php:357
 msgid "Start typing a product name…"
 msgstr "Start typing a product name…"
 
-#: includes/admin/class-settings-page.php:357
+#: includes/admin/class-settings-page.php:358
 msgid "Excluded taxonomy terms"
 msgstr "Excluded taxonomy terms"
 
-#: includes/admin/class-settings-page.php:357
+#: includes/admin/class-settings-page.php:358
 msgid "Start typing a taxonomy term…"
 msgstr "Start typing a taxonomy term…"
 
 #. translators: %d: email step number
-#: includes/admin/class-settings-page.php:379
+#: includes/admin/class-settings-page.php:380
 msgid "Enabled"
 msgstr "Enabled"
 
-#: includes/admin/class-settings-page.php:382
+#: includes/admin/class-settings-page.php:383
 msgid "Delay minutes"
 msgstr "Delay minutes"
 
-#: includes/admin/class-settings-page.php:383
+#: includes/admin/class-settings-page.php:384
 msgid "Discount type"
 msgstr "Discount type"
 
-#: includes/admin/class-settings-page.php:385
+#: includes/admin/class-settings-page.php:386
 msgid "None"
 msgstr "None"
 
-#: includes/admin/class-settings-page.php:386
+#: includes/admin/class-settings-page.php:387
 msgid "Percentage"
 msgstr "Percentage"
 
-#: includes/admin/class-settings-page.php:387
+#: includes/admin/class-settings-page.php:388
 msgid "Fixed cart"
 msgstr "Fixed cart"
 
-#: includes/admin/class-settings-page.php:390
+#: includes/admin/class-settings-page.php:391
 msgid "Discount amount"
 msgstr "Discount amount"
 
-#: includes/admin/class-settings-page.php:391
+#: includes/admin/class-settings-page.php:392
 msgid "Minimum cart total"
 msgstr "Minimum cart total"
 
-#: includes/admin/class-settings-page.php:434
+#: includes/admin/class-settings-page.php:435
 msgid "Remove exclusion"
 msgstr "Remove exclusion"
 
-#: includes/admin/class-settings-page.php:618
+#: includes/admin/class-settings-page.php:619
 msgid "Email languages"
 msgstr "Email languages"
 
-#: includes/admin/class-settings-page.php:709
+#: includes/admin/class-settings-page.php:710
 msgid "Subject"
 msgstr "Subject"
 
-#: includes/admin/class-settings-page.php:710
+#: includes/admin/class-settings-page.php:711
 msgid "Body"
 msgstr "Body"
 
-#: includes/admin/class-settings-page.php:711
+#: includes/admin/class-settings-page.php:712
 msgid ""
 "Available variables: {recovery_link}, {coupon_code}, {coupon_label}, "
 "{cart_total}, {site_name}, {customer_name}"

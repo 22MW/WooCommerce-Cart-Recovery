@@ -156,13 +156,13 @@ Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto
 
 | Botón | Dónde | Qué hace |
 |---|---|---|
-| **Run now** | Settings | Lanza a mano el detector, la sincronización de pedidos y los emails que ya tocan. Útil para pruebas. |
-| **Import unpaid orders** | Settings | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
+| **Run now** | Carts | Lanza a mano el detector, la sincronización de pedidos y los emails que ya tocan. Útil para pruebas. |
+| **Import unpaid orders** | Carts | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
 | **Activate 30 days** | Settings, en un aviso | Ver 2.5.1. |
 | **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. |
 | **Bulk Delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
 | **Delete** | Carts, en cada ficha | Borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
-| **Show/Hide emails** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
+| **View / Hide email details** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
 | **Copy URL** | Carts, en cada paso | Copia el enlace de recuperación de ese email, para probarlo o enviarlo a mano. |
 
 #### 2.5.1 Limpieza de pedidos viejos (WooCommerce)
@@ -174,6 +174,8 @@ El aviso sale solo mientras esté vacío alguno de los plazos de *WooCommerce > 
 - La papelera se vacía sola pasados `EMPTY_TRASH_DAYS` días (30 por defecto): entonces el borrado es definitivo. Necesita que corran las tareas programadas (3.4).
 - Si `EMPTY_TRASH_DAYS` es 0 no hay botón: el aviso lo explica (la limpieza podría borrar definitivamente).
 - Para cambiar o quitar los plazos, el aviso enlaza a los ajustes de WooCommerce.
+
+**Línea de plazos.** En *Settings* hay además una línea siempre visible con los tres plazos actuales, con el número y la unidad reales (días, semanas, meses o años) o **no period** si está vacío, y el enlace **Change** a los ajustes de WooCommerce. Solo lee; sigue visible cuando el aviso ya no aparece. En español: «Limpieza de pedidos de WooCommerce: Pendientes 30 días · fallidos 30 días · cancelados 30 días · Cambiar».
 
 ### 2.6 La ficha de cada carrito
 
@@ -196,6 +198,14 @@ Abandoned carts · Recovery clicks · Recovered carts · Recovery rate · Recove
 
 WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Compatible con HPOS y con el checkout de bloques. Multidioma con WPML o Polylang (opcional).
 
+### 2.10 Documentación en el panel
+
+El botón **Read documentation** (en las dos pestañas) abre un panel lateral con los Markdown de la carpeta `docs/` del plugin (`includes/admin/class-documentation.php`).
+
+- **Idioma** según el del usuario en el admin: español y catalán leen `docs/`; el resto, `docs/en_US/` (y `docs/` si falta el archivo inglés).
+- **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*) y `preguntas.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
+- **Markdown admitido:** títulos `#` a `####`, párrafos, listas de un nivel (`-`, `*`, `1.`), tablas con fila `|---|`, `**negrita**`, `` `código` `` y enlaces (`otro.md`, `otro.md#titulo`, `#titulo`, `http(s)`). Lo demás, HTML incluido, se muestra como texto.
+
 ---
 
 ## Parte 3 · Soporte
@@ -216,7 +226,7 @@ En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones p
 | **No se captura ningún carrito** | El cliente no escribió el email, el producto está excluido o el cliente se dio de baja. | Probar con otro email y un producto sin exclusiones. En el checkout de bloques, activar el script de respaldo con el filtro `wccr_blocks_js_fallback`. |
 | **Los carritos no pasan a «Abandoned»** | Falta tiempo o el cron de WordPress no corre (poco tráfico). | Pulsar **Run now**. Configurar un cron real (3.4). |
 | **Los emails salen tarde o no salen** | Las tareas de WooCommerce solo corren con visitas. | Cron real (3.4). Mirar en *Acciones programadas* si hay tareas **Pendientes** con fecha pasada. |
-| **El email nunca llega al cliente** | Problema del correo de la web (SPF, DKIM, SMTP). | Mirar el registro de emails. Probar con un plugin SMTP. En la ficha, **Show emails** indica el error del envío. |
+| **El email nunca llega al cliente** | Problema del correo de la web (SPF, DKIM, SMTP). | Mirar el registro de emails. Probar con un plugin SMTP. En la ficha, **View email details** indica el error del envío. |
 | **Un paso no se envía** | Está desactivado, o tiene descuento y el carrito no llega al *Minimum cart total*. | Revisar la tarjeta de ese email. |
 | **Al pulsar el enlace no pasa nada** | Enlace caducado o manipulado, o carrito ya recuperado. | Reenviar con **Copy URL** desde una ficha vigente. |
 | **Vuelve el producto sin talla ni color** | Carrito guardado con una versión antigua (0.1.x). | Solo afecta a carritos viejos. Los nuevos guardan la variación. |
@@ -231,7 +241,7 @@ En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones p
 1. Versión del plugin, de WooCommerce, de WordPress y de PHP.
 2. Si el checkout es **clásico o de bloques**.
 3. Captura de **Acciones programadas** filtrando por `wccr`.
-4. Captura de la **ficha del carrito** afectado (con *Show emails* desplegado).
+4. Captura de la **ficha del carrito** afectado (con *View email details* desplegado).
 5. Si hay un error: las últimas líneas de `wp-content/debug.log` (con `WP_DEBUG_LOG` activado).
 6. Si usa **WPML/Polylang**, **reservas** u otros plugins que cambien el carrito o el checkout.
 7. ¿Se puede reproducir con un email y un producto nuevos?

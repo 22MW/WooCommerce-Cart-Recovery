@@ -1,0 +1,49 @@
+# Recuperación de carritos
+
+Guarda el carrito de quien escribe su email en la página de pago y no compra, le manda hasta 3 recordatorios con un enlace que le devuelve el carrito (con cupón, si quieres) y para en cuanto compra.
+
+Lo tienes en **WooCommerce → Recuperación de carritos**, con dos pestañas: **Carritos** y **Ajustes**.
+
+## Guías
+
+- [Instalación y primeros pasos](instalacion.md)
+- [Pestaña Carritos](tab-carritos.md)
+- [Pestaña Ajustes](tab-ajustes.md)
+- [Preguntas y problemas frecuentes](preguntas.md)
+
+## Cómo funciona
+
+1. **Captura.** El cliente añade productos y escribe su email en la página de pago (o ya ha iniciado sesión). Se guarda el carrito con sus tallas, colores y extras.
+2. **Abandono.** Si pasa el tiempo que hayas fijado sin actividad, el carrito queda **Abandonado**. La comprobación se hace cada 15 minutos.
+3. **Recordatorios.** Se envían los emails que tengas activados, cada uno a su hora.
+4. **Recuperación.** El enlace del email le devuelve el carrito, aplica el cupón y le lleva a la página de pago.
+5. **Fin.** Si compra, no recibe más emails.
+
+## Qué pasa si el cliente compra
+
+Cuentan los pedidos **En proceso**, **Completado** y **En espera**. Los pendientes, fallidos y cancelados no cuentan.
+
+| Qué compró | Qué ocurre |
+|---|---|
+| Todo el carrito | Carrito **Recuperado**. No hay más emails y se borran sus cupones. |
+| Una parte, y lo que falta vale 10 o más | A las 24 horas recibe un último email, sin cupón, con lo que falta. |
+| Una parte, y lo que falta vale menos de 10 | El carrito se cierra sin más emails. |
+| Otros productos distintos | No cuenta: los recordatorios siguen. |
+
+Un cliente sin cuenta que compra con **otro email** no se puede detectar.
+
+## Pedidos sin pagar
+
+Los pedidos **Pendientes** y **Fallidos** también entran en la recuperación:
+
+- **Solos:** cada 15 minutos se incorporan los creados después de instalar o actualizar el plugin.
+- **A mano:** con **Importar pedidos impagados** se incorporan también los anteriores.
+
+El plugin **nunca borra un pedido** ni le cambia el estado.
+
+## Privacidad
+
+- Se guardan email, nombre, idioma, contenido del carrito y fechas. El email y el carrito se guardan cifrados.
+- Todo se borra solo pasados 90 días (puedes cambiar el plazo).
+- Cada email lleva un enlace para no recibir más.
+- El cliente puede pedir sus datos o su borrado con las herramientas de privacidad de WordPress.

@@ -8,6 +8,14 @@
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
 
+## Actualización 2026-12-07 · Documentación de usuario (sin commit)
+
+- Línea fija en Ajustes con los plazos de limpieza de WooCommerce (vista en Local).
+- Visor «Leer documentación» (`includes/admin/class-documentation.php`): `es` y `ca` leen `docs/`, el resto `docs/en_US/`. Probado en Local en las dos pestañas; móvil sin probar.
+- `Vista`, `Tarjetas`, `Lista` pasan a fuente en inglés. Tests 86/86.
+- Textos en español en `docs/`, pendientes de aprobación; falta el inglés.
+- Visto sin tocar: el catalán de WordPress es `ca` y solo hay `ca_ES.mo`; llave `}` suelta en `admin.css` (hacia la línea 347); `--vfwoo-rojo` no existe en el aviso de error.
+
 ## Actualización 2026-12-07 · 0.2.6: pedidos y limpieza
 
 - El plugin nunca borra ni cambia el estado de un pedido de WooCommerce.

@@ -104,6 +104,63 @@ final class WCCR_Order_Cleanup_Notice
 	}
 
 	/**
+	 * Print one line with the current periods. Unlike the notice, it stays once they are set.
+	 */
+	public static function render_summary(): void
+	{
+		if (! current_user_can('manage_woocommerce')) {
+			return;
+		}
+
+		$labels = array(
+			/* translators: %s: retention period of pending orders, e.g. "30 days" */
+			'pending'   => __('Pending %s', 'vfwoo_woocommerce-cart-recovery'),
+			/* translators: %s: retention period of failed orders, e.g. "30 days" */
+			'failed'    => __('failed %s', 'vfwoo_woocommerce-cart-recovery'),
+			/* translators: %s: retention period of cancelled orders, e.g. "30 days" */
+			'cancelled' => __('cancelled %s', 'vfwoo_woocommerce-cart-recovery'),
+		);
+		$parts = array();
+
+		foreach (self::OPTIONS as $status => $option) {
+			$parts[] = sprintf($labels[$status], self::get_period_label(wc_parse_relative_date_option(get_option($option))));
+		}
+?>
+		<p class="wccr-toolbar wccr-cleanup-summary">
+			<span>
+				<strong><?php esc_html_e('WooCommerce order cleanup:', 'vfwoo_woocommerce-cart-recovery'); ?></strong>
+				<?php echo esc_html(implode(' · ', $parts)); ?> ·
+				<a href="<?php echo esc_url(admin_url('admin.php?page=wc-settings&tab=account')); ?>"><?php esc_html_e('Change', 'vfwoo_woocommerce-cart-recovery'); ?></a>
+			</span>
+		</p>
+<?php
+	}
+
+	/**
+	 * @param array{number:int|string,unit:string} $period Parsed WooCommerce relative date option.
+	 */
+	private static function get_period_label(array $period): string
+	{
+		$number = (int) $period['number'];
+		if ($number <= 0) {
+			return __('no period', 'vfwoo_woocommerce-cart-recovery');
+		}
+
+		$format = match ($period['unit']) {
+			/* translators: %d: number of weeks */
+			'weeks'  => _n('%d week', '%d weeks', $number, 'vfwoo_woocommerce-cart-recovery'),
+			/* translators: %d: number of months */
+			'months' => _n('%d month', '%d months', $number, 'vfwoo_woocommerce-cart-recovery'),
+			/* translators: %d: number of years */
+			'years'  => _n('%d year', '%d years', $number, 'vfwoo_woocommerce-cart-recovery'),
+			/* translators: %d: number of days */
+			default  => _n('%d day', '%d days', $number, 'vfwoo_woocommerce-cart-recovery'),
+		};
+
+		return sprintf($format, $number);
+	}
+
+	/**
 	 * Statuses whose period is empty, read the same way WooCommerce reads it before cleaning.
 	 *
 	 * @return array<int, string>

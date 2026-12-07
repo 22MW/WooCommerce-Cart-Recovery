@@ -252,7 +252,7 @@ final class WCCR_Abandoned_Carts_Page
 					<option value="<?php echo esc_attr($value); ?>" <?php selected($sort, $value); ?>><?php echo esc_html($label); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<label for="wccr-view"><?php esc_html_e('Vista', 'vfwoo_woocommerce-cart-recovery'); ?></label>
+			<label for="wccr-view"><?php esc_html_e('View', 'vfwoo_woocommerce-cart-recovery'); ?></label>
 			<select id="wccr-view" name="view">
 				<?php foreach ($this->get_view_options() as $value => $label) : ?>
 					<option value="<?php echo esc_attr($value); ?>" <?php selected($view, $value); ?>><?php echo esc_html($label); ?></option>
@@ -497,8 +497,8 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_view_options(): array
 	{
 		return array(
-			'grid' => __('Tarjetas', 'vfwoo_woocommerce-cart-recovery'),
-			'list' => __('Lista', 'vfwoo_woocommerce-cart-recovery'),
+			'grid' => __('Cards', 'vfwoo_woocommerce-cart-recovery'),
+			'list' => __('List', 'vfwoo_woocommerce-cart-recovery'),
 		);
 	}
 

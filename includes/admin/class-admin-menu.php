@@ -63,7 +63,8 @@ final class WCCR_Admin_Menu
 			wp_die(esc_html__('You do not have permission to access this page.', 'vfwoo_woocommerce-cart-recovery'));
 		}
 
-		$tab = $this->get_current_tab();
+		$tab           = $this->get_current_tab();
+		$documentation = new WCCR_Documentation(WCCR_PLUGIN_DIR . 'docs/', determine_locale());
 ?>
 		<div class="wrap wccr-admin">
 			<?php settings_errors('wccr_settings'); ?>
@@ -83,10 +84,12 @@ final class WCCR_Admin_Menu
 						<a href="<?php echo esc_url($this->get_tab_url('settings')); ?>" class="wccr-admin-pill <?php echo esc_attr('settings' === $tab ? 'is-active' : ''); ?>">
 							<?php esc_html_e('Settings', 'vfwoo_woocommerce-cart-recovery'); ?>
 						</a>
+						<?php $documentation->render_button($tab); ?>
 					</nav>
 				</div>
 			</div>
 			<?php $this->render_active_tab($tab); ?>
+			<?php $documentation->render_drawer($tab); ?>
 		</div>
 <?php
 	}

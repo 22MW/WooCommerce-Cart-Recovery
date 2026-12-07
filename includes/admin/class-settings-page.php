@@ -248,6 +248,7 @@ final class WCCR_Settings_Page
 		$settings = $this->settings_repository->get();
 		$locales  = $this->locale_resolver->get_available_locales();
 
+		WCCR_Order_Cleanup_Notice::render_summary();
 		// Own form: it must stay outside the settings form.
 		WCCR_Order_Cleanup_Notice::render();
 	?>

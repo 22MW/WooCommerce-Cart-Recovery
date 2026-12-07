@@ -18,3 +18,4 @@ require_once dirname(__DIR__) . '/includes/domain/class-pending-order-detector.p
 require_once dirname(__DIR__) . '/includes/domain/class-cleanup-service.php';
 require_once dirname(__DIR__) . '/includes/privacy/class-privacy.php';
 require_once dirname(__DIR__) . '/includes/admin/class-order-cleanup-notice.php';
+require_once dirname(__DIR__) . '/includes/admin/class-documentation.php';

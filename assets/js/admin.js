@@ -748,4 +748,108 @@
 			} );
 		}
 	}() );
+
+	// -------------------------------------------------------------------------
+	// Documentation drawer
+	// -------------------------------------------------------------------------
+	( function () {
+		var drawer = document.querySelector( '[data-wccr-doc-drawer]' );
+		if ( ! drawer ) {
+			return;
+		}
+
+		var content = drawer.querySelector( '[data-wccr-doc-content]' );
+		var back = drawer.querySelector( '[data-wccr-doc-back]' );
+		var close = drawer.querySelector( '[data-wccr-doc-close]' );
+		var initialContent = content.innerHTML;
+		var opener = null;
+
+		/**
+		 * Scroll to one heading of the visible document, or to its top.
+		 *
+		 * @param {?string} anchor Heading slug.
+		 * @return {void}
+		 */
+		function scrollToAnchor( anchor ) {
+			var target = anchor ? content.querySelector( '[id="wccr-doc-' + anchor + '"]' ) : null;
+			if ( target ) {
+				target.scrollIntoView( { block: 'start' } );
+				return;
+			}
+			drawer.scrollTop = 0;
+		}
+
+		/**
+		 * Replace the visible document.
+		 *
+		 * @param {string}  html   Document markup, already escaped by PHP.
+		 * @param {boolean} isHome Whether it is the document of the current tab.
+		 * @return {void}
+		 */
+		function showDocument( html, isHome ) {
+			content.innerHTML = html;
+			back.hidden = isHome;
+		}
+
+		function openDrawer( button ) {
+			opener = button;
+			showDocument( initialContent, true );
+			drawer.classList.add( 'is-open' );
+			drawer.setAttribute( 'aria-hidden', 'false' );
+			scrollToAnchor( null );
+			close.focus();
+		}
+
+		function closeDrawer() {
+			drawer.classList.remove( 'is-open' );
+			drawer.setAttribute( 'aria-hidden', 'true' );
+			if ( opener ) {
+				opener.focus();
+			}
+		}
+
+		document.addEventListener( 'click', function ( event ) {
+			var open = event.target.closest( '[data-wccr-doc-open]' );
+			var link = event.target.closest( '[data-wccr-doc-link], [data-wccr-doc-anchor]' );
+			var template;
+
+			if ( open ) {
+				openDrawer( open );
+				return;
+			}
+
+			if ( event.target.closest( '[data-wccr-doc-close]' ) ) {
+				closeDrawer();
+				return;
+			}
+
+			if ( event.target.closest( '[data-wccr-doc-back]' ) ) {
+				showDocument( initialContent, true );
+				scrollToAnchor( null );
+				close.focus();
+				return;
+			}
+
+			if ( ! link ) {
+				return;
+			}
+
+			event.preventDefault();
+			if ( link.hasAttribute( 'data-wccr-doc-link' ) ) {
+				template = drawer.querySelector( 'template[data-wccr-doc-template="' + link.getAttribute( 'data-wccr-doc-link' ) + '"]' );
+				if ( ! template ) {
+					return;
+				}
+				showDocument( template.innerHTML, false );
+				back.focus();
+			}
+			scrollToAnchor( link.getAttribute( 'data-wccr-doc-anchor' ) );
+		} );
+
+		document.addEventListener( 'keydown', function ( event ) {
+			if ( 'Escape' === event.key && drawer.classList.contains( 'is-open' ) ) {
+				closeDrawer();
+			}
+		} );
+	}() );
 }() );

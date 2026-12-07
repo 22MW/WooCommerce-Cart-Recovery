@@ -121,6 +121,29 @@ function esc_url(string $url): string
 	return htmlspecialchars($url, ENT_QUOTES);
 }
 
+function esc_attr(string $text): string
+{
+	return htmlspecialchars($text, ENT_QUOTES);
+}
+
+function esc_attr_e(string $text, string $domain = 'default'): void
+{
+	echo htmlspecialchars($text, ENT_QUOTES);
+}
+
+// Pass-through on purpose: tests assert on what the plugin escapes by itself.
+function wp_kses_post(string $html): string
+{
+	return $html;
+}
+
+// Enough for ASCII and Spanish headings.
+function sanitize_title(string $title): string
+{
+	$title = strtr(mb_strtolower($title), array('á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ñ' => 'n'));
+	return trim(preg_replace('/[^a-z0-9]+/', '-', $title), '-');
+}
+
 function home_url(string $path = ''): string
 {
 	return 'https://shop.test' . $path;
