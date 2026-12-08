@@ -28,7 +28,7 @@ final class WCCR_Documentation
 			return;
 		}
 ?>
-		<button type="button" class="button" data-wccr-doc-open><?php esc_html_e('Read documentation', 'vfwoo_woocommerce-cart-recovery'); ?></button>
+		<button type="button" class="button" data-wccr-doc-open><?php esc_html_e('Read documentation', 'woocommerce-cart-recovery'); ?></button>
 <?php
 	}
 
@@ -51,11 +51,11 @@ final class WCCR_Documentation
 		}
 		$available = array_keys($documents);
 ?>
-		<aside class="wccr-doc-drawer" data-wccr-doc-drawer role="dialog" aria-label="<?php esc_attr_e('Documentation', 'vfwoo_woocommerce-cart-recovery'); ?>" aria-hidden="true">
+		<aside class="wccr-doc-drawer" data-wccr-doc-drawer role="dialog" aria-label="<?php esc_attr_e('Documentation', 'woocommerce-cart-recovery'); ?>" aria-hidden="true">
 			<div class="wccr-doc-drawer__header">
-				<button type="button" class="button-link" data-wccr-doc-back aria-label="<?php esc_attr_e('Back', 'vfwoo_woocommerce-cart-recovery'); ?>" hidden>←</button>
-				<h2 class="wccr-section-title"><?php esc_html_e('Documentation', 'vfwoo_woocommerce-cart-recovery'); ?></h2>
-				<button type="button" class="button-link" data-wccr-doc-close aria-label="<?php esc_attr_e('Close documentation', 'vfwoo_woocommerce-cart-recovery'); ?>">×</button>
+				<button type="button" class="button-link" data-wccr-doc-back aria-label="<?php esc_attr_e('Back', 'woocommerce-cart-recovery'); ?>" hidden>←</button>
+				<h2 class="wccr-section-title"><?php esc_html_e('Documentation', 'woocommerce-cart-recovery'); ?></h2>
+				<button type="button" class="button-link" data-wccr-doc-close aria-label="<?php esc_attr_e('Close documentation', 'woocommerce-cart-recovery'); ?>">×</button>
 			</div>
 			<div class="wccr-doc-drawer__content" data-wccr-doc-content><?php echo $this->markdown_to_html((string) file_get_contents($path), $available); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by markdown_to_html ?></div>
 			<?php foreach ($documents as $file => $markdown) : ?>

@@ -31,7 +31,7 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] Excluir un producto, importar, quitar la exclusión y volver a importar → el pedido entra.
 
 ## 3. Comprobar compra y compra parcial
-- [ ] **Compra total** del mismo carrito (sin usar el enlace) → caso «Recovered», sin más emails y cupones borrados.
+- [ ] **Compra total** del mismo carrito (sin usar el enlace) → caso «Recovered», sin más emails; los cupones sin usar, en la papelera (el usado en el pedido se queda).
 - [ ] En un caso «Recovered» la ficha no muestra «Next email» y su acción pendiente se ha borrado (no cancelado).
 - [ ] **Compra parcial** (2 productos en el carrito, compra 1, el resto vale más de 10 €) → a las 24 h sale **1 email sin cupón** solo con lo que falta, y el caso pasa a «Closed / Bought part of the cart». Para probarlo rápido, ejecuta la acción a mano.
 - [ ] Compra parcial con un resto de menos de 10 € → se cierra sin email.
@@ -64,6 +64,7 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 - [ ] El email lleva al pie «Do not send me more reminders». Al pulsarlo **solo** sale la pregunta «¿Quieres dejar de recibir recordatorios…?» con botón: el caso sigue abierto.
 - [ ] Al pulsar el botón: «Hecho…», caso «Closed / Customer unsubscribed» y no llegan más emails a esa dirección (ni aunque abandone otro carrito).
 - [ ] «No, quiero seguir recibiéndolos» vuelve a la tienda sin dar de baja.
+- [ ] Si la baja falla (en pruebas, provocando el error), sale la página «no se ha podido… inténtalo de nuevo» con estado 500, nunca «Hecho».
 - [ ] La página de baja sale en el idioma del caso (castellano, catalán) aunque el enlace apunte a la portada en otro idioma.
 - [ ] Enlace con el token manipulado → «This unsubscribe link is not valid» (también por POST).
 - [ ] En las cabeceras del email (ver original) están `List-Unsubscribe` y `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. En Gmail aparece «Cancelar suscripción» junto al remitente (puede tardar o no salir con remitentes nuevos).

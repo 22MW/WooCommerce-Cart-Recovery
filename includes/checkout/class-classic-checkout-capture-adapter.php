@@ -15,10 +15,10 @@ final class WCCR_Classic_Checkout_Capture_Adapter
 	 */
 	public function register_hooks(): void
 	{
-		add_action('woocommerce_checkout_update_order_review', array($this, 'capture_checkout_email'));
+		add_action('woocommerce_checkout_update_order_review', WCCR_Safe_Hooks::wrap(array($this, 'capture_checkout_email')));
 		// Server-side capture of cart changes once the email is known (logged-in users or after the first capture).
-		add_action('woocommerce_cart_updated', array($this, 'capture_cart'));
-		add_action('woocommerce_store_api_checkout_update_order_from_request', array($this, 'capture_blocks_order_request'), 10, 2);
+		add_action('woocommerce_cart_updated', WCCR_Safe_Hooks::wrap(array($this, 'capture_cart')));
+		add_action('woocommerce_store_api_checkout_update_order_from_request', WCCR_Safe_Hooks::wrap(array($this, 'capture_blocks_order_request')), 10, 2);
 	}
 
 	/**

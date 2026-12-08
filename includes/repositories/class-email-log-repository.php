@@ -134,6 +134,23 @@ final class WCCR_Email_Log_Repository
 	}
 
 	/**
+	 * Timestamp of the last email sent for a cart, or 0.
+	 */
+	public function get_last_sent_at_for_cart(int $cart_id): int
+	{
+		global $wpdb;
+
+		$sent_at = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT MAX(sent_at_gmt) FROM {$this->table} WHERE cart_id = %d AND status = 'sent'",
+				$cart_id
+			)
+		);
+
+		return is_string($sent_at) && '' !== $sent_at ? (int) strtotime($sent_at . ' UTC') : 0;
+	}
+
+	/**
 	 * Return the last error message logged for a cart.
 	 */
 	public function get_last_error_for_cart(int $cart_id): string

@@ -16,6 +16,9 @@ Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico do
 - Guías en `docs/` (español, aprobadas) y `docs/en_US/`. Siete etiquetas en inglés mejoradas. Sin probar con el admin en inglés. Sin ZIP (el próximo será 0.2.6.1).
 - Catalán: los archivos pasan de `ca_ES` a `ca` (el locale de WordPress); siete textos corregidos en los `.po`.
 - Revisión del arquitecto hecha; plan de arreglos aprobado entero (`temp/plan-arreglos-wccr.md` del workspace).
+- Etapa 1 hecha (sin commit): mínimos de ajustes, red de seguridad en tienda y pago (`WCCR_Safe_Hooks`, registros `wccr`), marcas en pedidos sin guardar el pedido y «recuperado» una sola vez. Tests 110/110. Sin probar con compras reales.
+- Etapa 2 hecha (sin commit): actualizador con memoria de fallos, limpieza por lotes con índice (DB 0.2.2), migraciones fuera de la tienda, borrado desde la lista corregido, separación entre emails, cupones a la papelera, limpieza vacía = 90 y página de error en la baja. Tests 138/138.
+- Etapa 3 hecha (sin commit): dominio `woocommerce-cart-recovery` (archivos de idioma renombrados) y menores. Pendiente: compilar `.mo`, QA manual y commit.
 - Visto sin tocar: el catalán de WordPress es `ca` y solo hay `ca_ES.mo`; llave `}` suelta en `admin.css` (hacia la línea 347); `--vfwoo-rojo` no existe en el aviso de error.
 
 ## Actualización 2026-12-07 · 0.2.6: pedidos y limpieza

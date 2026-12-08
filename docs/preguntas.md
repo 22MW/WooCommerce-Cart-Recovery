@@ -48,7 +48,7 @@ No. Borrar un carrito solo borra el registro del plugin. La limpieza de pedidos 
 
 ## ¿Qué ocurre si el cliente se da de baja?
 
-El enlace le pregunta si quiere dejar de recibir recordatorios. Al confirmar, el carrito se cierra.
+El enlace le pregunta si quiere dejar de recibir recordatorios. Al confirmar, el carrito se cierra. Si la baja falla, ve una página de error que le pide intentarlo otra vez.
 
 ## Al mover la web, los datos ya no se leen
 

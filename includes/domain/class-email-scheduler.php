@@ -5,7 +5,7 @@ defined('ABSPATH') || exit;
  * Send one recovery email for one case (the "when" lives in WCCR_Recovery_Scheduler).
  *
  * v0.2.x rules:
- * - The coupon is created right before sending and deleted again if the send fails.
+ * - The coupon is created right before sending and trashed if the send fails.
  * - Every email carries an unsubscribe link.
  * - A final reminder (after a partial purchase) never carries a coupon.
  */
@@ -77,7 +77,7 @@ final class WCCR_Email_Scheduler
 			$message         = (string) ($email['message'] ?? '');
 
 			if ('' === $subject || '' === trim(wp_strip_all_tags($message))) {
-				return $this->fail($cart, $step, $subject, __('Localized email content is empty.', 'vfwoo_woocommerce-cart-recovery'), $coupon_code);
+				return $this->fail($cart, $step, $subject, __('Localized email content is empty.', 'woocommerce-cart-recovery'), $coupon_code);
 			}
 
 			$headers = apply_filters('wccr_email_headers', array('Content-Type: text/html; charset=UTF-8'), $cart, $step);
@@ -104,7 +104,7 @@ final class WCCR_Email_Scheduler
 	}
 
 	/**
-	 * Log a failed attempt and delete the coupon created for it, so no orphan coupons remain.
+	 * Log a failed attempt and trash the coupon created for it, so no usable orphan coupons remain.
 	 *
 	 * @param array<string, mixed> $cart Cart row.
 	 */

@@ -36,6 +36,24 @@ function wccr_test_reset(): void
 		'cart_calls'       => array(),
 		'can'              => true,
 		'settings_errors'  => array(),
+		'current_filter'   => '',
+		'log'              => array(),
+		'logger_fails'     => false,
+		'session'          => array(),
+		'transients'       => array(),
+		'http'             => null,
+		'http_calls'       => array(),
+		'batches'          => array(),
+		'archived'         => array(),
+		'context'          => 'front',
+		'locks'            => array(),
+		'lock_free'        => true,
+		'on_lock'          => null,
+		'sent'             => array(),
+		'coupons'          => array(),
+		'coupon_cache'     => 0,
+		'failing_options'  => array(),
+		'close_fails'      => false,
 	);
 }
 wccr_test_reset();
@@ -83,6 +101,24 @@ function __return_false(): bool
 function do_action(string $hook, ...$args): void
 {
 	$GLOBALS['wccr_test']['actions'][] = array($hook, $args);
+}
+
+function current_filter(): string
+{
+	return $GLOBALS['wccr_test']['current_filter'];
+}
+
+function wc_get_logger(): object
+{
+	return new class {
+		public function error(string $message, array $context = array()): void
+		{
+			if ($GLOBALS['wccr_test']['logger_fails']) {
+				throw new RuntimeException('logger down');
+			}
+			$GLOBALS['wccr_test']['log'][] = array($message, $context);
+		}
+	};
 }
 
 function add_action(string $hook, $callback, int $priority = 10, int $accepted_args = 1): bool
@@ -171,6 +207,9 @@ function get_option(string $name, $default = false)
 
 function update_option(string $name, $value, $autoload = null): bool
 {
+	if (in_array($name, $GLOBALS['wccr_test']['failing_options'], true)) {
+		return false;
+	}
 	$GLOBALS['wccr_test']['options'][$name] = $value;
 	return true;
 }
@@ -181,6 +220,85 @@ function add_option(string $name, $value = '', $deprecated = '', $autoload = nul
 		return false;
 	}
 	$GLOBALS['wccr_test']['options'][$name] = $value;
+	return true;
+}
+
+function get_transient(string $name)
+{
+	return $GLOBALS['wccr_test']['transients'][$name] ?? false;
+}
+
+function set_transient(string $name, $value, int $expiration = 0): bool
+{
+	$GLOBALS['wccr_test']['transients'][$name] = $value;
+	return true;
+}
+
+/** $GLOBALS['wccr_test']['http'] holds array(code, body); null means the request fails. */
+function wp_remote_get(string $url, array $args = array())
+{
+	$GLOBALS['wccr_test']['http_calls'][] = array($url, $args);
+	return $GLOBALS['wccr_test']['http'] ?? new WP_Error();
+}
+
+class WP_Error {}
+
+function is_wp_error($thing): bool
+{
+	return $thing instanceof WP_Error;
+}
+
+function wp_remote_retrieve_response_code($response): int
+{
+	return (int) $response[0];
+}
+
+function wp_remote_retrieve_body($response): string
+{
+	return (string) $response[1];
+}
+
+function is_admin(): bool
+{
+	return in_array($GLOBALS['wccr_test']['context'], array('admin', 'ajax'), true);
+}
+
+function wp_doing_ajax(): bool
+{
+	return 'ajax' === $GLOBALS['wccr_test']['context'];
+}
+
+function wp_doing_cron(): bool
+{
+	return 'cron' === $GLOBALS['wccr_test']['context'];
+}
+
+function wp_cache_delete($key, string $group = ''): bool
+{
+	return true;
+}
+
+class WP_Upgrader
+{
+	public static function create_lock(string $name, ?int $timeout = null): bool
+	{
+		$GLOBALS['wccr_test']['locks'][] = 'create';
+		if ($GLOBALS['wccr_test']['on_lock']) {
+			($GLOBALS['wccr_test']['on_lock'])();
+		}
+		return $GLOBALS['wccr_test']['lock_free'];
+	}
+
+	public static function release_lock(string $name): bool
+	{
+		$GLOBALS['wccr_test']['locks'][] = 'release';
+		return true;
+	}
+}
+
+function delete_transient(string $name): bool
+{
+	unset($GLOBALS['wccr_test']['transients'][$name]);
 	return true;
 }
 
@@ -317,6 +435,43 @@ class ActionScheduler
 	}
 }
 
+// --- WooCommerce coupons ----------------------------------------------------
+
+/** $GLOBALS['wccr_test']['coupons'][id] = array('code' => ..., 'usage' => 0, 'status' => 'publish'). */
+function wc_get_coupon_id_by_code(string $code): int
+{
+	foreach ($GLOBALS['wccr_test']['coupons'] as $id => $coupon) {
+		if ($coupon['code'] === $code && 'publish' === $coupon['status']) {
+			return $id;
+		}
+	}
+	return 0;
+}
+
+class WC_Coupon
+{
+	public function __construct(private int $id = 0) {}
+
+	public function get_usage_count(): int
+	{
+		return $GLOBALS['wccr_test']['coupons'][$this->id]['usage'];
+	}
+
+	public function delete(bool $force_delete = false): bool
+	{
+		$GLOBALS['wccr_test']['coupons'][$this->id]['status'] = $force_delete ? 'deleted' : 'trash';
+		return true;
+	}
+}
+
+class WC_Cache_Helper
+{
+	public static function invalidate_cache_group(string $group): void
+	{
+		++$GLOBALS['wccr_test']['coupon_cache'];
+	}
+}
+
 // --- WooCommerce orders -----------------------------------------------------
 
 /** In-memory order: records meta writes, saves, modification date bumps and any delete attempt. */
@@ -329,11 +484,14 @@ class WC_Order
 	public int $touches = 0;
 	public int $age     = DAY_IN_SECONDS;
 	public string $email = '';
+	/** Meta actually written to the database (save() or save_meta_data()). */
+	public array $stored = array();
 
 	public function __construct(private int $id, private string $status = 'pending') {}
 
 	public function save_meta_data(): void
 	{
+		$this->stored = $this->meta;
 		if (apply_filters('woocommerce_orders_table_datastore_should_save_after_meta_change', true)) {
 			++$this->touches;
 		}
@@ -347,6 +505,11 @@ class WC_Order
 				return $this->format($format);
 			}
 		};
+	}
+
+	public function get_customer_id(): int
+	{
+		return 0;
 	}
 
 	public function get_user_id(): int
@@ -402,6 +565,7 @@ class WC_Order
 	public function save(): int
 	{
 		++$this->saves;
+		$this->stored = $this->meta;
 		return $this->id;
 	}
 
@@ -410,6 +574,26 @@ class WC_Order
 		++$this->deletes;
 		return true;
 	}
+}
+
+/** Only the session is used: get() and __unset(). */
+function WC(): object
+{
+	$session = new class {
+		public function get(string $key, $default = null)
+		{
+			return $GLOBALS['wccr_test']['session'][$key] ?? $default;
+		}
+
+		public function __unset($key)
+		{
+			unset($GLOBALS['wccr_test']['session'][$key]);
+		}
+	};
+
+	return new class($session) {
+		public function __construct(public object $session) {}
+	};
 }
 
 function wc_get_order($order_id)
@@ -517,14 +701,18 @@ final class WCCR_Cart_Repository
 
 	public function close_open_cases_by_email_hash(string $email_hash, string $reason): int
 	{
+		if ($GLOBALS['wccr_test']['close_fails']) {
+			throw new RuntimeException('cannot close');
+		}
 		$GLOBALS['wccr_test']['closed'][] = array($email_hash, $reason);
 		return 1;
 	}
 
 	/** @return array<int, array<string, mixed>> */
-	public function get_rows_older_than(int $days): array
+	public function get_rows_older_than(int $days, int $limit): array
 	{
-		return array_values($this->rows);
+		$GLOBALS['wccr_test']['batches'][] = $limit;
+		return array_slice(array_values($this->rows), 0, $limit);
 	}
 
 	public function delete_rows_without_email(): int
@@ -562,6 +750,31 @@ final class WCCR_Cart_Repository
 		return false;
 	}
 
+	public function find_by_linked_order_id(int $order_id): ?array
+	{
+		foreach ($this->rows as $row) {
+			if (absint($row['linked_order_id'] ?? 0) === $order_id) {
+				return $row;
+			}
+		}
+		return null;
+	}
+
+	public function mark_recovered_order(int $id, int $order_id, ?float $recovered_total = null): void
+	{
+		$GLOBALS['wccr_test']['cart_calls'][] = array('mark_recovered_order', $id, $order_id);
+		if (isset($this->rows[$id])) {
+			$this->rows[$id]['status']             = 'recovered';
+			$this->rows[$id]['recovered_order_id'] = $order_id;
+		}
+	}
+
+	/** @return array<int, array<string, mixed>> */
+	public function find_open_cases_for_customer(string $email, int $user_id): array
+	{
+		return array();
+	}
+
 	public function upsert_unpaid_order(int $order_id, ...$args): string
 	{
 		$GLOBALS['wccr_test']['cart_calls'][] = array('upsert_unpaid_order', $order_id);
@@ -581,6 +794,17 @@ final class WCCR_Email_Log_Repository
 
 	public function delete_for_cart(int $cart_id): void {}
 
+	/** @return int[] */
+	public function get_sent_steps_for_cart(int $cart_id): array
+	{
+		return array_keys($GLOBALS['wccr_test']['sent'][$cart_id] ?? array());
+	}
+
+	public function get_last_sent_at_for_cart(int $cart_id): int
+	{
+		return empty($GLOBALS['wccr_test']['sent'][$cart_id]) ? 0 : max($GLOBALS['wccr_test']['sent'][$cart_id]);
+	}
+
 	public function delete_old_failed_rows(int $days): int
 	{
 		return 0;
@@ -590,6 +814,11 @@ final class WCCR_Email_Log_Repository
 final class WCCR_Stats_Repository
 {
 	public function archive_cart_metrics(array $cart, int $emails_sent): void {}
+
+	public function archive_batch(array $carts, int $emails_sent): void
+	{
+		$GLOBALS['wccr_test']['archived'][] = count($carts);
+	}
 }
 
 final class WCCR_Settings_Repository

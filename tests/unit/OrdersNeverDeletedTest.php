@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
  * The plugin never deletes, trashes, cancels or changes the status of a WooCommerce order.
  * When a recovery row linked to an order is deleted, the order only gets a meta flag so the
  * unpaid order sync (automatic and manual import) does not bring it back.
+ * Plugin marks are written without saving the order, so its modification date never changes.
  */
 final class OrdersNeverDeletedTest extends TestCase
 {
@@ -29,6 +30,53 @@ final class OrdersNeverDeletedTest extends TestCase
 			new WCCR_Settings_Repository(),
 			new WCCR_Exclusion_Service()
 		);
+	}
+
+	/** The mark is stored, with no order save and no modification date bump. */
+	private function assert_written_without_saving(WC_Order $order, string $key): void
+	{
+		$this->assertArrayHasKey($key, $order->stored);
+		$this->assertSame(0, $order->saves, 'The order must not be saved.');
+		$this->assertSame(0, $order->touches, 'The modification date must not change.');
+		// The HPOS override only lasts during the write.
+		$this->assertTrue(apply_filters('woocommerce_orders_table_datastore_should_save_after_meta_change', true));
+	}
+
+	public function test_importing_an_order_marks_it_without_saving_it(): void
+	{
+		$GLOBALS['wccr_test']['linked'] = array();
+		$order = $this->add_order(70);
+
+		$this->detector()->import_existing_unpaid_orders();
+
+		$this->assert_written_without_saving($order, '_wccr_managed_unpaid_order');
+		$this->assert_written_without_saving($order, WCCR_Pending_Order_Detector::REVIEWED_META);
+	}
+
+	public function test_linking_a_recovered_order_stores_the_case_without_saving_the_order(): void
+	{
+		$classic = $this->add_order(71);
+		$blocks  = $this->add_order(72);
+
+		$GLOBALS['wccr_test']['session']['wccr_recovered_cart_id'] = 5;
+		$this->detector()->link_recovered_order(71);
+		$GLOBALS['wccr_test']['session']['wccr_recovered_cart_id'] = 6;
+		$this->detector()->link_recovered_store_api_order($blocks);
+
+		$this->assert_written_without_saving($classic, '_wccr_recovered_cart_id');
+		$this->assert_written_without_saving($blocks, '_wccr_recovered_cart_id');
+		$this->assertSame(5, $classic->stored['_wccr_recovered_cart_id']);
+		$this->assertSame(6, $blocks->stored['_wccr_recovered_cart_id']);
+		$this->assertSame(array(), $GLOBALS['wccr_test']['session']);
+	}
+
+	public function test_paid_order_check_is_marked_without_saving_the_order(): void
+	{
+		$order = $this->add_order(73, 'processing');
+
+		(new WCCR_Purchase_Checker(new WCCR_Cart_Repository()))->on_order_paid(73);
+
+		$this->assert_written_without_saving($order, '_wccr_purchase_checked');
 	}
 
 	/** @return int[] Order IDs the repository was asked about (any call). */
@@ -69,6 +117,8 @@ final class OrdersNeverDeletedTest extends TestCase
 		}
 		$this->assertSame('pending', $pending->get_status());
 		$this->assertSame('failed', $failed->get_status());
+		$this->assert_written_without_saving($pending, WCCR_Pending_Order_Detector::IMPORT_BLOCKED_META);
+		$this->assert_written_without_saving($failed, WCCR_Pending_Order_Detector::IMPORT_BLOCKED_META);
 
 		// The recovery rows themselves are deleted.
 		$this->assertSame(
@@ -85,7 +135,7 @@ final class OrdersNeverDeletedTest extends TestCase
 		WCCR_Pending_Order_Detector::block_reimport(20);
 
 		$this->assertSame(array(WCCR_Pending_Order_Detector::IMPORT_BLOCKED_META => 1), $order->meta);
-		$this->assertSame(1, $order->saves);
+		$this->assert_written_without_saving($order, WCCR_Pending_Order_Detector::IMPORT_BLOCKED_META);
 		$this->assertSame(0, $order->deletes);
 	}
 
@@ -146,7 +196,7 @@ final class OrdersNeverDeletedTest extends TestCase
 
 	/**
 	 * Static guard: no plugin code path deletes, trashes or changes the status of an order.
-	 * The only allowed wp_delete_post() is the coupon service (plugin-owned coupons).
+	 * Nothing deletes posts at all: unused coupons go to the trash through WC_Coupon.
 	 */
 	public function test_source_has_no_order_deletion_or_status_change(): void
 	{
@@ -163,10 +213,8 @@ final class OrdersNeverDeletedTest extends TestCase
 		foreach ($files as $path) {
 			$code = (string) file_get_contents($path);
 			$this->assertDoesNotMatchRegularExpression($forbidden, $code, basename($path));
-
-			if (! str_ends_with($path, 'class-coupon-service.php')) {
-				$this->assertStringNotContainsString('wp_delete_post', $code, basename($path));
-			}
+			$this->assertDoesNotMatchRegularExpression('/\$order\w*->save\s*\(/', $code, basename($path) . ': no full order save');
+			$this->assertStringNotContainsString('wp_delete_post', $code, basename($path));
 		}
 	}
 }

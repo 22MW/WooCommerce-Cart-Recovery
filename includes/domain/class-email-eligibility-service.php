@@ -6,6 +6,9 @@ defined('ABSPATH') || exit;
  */
 final class WCCR_Email_Eligibility_Service
 {
+	/** How late an email can go out (a working cron) without moving the next one. */
+	private const LATE_TOLERANCE = 15 * MINUTE_IN_SECONDS;
+
 	public function __construct(
 		private WCCR_Email_Log_Repository $email_log_repository
 	) {}
@@ -68,6 +71,7 @@ final class WCCR_Email_Eligibility_Service
 			return $status;
 		}
 
+		$eligible_at               = $this->keep_distance($eligible_at, absint($cart['id']), $next_step, $settings);
 		$status['eligible_at_gmt'] = gmdate('Y-m-d H:i:s', $eligible_at);
 
 		if (time() < $eligible_at) {
@@ -89,19 +93,46 @@ final class WCCR_Email_Eligibility_Service
 	}
 
 	/**
+	 * Keep the configured distance with the previous email when that one went out late (stopped
+	 * cron), so the pending reminders do not arrive one after another.
+	 *
+	 * The distance is the difference between the two delays. Delays still count from abandonment:
+	 * when the previous email was on time, the date does not change.
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function keep_distance(int $due_at, int $cart_id, int $step, array $settings): int
+	{
+		if ($step < 2) {
+			return $due_at;
+		}
+
+		$distance  = (absint($settings['steps'][$step]['delay_minutes'] ?? 0) - absint($settings['steps'][$step - 1]['delay_minutes'] ?? 0)) * MINUTE_IN_SECONDS;
+		$last_sent = $distance > 0 ? $this->email_log_repository->get_last_sent_at_for_cart($cart_id) : 0;
+		if (! $last_sent) {
+			return $due_at;
+		}
+
+		$spaced_at = $last_sent + $distance;
+		$late      = $spaced_at - $due_at; // Seconds the previous email went out after its date.
+
+		return $late > min(self::LATE_TOLERANCE, intdiv($distance, 2)) ? $spaced_at : $due_at;
+	}
+
+	/**
 	 * Return a human-readable label for an eligibility reason code.
 	 */
 	public function get_reason_label(string $reason): string
 	{
 		$labels = array(
-			'not_abandoned'       => __('Not abandoned', 'vfwoo_woocommerce-cart-recovery'),
-			'missing_abandoned_at' => __('Missing abandoned date', 'vfwoo_woocommerce-cart-recovery'),
-			'all_steps_sent'      => __('All steps sent', 'vfwoo_woocommerce-cart-recovery'),
-			'step_disabled'       => __('Step disabled', 'vfwoo_woocommerce-cart-recovery'),
-			'below_min_cart_total' => __('Below minimum cart total', 'vfwoo_woocommerce-cart-recovery'),
-			'invalid_abandoned_at' => __('Invalid abandoned date', 'vfwoo_woocommerce-cart-recovery'),
-			'waiting_delay'       => __('Waiting for the delay', 'vfwoo_woocommerce-cart-recovery'),
-			'eligible_now'        => __('Ready to send', 'vfwoo_woocommerce-cart-recovery'),
+			'not_abandoned'       => __('Not abandoned', 'woocommerce-cart-recovery'),
+			'missing_abandoned_at' => __('Missing abandoned date', 'woocommerce-cart-recovery'),
+			'all_steps_sent'      => __('All steps sent', 'woocommerce-cart-recovery'),
+			'step_disabled'       => __('Step disabled', 'woocommerce-cart-recovery'),
+			'below_min_cart_total' => __('Below minimum cart total', 'woocommerce-cart-recovery'),
+			'invalid_abandoned_at' => __('Invalid abandoned date', 'woocommerce-cart-recovery'),
+			'waiting_delay'       => __('Waiting for the delay', 'woocommerce-cart-recovery'),
+			'eligible_now'        => __('Ready to send', 'woocommerce-cart-recovery'),
 		);
 
 		return $labels[$reason] ?? $reason;

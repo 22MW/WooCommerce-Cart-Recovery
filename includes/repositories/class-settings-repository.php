@@ -107,7 +107,8 @@ final class WCCR_Settings_Repository
 			$settings['steps'][$step] = $this->normalize_step_settings($step_settings, $default_steps[$step], $default_locale);
 		}
 
-		return $settings;
+		// Values already stored below the limits (0, empty) are corrected on every read.
+		return WCCR_Settings_Limits::apply($settings);
 	}
 
 	/**
@@ -289,8 +290,8 @@ final class WCCR_Settings_Repository
 				'discount_type'   => 'none',
 				'discount_amount' => 0,
 				'min_cart_total'  => 0,
-				'subject'         => __('{customer_name}, you left something in your cart', 'vfwoo_woocommerce-cart-recovery'),
-				'body'            => __('Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — just click the button below to complete your order in a few clicks.', 'vfwoo_woocommerce-cart-recovery'),
+				'subject'         => __('{customer_name}, you left something in your cart', 'woocommerce-cart-recovery'),
+				'body'            => __('Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — just click the button below to complete your order in a few clicks.', 'woocommerce-cart-recovery'),
 			),
 			2 => array(
 				'enabled'         => 1,
@@ -298,8 +299,8 @@ final class WCCR_Settings_Repository
 				'discount_type'   => 'none',
 				'discount_amount' => 0,
 				'min_cart_total'  => 0,
-				'subject'         => __('{customer_name}, your cart is waiting for you', 'vfwoo_woocommerce-cart-recovery'),
-				'body'            => __('Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still available — come back and complete your order before it is gone.', 'vfwoo_woocommerce-cart-recovery'),
+				'subject'         => __('{customer_name}, your cart is waiting for you', 'woocommerce-cart-recovery'),
+				'body'            => __('Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still available — come back and complete your order before it is gone.', 'woocommerce-cart-recovery'),
 			),
 			3 => array(
 				'enabled'         => 1,
@@ -307,8 +308,8 @@ final class WCCR_Settings_Repository
 				'discount_type'   => 'none',
 				'discount_amount' => 0,
 				'min_cart_total'  => 0,
-				'subject'         => __('{customer_name}, last reminder for your cart', 'vfwoo_woocommerce-cart-recovery'),
-				'body'            => __('Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don\'t miss out — complete your order today.', 'vfwoo_woocommerce-cart-recovery'),
+				'subject'         => __('{customer_name}, last reminder for your cart', 'woocommerce-cart-recovery'),
+				'body'            => __('Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don\'t miss out — complete your order today.', 'woocommerce-cart-recovery'),
 			),
 		);
 

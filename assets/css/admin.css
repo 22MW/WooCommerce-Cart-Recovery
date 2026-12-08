@@ -344,7 +344,6 @@
 .wccr-admin textarea {
 	min-height: 160px;
 }
-}
 
 .wccr-admin select {
 	appearance: none;
@@ -593,7 +592,7 @@
 }
 
 .wccr-toast.error {
-	background: var(--vfwoo-rojo);
+	background: var(--vfwoo-red);
 	color: var(--vfwoo-white);
 }
 

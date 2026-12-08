@@ -39,7 +39,7 @@ final class WCCR_Purchase_Checker
 	public function register_hooks(): void
 	{
 		foreach (array('woocommerce_order_status_processing', 'woocommerce_order_status_completed', 'woocommerce_order_status_on-hold', 'woocommerce_payment_complete') as $hook) {
-			add_action($hook, array($this, 'on_order_paid'), 25, 1);
+			add_action($hook, WCCR_Safe_Hooks::wrap(array($this, 'on_order_paid')), 25, 1);
 		}
 	}
 
@@ -53,8 +53,7 @@ final class WCCR_Purchase_Checker
 			return;
 		}
 
-		$order->update_meta_data('_wccr_purchase_checked', 1);
-		$order->save_meta_data();
+		WCCR_Pending_Order_Detector::write_order_meta($order, '_wccr_purchase_checked', 1);
 
 		$cases = $this->cart_repository->find_open_cases_for_customer((string) $order->get_billing_email(), absint($order->get_customer_id()));
 		$order_ts = $order->get_date_created() ? $order->get_date_created()->getTimestamp() : time();

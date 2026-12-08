@@ -31,13 +31,13 @@ final class WCCR_Pending_Order_Detector
 	 */
 	public function register_hooks(): void
 	{
-		add_action('woocommerce_checkout_order_processed', array($this, 'link_recovered_order'), 30, 1);
-		add_action('woocommerce_store_api_checkout_order_processed', array($this, 'link_recovered_store_api_order'), 30, 1);
-		add_action('woocommerce_order_status_failed', array($this, 'capture_failed_order'), 20, 1);
-		add_action('woocommerce_order_status_on-hold', array($this, 'mark_order_recovered'), 20, 1);
-		add_action('woocommerce_order_status_processing', array($this, 'mark_order_recovered'), 20, 1);
-		add_action('woocommerce_order_status_completed', array($this, 'mark_order_recovered'), 20, 1);
-		add_action('woocommerce_payment_complete', array($this, 'mark_order_recovered'), 20, 1);
+		add_action('woocommerce_checkout_order_processed', WCCR_Safe_Hooks::wrap(array($this, 'link_recovered_order')), 30, 1);
+		add_action('woocommerce_store_api_checkout_order_processed', WCCR_Safe_Hooks::wrap(array($this, 'link_recovered_store_api_order')), 30, 1);
+		add_action('woocommerce_order_status_failed', WCCR_Safe_Hooks::wrap(array($this, 'capture_failed_order')), 20, 1);
+		add_action('woocommerce_order_status_on-hold', WCCR_Safe_Hooks::wrap(array($this, 'mark_order_recovered')), 20, 1);
+		add_action('woocommerce_order_status_processing', WCCR_Safe_Hooks::wrap(array($this, 'mark_order_recovered')), 20, 1);
+		add_action('woocommerce_order_status_completed', WCCR_Safe_Hooks::wrap(array($this, 'mark_order_recovered')), 20, 1);
+		add_action('woocommerce_payment_complete', WCCR_Safe_Hooks::wrap(array($this, 'mark_order_recovered')), 20, 1);
 	}
 
 	/**
@@ -205,10 +205,7 @@ final class WCCR_Pending_Order_Detector
 	}
 
 	/**
-	 * Flag an unpaid order as reviewed without touching its modification date.
-	 *
-	 * Only the meta row is written (no order save). On HPOS a meta write would still bump the
-	 * modification date, which WooCommerce uses to cancel unpaid orders, so that is switched off.
+	 * Flag an unpaid order as reviewed.
 	 */
 	private function mark_order_as_reviewed(int $order_id): void
 	{
@@ -217,11 +214,31 @@ final class WCCR_Pending_Order_Detector
 			return;
 		}
 
-		$order->update_meta_data(self::REVIEWED_META, 1);
+		self::write_order_meta($order, self::REVIEWED_META, 1);
+	}
 
-		add_filter('woocommerce_orders_table_datastore_should_save_after_meta_change', '__return_false', PHP_INT_MAX);
-		$order->save_meta_data();
-		remove_filter('woocommerce_orders_table_datastore_should_save_after_meta_change', '__return_false', PHP_INT_MAX);
+	/**
+	 * Write one plugin mark on an order without saving the order or touching its modification date.
+	 *
+	 * Every plugin write on orders goes through here. Only the meta row is written: a full save
+	 * would fire the "order updated" hooks and webhooks. On HPOS a meta write alone would still
+	 * save the order and bump the modification date, which WooCommerce uses to cancel unpaid
+	 * orders, so that is switched off for this write.
+	 *
+	 * @param mixed $value Meta value.
+	 */
+	public static function write_order_meta(WC_Order $order, string $key, $value): void
+	{
+		$order->update_meta_data($key, $value);
+
+		$no_order_save = static fn(): bool => false;
+		add_filter('woocommerce_orders_table_datastore_should_save_after_meta_change', $no_order_save, PHP_INT_MAX);
+
+		try {
+			$order->save_meta_data();
+		} finally {
+			remove_filter('woocommerce_orders_table_datastore_should_save_after_meta_change', $no_order_save, PHP_INT_MAX);
+		}
 	}
 
 	/**
@@ -336,6 +353,12 @@ final class WCCR_Pending_Order_Detector
 			return;
 		}
 
+		// Four hooks end up here: a case already recovered by this order is not recovered again.
+		$cart = $this->cart_repository->find_by_id($cart_id);
+		if ($cart && 'recovered' === ($cart['status'] ?? '') && absint($cart['recovered_order_id'] ?? 0) === $order_id) {
+			return;
+		}
+
 		$this->cart_repository->mark_recovered_order($cart_id, absint($order_id), (float) $order->get_total('edit'));
 		do_action('wccr_cart_recovered', $cart_id, $order_id);
 	}
@@ -385,8 +408,7 @@ final class WCCR_Pending_Order_Detector
 			return;
 		}
 
-		$order->update_meta_data('_wccr_recovered_cart_id', $cart_id);
-		$order->save();
+		self::write_order_meta($order, '_wccr_recovered_cart_id', $cart_id);
 		$this->clear_recovery_session();
 	}
 
@@ -413,8 +435,7 @@ final class WCCR_Pending_Order_Detector
 			return;
 		}
 
-		$order->update_meta_data(self::IMPORT_BLOCKED_META, 1);
-		$order->save();
+		self::write_order_meta($order, self::IMPORT_BLOCKED_META, 1);
 	}
 
 	/**
@@ -422,8 +443,7 @@ final class WCCR_Pending_Order_Detector
 	 */
 	private function mark_order_as_plugin_managed(WC_Order $order): void
 	{
-		$order->update_meta_data('_wccr_managed_unpaid_order', 1);
-		$order->save();
+		self::write_order_meta($order, '_wccr_managed_unpaid_order', 1);
 	}
 
 	/**

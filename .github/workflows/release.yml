@@ -21,6 +21,7 @@ jobs:
           rsync -a \
             --exclude='.git' \
             --exclude='.github' \
+            --exclude='.gitignore' \
             --exclude='dist' \
             --exclude='node_modules' \
             --exclude='vendor' \

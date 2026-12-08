@@ -37,12 +37,18 @@ final class WCCR_Settings_Page
 	 */
 	public function register_setting(): void
 	{
-		register_setting('wccr_settings_group', 'wccr_settings', array(
+		$args = array(
 			'type'              => 'object',
-			'description'       => __('WooCommerce Cart Recovery settings.', 'vfwoo_woocommerce-cart-recovery'),
+			'description'       => __('WooCommerce Cart Recovery settings.', 'woocommerce-cart-recovery'),
 			'sanitize_callback' => null,
-			'default'           => WCCR_Settings_Repository::default_settings(),
-		));
+		);
+
+		// Building the translated defaults switches locale: not worth it on every AJAX request.
+		if (! wp_doing_ajax()) {
+			$args['default'] = WCCR_Settings_Repository::default_settings();
+		}
+
+		register_setting('wccr_settings_group', 'wccr_settings', $args);
 	}
 
 	/**
@@ -64,7 +70,7 @@ final class WCCR_Settings_Page
 
 		$settings = $this->parse_posted_settings();
 		$this->settings_repository->save($settings);
-		add_settings_error('wccr_settings', 'wccr_saved', __('Settings saved.', 'vfwoo_woocommerce-cart-recovery'), 'updated');
+		add_settings_error('wccr_settings', 'wccr_saved', __('Settings saved.', 'woocommerce-cart-recovery'), 'updated');
 	}
 
 	/**
@@ -80,7 +86,7 @@ final class WCCR_Settings_Page
 
 		$settings = $this->parse_posted_settings();
 		$this->settings_repository->save($settings);
-		wp_send_json_success(array('message' => __('Settings saved.', 'vfwoo_woocommerce-cart-recovery')));
+		wp_send_json_success(array('message' => __('Settings saved.', 'woocommerce-cart-recovery')));
 	}
 
 	/**
@@ -94,9 +100,9 @@ final class WCCR_Settings_Page
 		$default_locale = $this->locale_resolver->get_default_locale();
 
 		$settings = array(
-			'abandon_after_minutes' => absint($_POST['abandon_after_minutes'] ?? 60),
-			'cleanup_days'          => absint($_POST['cleanup_days'] ?? 90),
-			'coupon_expiry_days'    => absint($_POST['coupon_expiry_days'] ?? 7),
+			'abandon_after_minutes' => sanitize_text_field(wp_unslash($_POST['abandon_after_minutes'] ?? 60)),
+			'cleanup_days'          => sanitize_text_field(wp_unslash($_POST['cleanup_days'] ?? 90)),
+			'coupon_expiry_days'    => sanitize_text_field(wp_unslash($_POST['coupon_expiry_days'] ?? 7)),
 			'from_name'             => sanitize_text_field(wp_unslash($_POST['from_name'] ?? '')),
 			'excluded_product_ids'  => $this->exclusion_translation_service->expand_product_ids($this->collect_id_list($_POST['excluded_product_ids'] ?? array())),
 			'excluded_term_ids'     => $this->exclusion_translation_service->expand_term_ids($this->collect_id_list($_POST['excluded_term_ids'] ?? array())),
@@ -106,9 +112,9 @@ final class WCCR_Settings_Page
 		foreach (array(1, 2, 3) as $step) {
 			$settings['steps'][$step] = array(
 				'enabled'         => ! empty($_POST['steps'][$step]['enabled']) ? 1 : 0,
-				'delay_minutes'   => absint($_POST['steps'][$step]['delay_minutes'] ?? 60),
+				'delay_minutes'   => sanitize_text_field(wp_unslash($_POST['steps'][$step]['delay_minutes'] ?? 60)),
 				'discount_type'   => sanitize_text_field(wp_unslash($_POST['steps'][$step]['discount_type'] ?? 'none')),
-				'discount_amount' => (float) ($_POST['steps'][$step]['discount_amount'] ?? 0),
+				'discount_amount' => sanitize_text_field(wp_unslash($_POST['steps'][$step]['discount_amount'] ?? 0)),
 				'min_cart_total'  => (float) ($_POST['steps'][$step]['min_cart_total'] ?? 0),
 				'translations'    => $this->collect_step_translations($step, $locales),
 			);
@@ -118,7 +124,7 @@ final class WCCR_Settings_Page
 			$settings['steps'][$step]['body']    = is_array($default_translation) ? (string) ($default_translation['body'] ?? '') : '';
 		}
 
-		return $settings;
+		return WCCR_Settings_Limits::apply($settings);
 	}
 
 	/**
@@ -147,7 +153,7 @@ final class WCCR_Settings_Page
 		$settings['steps'][$step]['translations'][$locale] = $translation;
 		$this->settings_repository->save($settings);
 
-		add_settings_error('wccr_settings', 'wccr_reset_defaults', __('Translated defaults restored.', 'vfwoo_woocommerce-cart-recovery'), 'updated');
+		add_settings_error('wccr_settings', 'wccr_reset_defaults', __('Translated defaults restored.', 'woocommerce-cart-recovery'), 'updated');
 	}
 
 	/**
@@ -192,7 +198,7 @@ final class WCCR_Settings_Page
 		$this->pending_order_detector->sync_stale_pending_orders();
 		$this->recovery_scheduler->process_due_now();
 
-		add_settings_error('wccr_settings', 'wccr_run_done', __('Recovery detector and email queue executed manually.', 'vfwoo_woocommerce-cart-recovery'), 'updated');
+		add_settings_error('wccr_settings', 'wccr_run_done', __('Recovery detector and email queue executed manually.', 'woocommerce-cart-recovery'), 'updated');
 	}
 
 	/**
@@ -224,12 +230,12 @@ final class WCCR_Settings_Page
 	public function render(): void
 	{
 		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'vfwoo_woocommerce-cart-recovery'));
+			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
 
 ?>
 		<div class="wrap wccr-admin">
-			<h1><?php esc_html_e('Cart Recovery Settings', 'vfwoo_woocommerce-cart-recovery'); ?></h1>
+			<h1><?php esc_html_e('Cart Recovery Settings', 'woocommerce-cart-recovery'); ?></h1>
 			<?php settings_errors('wccr_settings'); ?>
 			<?php $this->render_content(); ?>
 		</div>
@@ -242,7 +248,7 @@ final class WCCR_Settings_Page
 	public function render_content(): void
 	{
 		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'vfwoo_woocommerce-cart-recovery'));
+			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
 
 		$settings = $this->settings_repository->get();
@@ -256,9 +262,9 @@ final class WCCR_Settings_Page
 			<?php wp_nonce_field('wccr_save_settings', 'wccr_settings_nonce'); ?>
 			<div class="wccr-card">
 				<div class="wccr-settings-top-grid">
-					<p><label for="abandon_after_minutes"><?php esc_html_e('Mark cart as abandoned after (minutes)', 'vfwoo_woocommerce-cart-recovery'); ?><br><input type="number" name="abandon_after_minutes" id="abandon_after_minutes" value="<?php echo esc_attr($settings['abandon_after_minutes']); ?>" min="1"></label><span class="description"><?php esc_html_e('2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200', 'vfwoo_woocommerce-cart-recovery'); ?></span></p>
-					<p><label for="cleanup_days"><?php esc_html_e('Delete data after (days)', 'vfwoo_woocommerce-cart-recovery'); ?><br><input type="number" name="cleanup_days" id="cleanup_days" value="<?php echo esc_attr($settings['cleanup_days']); ?>" min="1"></label></p>
-					<p><label for="coupon_expiry_days"><?php esc_html_e('Coupon expiry (days)', 'vfwoo_woocommerce-cart-recovery'); ?><br><input type="number" name="coupon_expiry_days" id="coupon_expiry_days" value="<?php echo esc_attr($settings['coupon_expiry_days']); ?>" min="1"></label></p>
+					<p><label for="abandon_after_minutes"><?php esc_html_e('Mark cart as abandoned after (minutes)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="abandon_after_minutes" id="abandon_after_minutes" value="<?php echo esc_attr($settings['abandon_after_minutes']); ?>" min="1"></label><span class="description"><?php esc_html_e('2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200', 'woocommerce-cart-recovery'); ?></span></p>
+					<p><label for="cleanup_days"><?php esc_html_e('Delete data after (days)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="cleanup_days" id="cleanup_days" value="<?php echo esc_attr($settings['cleanup_days']); ?>" min="<?php echo esc_attr(WCCR_Settings_Limits::MIN_CLEANUP_DAYS); ?>"></label></p>
+					<p><label for="coupon_expiry_days"><?php esc_html_e('Coupon expiry (days)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="coupon_expiry_days" id="coupon_expiry_days" value="<?php echo esc_attr($settings['coupon_expiry_days']); ?>" min="1"></label></p>
 				</div>
 			</div>
 
@@ -277,12 +283,12 @@ final class WCCR_Settings_Page
 	private function get_import_notice_message(array $results): string
 	{
 		if (0 === (int) $results['reviewed']) {
-			return __('No eligible pending or failed orders were found.', 'vfwoo_woocommerce-cart-recovery');
+			return __('No eligible pending or failed orders were found.', 'woocommerce-cart-recovery');
 		}
 
 		return sprintf(
 			/* translators: 1: reviewed count, 2: imported count, 3: merged count, 4: updated count, 5: skipped count */
-			__('Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d.', 'vfwoo_woocommerce-cart-recovery'),
+			__('Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d.', 'woocommerce-cart-recovery'),
 			(int) $results['reviewed'],
 			(int) $results['imported'],
 			(int) $results['merged'],
@@ -351,11 +357,11 @@ final class WCCR_Settings_Page
 		$selected_terms    = $this->get_selected_term_items(array_map('absint', $settings['excluded_term_ids'] ?? array()));
 	?>
 		<div class="wccr-card">
-			<div class="wccr-section-title"><?php esc_html_e('Recovery exclusions', 'vfwoo_woocommerce-cart-recovery'); ?></div>
-			<p class="description"><?php esc_html_e('If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+			<div class="wccr-section-title"><?php esc_html_e('Recovery exclusions', 'woocommerce-cart-recovery'); ?></div>
+			<p class="description"><?php esc_html_e('If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery.', 'woocommerce-cart-recovery'); ?></p>
 			<div class="wccr-exclusion-grid">
-				<?php $this->render_exclusion_autocomplete('products', __('Excluded products', 'vfwoo_woocommerce-cart-recovery'), __('Start typing a product name…', 'vfwoo_woocommerce-cart-recovery'), 'excluded_product_ids[]', $selected_products); ?>
-				<?php $this->render_exclusion_autocomplete('terms', __('Excluded taxonomy terms', 'vfwoo_woocommerce-cart-recovery'), __('Start typing a taxonomy term…', 'vfwoo_woocommerce-cart-recovery'), 'excluded_term_ids[]', $selected_terms); ?>
+				<?php $this->render_exclusion_autocomplete('products', __('Excluded products', 'woocommerce-cart-recovery'), __('Start typing a product name…', 'woocommerce-cart-recovery'), 'excluded_product_ids[]', $selected_products); ?>
+				<?php $this->render_exclusion_autocomplete('terms', __('Excluded taxonomy terms', 'woocommerce-cart-recovery'), __('Start typing a taxonomy term…', 'woocommerce-cart-recovery'), 'excluded_term_ids[]', $selected_terms); ?>
 			</div>
 		</div>
 	<?php
@@ -376,20 +382,20 @@ final class WCCR_Settings_Page
 			?>
 				<div class="wccr-card">
 					<div class="wccr-step-card__header">
-						<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'vfwoo_woocommerce-cart-recovery'), $step)); ?></div>
-						<label class="wccr-step-card__toggle wccr-switch" aria-label="<?php esc_attr_e('Enabled', 'vfwoo_woocommerce-cart-recovery'); ?>"><input type="checkbox" name="steps[<?php echo esc_attr($step); ?>][enabled]" value="1" <?php checked(! empty($step_settings['enabled'])); ?>><span class="wccr-switch-slider"></span></label>
+						<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?></div>
+						<label class="wccr-step-card__toggle wccr-switch" aria-label="<?php esc_attr_e('Enabled', 'woocommerce-cart-recovery'); ?>"><input type="checkbox" name="steps[<?php echo esc_attr($step); ?>][enabled]" value="1" <?php checked(! empty($step_settings['enabled'])); ?>><span class="wccr-switch-slider"></span></label>
 					</div>
 					<div class="wccr-step-card__config">
-						<p><label><?php esc_html_e('Delay (minutes)', 'vfwoo_woocommerce-cart-recovery'); ?> <input type="number" name="steps[<?php echo esc_attr($step); ?>][delay_minutes]" value="<?php echo esc_attr($step_settings['delay_minutes'] ?? 60); ?>"></label></p>
-						<p><label><?php esc_html_e('Discount type', 'vfwoo_woocommerce-cart-recovery'); ?>
+						<p><label><?php esc_html_e('Delay (minutes)', 'woocommerce-cart-recovery'); ?> <input type="number" name="steps[<?php echo esc_attr($step); ?>][delay_minutes]" value="<?php echo esc_attr($step_settings['delay_minutes'] ?? 60); ?>" min="1"></label></p>
+						<p><label><?php esc_html_e('Discount type', 'woocommerce-cart-recovery'); ?>
 								<select name="steps[<?php echo esc_attr($step); ?>][discount_type]">
-									<option value="none" <?php selected($step_settings['discount_type'] ?? 'none', 'none'); ?>><?php esc_html_e('None', 'vfwoo_woocommerce-cart-recovery'); ?></option>
-									<option value="percent" <?php selected($step_settings['discount_type'] ?? 'none', 'percent'); ?>><?php esc_html_e('Percentage', 'vfwoo_woocommerce-cart-recovery'); ?></option>
-									<option value="fixed_cart" <?php selected($step_settings['discount_type'] ?? 'none', 'fixed_cart'); ?>><?php esc_html_e('Fixed cart discount', 'vfwoo_woocommerce-cart-recovery'); ?></option>
+									<option value="none" <?php selected($step_settings['discount_type'] ?? 'none', 'none'); ?>><?php esc_html_e('None', 'woocommerce-cart-recovery'); ?></option>
+									<option value="percent" <?php selected($step_settings['discount_type'] ?? 'none', 'percent'); ?>><?php esc_html_e('Percentage', 'woocommerce-cart-recovery'); ?></option>
+									<option value="fixed_cart" <?php selected($step_settings['discount_type'] ?? 'none', 'fixed_cart'); ?>><?php esc_html_e('Fixed cart discount', 'woocommerce-cart-recovery'); ?></option>
 								</select>
 							</label></p>
-						<p><label><?php esc_html_e('Discount amount', 'vfwoo_woocommerce-cart-recovery'); ?> <input type="number" step="0.01" name="steps[<?php echo esc_attr($step); ?>][discount_amount]" value="<?php echo esc_attr($step_settings['discount_amount'] ?? 0); ?>"></label></p>
-						<p><label><?php esc_html_e('Minimum cart total', 'vfwoo_woocommerce-cart-recovery'); ?> <input type="number" step="0.01" name="steps[<?php echo esc_attr($step); ?>][min_cart_total]" value="<?php echo esc_attr($step_settings['min_cart_total'] ?? 0); ?>"></label></p>
+						<p><label><?php esc_html_e('Discount amount', 'woocommerce-cart-recovery'); ?> <input type="number" step="0.01" name="steps[<?php echo esc_attr($step); ?>][discount_amount]" value="<?php echo esc_attr($step_settings['discount_amount'] ?? 0); ?>" min="0"></label></p>
+						<p><label><?php esc_html_e('Minimum cart total', 'woocommerce-cart-recovery'); ?> <input type="number" step="0.01" name="steps[<?php echo esc_attr($step); ?>][min_cart_total]" value="<?php echo esc_attr($step_settings['min_cart_total'] ?? 0); ?>"></label></p>
 					</div>
 				</div>
 			<?php
@@ -432,7 +438,7 @@ final class WCCR_Settings_Page
 	?>
 		<span class="wccr-exclusion-chip" data-id="<?php echo esc_attr($item['id']); ?>">
 			<span class="wccr-exclusion-chip__label"><?php echo esc_html($item['label']); ?></span>
-			<button type="button" class="wccr-exclusion-chip__remove" aria-label="<?php esc_attr_e('Remove exclusion', 'vfwoo_woocommerce-cart-recovery'); ?>">×</button>
+			<button type="button" class="wccr-exclusion-chip__remove" aria-label="<?php esc_attr_e('Remove exclusion', 'woocommerce-cart-recovery'); ?>">×</button>
 			<input type="hidden" name="<?php echo esc_attr($input_name); ?>" value="<?php echo esc_attr($item['id']); ?>">
 		</span>
 	<?php
@@ -616,7 +622,7 @@ final class WCCR_Settings_Page
 	?>
 		<div class="wccr-settings-layout">
 			<div class="wccr-settings-layout__sidebar">
-				<div class="wccr-locale-tabs__nav" role="tablist" aria-label="<?php esc_attr_e('Email languages', 'vfwoo_woocommerce-cart-recovery'); ?>">
+				<div class="wccr-locale-tabs__nav" role="tablist" aria-label="<?php esc_attr_e('Email languages', 'woocommerce-cart-recovery'); ?>">
 					<?php foreach (array_values($locales) as $index => $locale) : ?>
 						<?php $this->render_locale_tab_button($locale, 0 === $index); ?>
 					<?php endforeach; ?>
@@ -681,7 +687,7 @@ final class WCCR_Settings_Page
 						<?php echo ! $step_enabled ? 'disabled aria-disabled="true"' : ''; ?>
 						role="tab"
 						aria-selected="<?php echo esc_attr(1 === $step ? 'true' : 'false'); ?>">
-						<?php echo esc_html(sprintf(__('Email %d', 'vfwoo_woocommerce-cart-recovery'), $step)); ?>
+						<?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?>
 					</button>
 				<?php endforeach; ?>
 			</div>
@@ -706,12 +712,12 @@ final class WCCR_Settings_Page
 		$step_settings = $this->settings_repository->get_localized_step_settings($settings, $step, $locale);
 	?>
 		<div class="wccr-card">
-			<div class="wccr-card-title"><?php echo esc_html(sprintf(__('Email %d', 'vfwoo_woocommerce-cart-recovery'), $step)); ?></div>
-			<p><label><?php esc_html_e('Subject', 'vfwoo_woocommerce-cart-recovery'); ?><br><input type="text" class="large-text" name="steps[<?php echo esc_attr($step); ?>][translations][<?php echo esc_attr($locale); ?>][subject]" value="<?php echo esc_attr($step_settings['subject'] ?? ''); ?>"></label></p>
-			<p><label><?php esc_html_e('Body', 'vfwoo_woocommerce-cart-recovery'); ?><br><textarea class="large-text" rows="6" name="steps[<?php echo esc_attr($step); ?>][translations][<?php echo esc_attr($locale); ?>][body]"><?php echo esc_textarea($step_settings['body'] ?? ''); ?></textarea></label></p>
-			<p class="description"><?php esc_html_e('Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+			<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?></div>
+			<p><label><?php esc_html_e('Subject', 'woocommerce-cart-recovery'); ?><br><input type="text" class="large-text" name="steps[<?php echo esc_attr($step); ?>][translations][<?php echo esc_attr($locale); ?>][subject]" value="<?php echo esc_attr($step_settings['subject'] ?? ''); ?>"></label></p>
+			<p><label><?php esc_html_e('Body', 'woocommerce-cart-recovery'); ?><br><textarea class="large-text" rows="6" name="steps[<?php echo esc_attr($step); ?>][translations][<?php echo esc_attr($locale); ?>][body]"><?php echo esc_textarea($step_settings['body'] ?? ''); ?></textarea></label></p>
+			<p class="description"><?php esc_html_e('Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}', 'woocommerce-cart-recovery'); ?></p>
 			<p>
-				<button type="button" class="button button-secondary wccr-reset-translation" data-step="<?php echo esc_attr($step); ?>" data-locale="<?php echo esc_attr($locale); ?>"><?php esc_html_e('Reset to translated defaults', 'vfwoo_woocommerce-cart-recovery'); ?></button>
+				<button type="button" class="button button-secondary wccr-reset-translation" data-step="<?php echo esc_attr($step); ?>" data-locale="<?php echo esc_attr($locale); ?>"><?php esc_html_e('Reset to translated defaults', 'woocommerce-cart-recovery'); ?></button>
 			</p>
 		</div>
 <?php

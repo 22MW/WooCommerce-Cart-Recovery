@@ -95,6 +95,29 @@ final class UnsubscribeTest extends TestCase
 		$this->assertFalse($this->is_unsubscribed());
 	}
 
+	public function test_failure_while_closing_cases_shows_an_error_status(): void
+	{
+		$GLOBALS['wccr_test']['close_fails'] = true;
+
+		$page = $this->open_link('POST', array('List-Unsubscribe' => 'One-Click'));
+
+		$this->assertSame(500, $page->args['response']);
+		$this->assertStringStartsWith('We could not complete', $page->html);
+		$this->assertStringContainsString('cannot close', $GLOBALS['wccr_test']['log'][0][0]);
+	}
+
+	public function test_failure_while_storing_the_request_shows_an_error_status(): void
+	{
+		$GLOBALS['wccr_test']['failing_options'] = array('wccr_unsubscribed_hashes');
+
+		$page = $this->open_link('POST', array('wccr_confirm' => '1'));
+
+		$this->assertSame(500, $page->args['response']);
+		$this->assertFalse($this->is_unsubscribed());
+		$this->assertSame(array(), $GLOBALS['wccr_test']['closed']);
+		$this->assertCount(1, $GLOBALS['wccr_test']['log']);
+	}
+
 	public function test_page_uses_the_case_language(): void
 	{
 		$this->open_link('GET');

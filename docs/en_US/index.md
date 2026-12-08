@@ -25,7 +25,7 @@ You will find it under **WooCommerce → Cart Recovery**, with two tabs: **Carts
 
 | What they bought | What happens |
 |---|---|
-| The whole cart | The cart is **Recovered**. No more emails, and its coupons are deleted. |
+| The whole cart | The cart is **Recovered**. No more emails, and its unused coupons go to the trash. |
 | Part of it, and what is left is worth 10 or more | 24 hours later they get one last email, without a coupon, with what is left. |
 | Part of it, and what is left is worth less than 10 | The cart is closed with no more emails. |
 | Different products | It does not count: reminders carry on. |

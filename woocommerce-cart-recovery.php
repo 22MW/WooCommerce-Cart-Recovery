@@ -2,7 +2,8 @@
 
 /**
  * Plugin Name:       WooCommerce Cart Recovery
- * Plugin URI:        https://example.com/plugins/woocommerce-cart-recovery
+ * Plugin URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
+ * Update URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
  * Description:       Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails.
  * Version:           0.2.6
  * Requires at least: 6.7
@@ -10,7 +11,7 @@
  * Author:            22MW
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       vfwoo_woocommerce-cart-recovery
+ * Text Domain:       woocommerce-cart-recovery
  * Domain Path:       /languages
  * WC requires at least: 9.0
  */
@@ -30,6 +31,7 @@ if (is_admin()) {
 	(new WCCR_Github_Updater())->register_hooks();
 }
 
+require_once WCCR_PLUGIN_DIR . 'includes/class-safe-hooks.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-action-scheduler.php';
 require_once WCCR_PLUGIN_DIR . 'includes/interfaces/interface-locale-resolver.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-default-locale-resolver.php';
@@ -37,6 +39,7 @@ require_once WCCR_PLUGIN_DIR . 'includes/locale/class-wpml-locale-resolver.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-polylang-locale-resolver.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-locale-resolver-manager.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-plugin-locale-switcher.php';
+require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-settings-limits.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-settings-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-cart-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-email-log-repository.php';
@@ -96,7 +99,7 @@ add_action(
 		add_action(
 			'init',
 			static function (): void {
-				load_plugin_textdomain('vfwoo_woocommerce-cart-recovery', false, dirname(plugin_basename(__FILE__)) . '/languages');
+				load_plugin_textdomain('woocommerce-cart-recovery', false, dirname(plugin_basename(__FILE__)) . '/languages');
 				WCCR_Plugin::instance()->init();
 			}
 		);

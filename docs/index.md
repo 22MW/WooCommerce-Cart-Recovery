@@ -25,7 +25,7 @@ Cuentan los pedidos **En proceso**, **Completado** y **En espera**. Los pendient
 
 | Qué compró | Qué ocurre |
 |---|---|
-| Todo el carrito | Carrito **Recuperado**. No hay más emails y se borran sus cupones. |
+| Todo el carrito | Carrito **Recuperado**. No hay más emails y sus cupones sin usar van a la papelera. |
 | Una parte, y lo que falta vale 10 o más | A las 24 horas recibe un último email, sin cupón, con lo que falta. |
 | Una parte, y lo que falta vale menos de 10 | El carrito se cierra sin más emails. |
 | Otros productos distintos | No cuenta: los recordatorios siguen. |

@@ -11,6 +11,9 @@ final class WCCR_Action_Scheduler {
 	public const GROUP          = 'wccr';
 	public const SEND_STEP_HOOK = 'wccr_send_step';
 
+	/** Set while the recurring actions have been checked recently. */
+	private const CHECKED_TRANSIENT = 'wccr_actions_checked';
+
 	/**
 	 * Recurring hooks and their default interval in seconds.
 	 *
@@ -49,10 +52,24 @@ final class WCCR_Action_Scheduler {
 	}
 
 	/**
+	 * wp-admin safety net: check the recurring actions at most once an hour and never on AJAX
+	 * requests (heartbeat, checkout and other plugins use admin-ajax all the time).
+	 */
+	public static function check_recurring_actions(): void {
+		if ( wp_doing_ajax() || ! self::is_available() || get_transient( self::CHECKED_TRANSIENT ) ) {
+			return;
+		}
+
+		self::ensure_recurring_actions();
+		set_transient( self::CHECKED_TRANSIENT, 1, HOUR_IN_SECONDS );
+	}
+
+	/**
 	 * Remove every action owned by the plugin (recurring, single and legacy).
 	 */
 	public static function unschedule_all_actions(): void {
 		self::clear_legacy_wp_cron();
+		delete_transient( self::CHECKED_TRANSIENT );
 
 		if ( ! function_exists( 'as_unschedule_all_actions' ) ) {
 			return;

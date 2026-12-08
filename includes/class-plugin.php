@@ -80,10 +80,10 @@ final class WCCR_Plugin
 				$coupon_service->revoke_coupons($codes);
 			}
 		};
-		add_action('wccr_cart_recovered', $revoke_case_coupons, 10, 1);
-		add_action('wccr_case_closed', $revoke_case_coupons, 10, 1);
+		add_action('wccr_cart_recovered', WCCR_Safe_Hooks::wrap($revoke_case_coupons), 10, 1);
+		add_action('wccr_case_closed', WCCR_Safe_Hooks::wrap($revoke_case_coupons), 10, 1);
 
 		// Re-check recurring actions only in wp-admin, never on storefront requests.
-		add_action('admin_init', array('WCCR_Action_Scheduler', 'ensure_recurring_actions'));
+		add_action('admin_init', array('WCCR_Action_Scheduler', 'check_recurring_actions'));
 	}
 }

@@ -4,6 +4,34 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## [Unreleased]
+
+Review fixes on top of 0.2.6.
+
+### Fixed
+
+- An empty or `0` **Delete data after** field deleted every case and log that night. It now means 90 days (1 to 6 become 7), abandonment time, delays and coupon expiry have a minimum of 1, and the `wccr_abandon_after_minutes` filter cannot go below 1 minute. The cleanup does nothing below one day.
+- A failure inside the plugin during cart, checkout, payment, email links or coupon removal no longer breaks the request: it is logged under the `wccr` source in the WooCommerce logs.
+- The plugin's order marks are written without saving the order, so its modification date and the "order updated" hooks are left alone.
+- A recovered case is no longer processed again by each of the paid-order hooks.
+- Deleting from the carts list redirected after the admin page had started printing.
+- With a stopped cron, the pending emails of a case went out almost together: after a late email, the next one keeps the configured distance.
+- A failed unsubscribe request now shows an error page (status 500, also on one-click) instead of looking successful.
+- Archived revenue added the cart total instead of the amount paid.
+- Sorting the carts list by email ordered the encrypted values. It now sorts the 100 most recent cases by the readable email.
+- Admin styles: the custom select rule was ignored because of a stray brace, and the error notice had no background colour.
+- Uninstall also removes the archived statistics, the updater cache and two internal flags.
+
+### Changed
+
+- **Text domain is now `woocommerce-cart-recovery`** (was `vfwoo_woocommerce-cart-recovery`). Language files are renamed; custom translations made for the old domain (Loco Translate, WPML, `wp-content/languages`) are no longer picked up.
+- Coupons of a closed or recovered case go to the trash if unused; used coupons are left untouched. The plugin no longer deletes them permanently.
+- The daily cleanup works in batches of 200 rows with a time limit (new filter `wccr_cleanup_time_limit`); what is left waits for the next day.
+- Database version 0.2.2: new index on `updated_at_gmt`. Migrations run only in wp-admin, cron or WP-CLI, one at a time.
+- The GitHub updater remembers failures for one hour, waits 5 seconds at most and offers an update only when the release has the built ZIP.
+- Scheduled actions are checked at most once an hour, never on AJAX requests.
+- Plugin URI points to the GitHub repository; `.gitignore` is left out of the release ZIP.
+
 ## [0.2.6] - 2026-11-27
 
 Fixes and adjustments tested on a staging store on top of 0.2.5. Not released yet.

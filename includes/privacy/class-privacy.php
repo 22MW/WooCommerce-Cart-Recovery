@@ -28,7 +28,7 @@ final class WCCR_Privacy
 	public function register_exporter(array $exporters): array
 	{
 		$exporters['wccr-cart-recovery'] = array(
-			'exporter_friendly_name' => __('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'),
+			'exporter_friendly_name' => __('Cart Recovery', 'woocommerce-cart-recovery'),
 			'callback'               => array($this, 'export'),
 		);
 
@@ -42,7 +42,7 @@ final class WCCR_Privacy
 	public function register_eraser(array $erasers): array
 	{
 		$erasers['wccr-cart-recovery'] = array(
-			'eraser_friendly_name' => __('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'),
+			'eraser_friendly_name' => __('Cart Recovery', 'woocommerce-cart-recovery'),
 			'callback'             => array($this, 'erase'),
 		);
 
@@ -61,7 +61,7 @@ final class WCCR_Privacy
 		foreach ($this->cart_repository->find_all_by_email($email) as $row) {
 			$data[] = array(
 				'group_id'    => 'wccr-cart-recovery',
-				'group_label' => __('Abandoned cart recovery', 'vfwoo_woocommerce-cart-recovery'),
+				'group_label' => __('Abandoned cart recovery', 'woocommerce-cart-recovery'),
 				'item_id'     => 'wccr-cart-' . absint($row['id']),
 				'data'        => $this->export_fields($row),
 			);
@@ -106,9 +106,9 @@ final class WCCR_Privacy
 		}
 
 		wp_add_privacy_policy_content(
-			__('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'),
+			__('Cart Recovery', 'woocommerce-cart-recovery'),
 			wp_kses_post(
-				'<p>' . __('When you enter your email at checkout and do not complete the purchase, we store your email, name, language and cart contents to send you up to three reminders. Every reminder includes a link to stop them. This data is deleted automatically after the retention period configured by the store.', 'vfwoo_woocommerce-cart-recovery') . '</p>'
+				'<p>' . __('When you enter your email at checkout and do not complete the purchase, we store your email, name, language and cart contents to send you up to three reminders. Every reminder includes a link to stop them. This data is deleted automatically after the retention period configured by the store.', 'woocommerce-cart-recovery') . '</p>'
 			)
 		);
 	}
@@ -122,12 +122,12 @@ final class WCCR_Privacy
 	private function export_fields(array $row): array
 	{
 		$fields = array(
-			array('name' => __('Email', 'vfwoo_woocommerce-cart-recovery'), 'value' => (string) ($row['email'] ?? '')),
-			array('name' => __('Name', 'vfwoo_woocommerce-cart-recovery'), 'value' => (string) ($row['customer_name'] ?? '')),
-			array('name' => __('Status', 'vfwoo_woocommerce-cart-recovery'), 'value' => (string) ($row['status'] ?? '')),
-			array('name' => __('Created', 'vfwoo_woocommerce-cart-recovery'), 'value' => (string) ($row['created_at_gmt'] ?? '')),
-			array('name' => __('Products', 'vfwoo_woocommerce-cart-recovery'), 'value' => $this->products_text((string) ($row['cart_payload'] ?? ''))),
-			array('name' => __('Emails sent', 'vfwoo_woocommerce-cart-recovery'), 'value' => (string) count($this->email_log_repository->get_logs_for_cart(absint($row['id'])))),
+			array('name' => __('Email', 'woocommerce-cart-recovery'), 'value' => (string) ($row['email'] ?? '')),
+			array('name' => __('Name', 'woocommerce-cart-recovery'), 'value' => (string) ($row['customer_name'] ?? '')),
+			array('name' => __('Status', 'woocommerce-cart-recovery'), 'value' => (string) ($row['status'] ?? '')),
+			array('name' => __('Created', 'woocommerce-cart-recovery'), 'value' => (string) ($row['created_at_gmt'] ?? '')),
+			array('name' => __('Products', 'woocommerce-cart-recovery'), 'value' => $this->products_text((string) ($row['cart_payload'] ?? ''))),
+			array('name' => __('Emails sent', 'woocommerce-cart-recovery'), 'value' => (string) count($this->email_log_repository->get_logs_for_cart(absint($row['id'])))),
 		);
 
 		return $fields;

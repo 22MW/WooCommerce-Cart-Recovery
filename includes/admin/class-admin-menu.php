@@ -36,7 +36,7 @@ final class WCCR_Admin_Menu
 			return;
 		}
 
-		echo '<div class="notice notice-info"><p>' . esc_html__('Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. "wp action-scheduler run") and set DISABLE_WP_CRON to true in wp-config.php.', 'vfwoo_woocommerce-cart-recovery') . '</p></div>';
+		echo '<div class="notice notice-info"><p>' . esc_html__('Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. "wp action-scheduler run") and set DISABLE_WP_CRON to true in wp-config.php.', 'woocommerce-cart-recovery') . '</p></div>';
 	}
 
 	/**
@@ -44,14 +44,18 @@ final class WCCR_Admin_Menu
 	 */
 	public function register_menu(): void
 	{
-		add_submenu_page(
+		$page_hook = add_submenu_page(
 			'woocommerce',
-			__('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'),
-			__('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'),
+			__('Cart Recovery', 'woocommerce-cart-recovery'),
+			__('Cart Recovery', 'woocommerce-cart-recovery'),
 			'manage_woocommerce',
 			'wccr-cart-recovery',
 			array($this, 'render_page')
 		);
+
+		if ($page_hook) {
+			add_action('load-' . $page_hook, array($this->carts_page, 'handle_requests'));
+		}
 	}
 
 	/**
@@ -60,7 +64,7 @@ final class WCCR_Admin_Menu
 	public function render_page(): void
 	{
 		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'vfwoo_woocommerce-cart-recovery'));
+			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
 
 		$tab           = $this->get_current_tab();
@@ -72,17 +76,17 @@ final class WCCR_Admin_Menu
 				<div class="wccr-layout__header-wrapper">
 					<div class="wccr-layout__header-heading">
 						<div class="wccr-layout__header-brand">
-							<img src="<?php echo esc_url(WCCR_PLUGIN_URL . 'assets/img/logo.svg'); ?>" alt="<?php esc_attr_e('Plugin logo', 'vfwoo_woocommerce-cart-recovery'); ?>">
+							<img src="<?php echo esc_url(WCCR_PLUGIN_URL . 'assets/img/logo.svg'); ?>" alt="<?php esc_attr_e('Plugin logo', 'woocommerce-cart-recovery'); ?>">
 						</div>
-						<div class="wccr-admin-header__title"><?php esc_html_e('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'); ?></div>
+						<div class="wccr-admin-header__title"><?php esc_html_e('Cart Recovery', 'woocommerce-cart-recovery'); ?></div>
 						<span class="wccr-admin-header__version"><?php echo esc_html('v.' . WCCR_VERSION); ?></span>
 					</div>
-					<nav class="wccr-layout__header-tabs" aria-label="<?php esc_attr_e('Cart Recovery sections', 'vfwoo_woocommerce-cart-recovery'); ?>">
+					<nav class="wccr-layout__header-tabs" aria-label="<?php esc_attr_e('Cart Recovery sections', 'woocommerce-cart-recovery'); ?>">
 						<a href="<?php echo esc_url($this->get_tab_url('carts')); ?>" class="wccr-admin-pill <?php echo esc_attr('carts' === $tab ? 'is-active' : ''); ?>">
-							<?php esc_html_e('Carts', 'vfwoo_woocommerce-cart-recovery'); ?>
+							<?php esc_html_e('Carts', 'woocommerce-cart-recovery'); ?>
 						</a>
 						<a href="<?php echo esc_url($this->get_tab_url('settings')); ?>" class="wccr-admin-pill <?php echo esc_attr('settings' === $tab ? 'is-active' : ''); ?>">
-							<?php esc_html_e('Settings', 'vfwoo_woocommerce-cart-recovery'); ?>
+							<?php esc_html_e('Settings', 'woocommerce-cart-recovery'); ?>
 						</a>
 						<?php $documentation->render_button($tab); ?>
 					</nav>
@@ -145,26 +149,26 @@ final class WCCR_Admin_Menu
 			'wccr-admin',
 			'WCCRAdminI18n',
 			array(
-				'copyLabel'       => __('Copy URL', 'vfwoo_woocommerce-cart-recovery'),
-				'copiedLabel'     => __('Copied', 'vfwoo_woocommerce-cart-recovery'),
-				'deleteConfirm'   => __('Delete this recovery item?', 'vfwoo_woocommerce-cart-recovery'),
-				'cleanupConfirm'  => __('Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist.', 'vfwoo_woocommerce-cart-recovery'),
-				'showEmailsLabel' => __('View email details', 'vfwoo_woocommerce-cart-recovery'),
-				'hideEmailsLabel' => __('Hide email details', 'vfwoo_woocommerce-cart-recovery'),
+				'copyLabel'       => __('Copy URL', 'woocommerce-cart-recovery'),
+				'copiedLabel'     => __('Copied', 'woocommerce-cart-recovery'),
+				'deleteConfirm'   => __('Delete this recovery item?', 'woocommerce-cart-recovery'),
+				'cleanupConfirm'  => __('Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist.', 'woocommerce-cart-recovery'),
+				'showEmailsLabel' => __('View email details', 'woocommerce-cart-recovery'),
+				'hideEmailsLabel' => __('Hide email details', 'woocommerce-cart-recovery'),
 				'ajaxUrl'         => admin_url('admin-ajax.php'),
 				'exclusionNonce'  => wp_create_nonce('wccr_exclusion_search'),
-				'searchingLabel'  => __('Searching…', 'vfwoo_woocommerce-cart-recovery'),
-				'noResultsLabel'  => __('No matches found.', 'vfwoo_woocommerce-cart-recovery'),
+				'searchingLabel'  => __('Searching…', 'woocommerce-cart-recovery'),
+				'noResultsLabel'  => __('No matches found.', 'woocommerce-cart-recovery'),
 				'resetNonce'      => wp_create_nonce('wccr_reset_step_locale'),
-				'resetLabel'      => __('Reset to translated defaults', 'vfwoo_woocommerce-cart-recovery'),
-				'resettingLabel'  => __('Resetting…', 'vfwoo_woocommerce-cart-recovery'),
+				'resetLabel'      => __('Reset to translated defaults', 'woocommerce-cart-recovery'),
+				'resettingLabel'  => __('Resetting…', 'woocommerce-cart-recovery'),
 				'saveNonce'       => wp_create_nonce('wccr_save_settings_ajax'),
-				'savingLabel'     => __('Saving…', 'vfwoo_woocommerce-cart-recovery'),
-				'savedLabel'      => __('Saved', 'vfwoo_woocommerce-cart-recovery'),
-				'saveErrorLabel'  => __('Error saving', 'vfwoo_woocommerce-cart-recovery'),
-				'bulkConfirm'        => __('Are you sure you want to delete the selected carts?', 'vfwoo_woocommerce-cart-recovery'),
-				'selectAllLabel'     => __('Select all', 'vfwoo_woocommerce-cart-recovery'),
-				'deselectAllLabel'   => __('Deselect all', 'vfwoo_woocommerce-cart-recovery'),
+				'savingLabel'     => __('Saving…', 'woocommerce-cart-recovery'),
+				'savedLabel'      => __('Saved', 'woocommerce-cart-recovery'),
+				'saveErrorLabel'  => __('Error saving', 'woocommerce-cart-recovery'),
+				'bulkConfirm'        => __('Are you sure you want to delete the selected carts?', 'woocommerce-cart-recovery'),
+				'selectAllLabel'     => __('Select all', 'woocommerce-cart-recovery'),
+				'deselectAllLabel'   => __('Deselect all', 'woocommerce-cart-recovery'),
 			)
 		);
 	}

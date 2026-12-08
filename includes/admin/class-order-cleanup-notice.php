@@ -35,7 +35,7 @@ final class WCCR_Order_Cleanup_Notice
 
 		// Set to 1 by admin.js only when the user accepts the confirmation dialog.
 		if ('1' !== sanitize_text_field(wp_unslash($_POST['wccr_order_cleanup_confirmed'] ?? ''))) {
-			add_settings_error('wccr_settings', 'wccr_cleanup_unconfirmed', __('Nothing was changed: the confirmation was not received. Reload the page and try again.', 'vfwoo_woocommerce-cart-recovery'), 'error');
+			add_settings_error('wccr_settings', 'wccr_cleanup_unconfirmed', __('Nothing was changed: the confirmation was not received. Reload the page and try again.', 'woocommerce-cart-recovery'), 'error');
 			return;
 		}
 
@@ -50,7 +50,7 @@ final class WCCR_Order_Cleanup_Notice
 		}
 
 		/* translators: %s: list of order status names */
-		add_settings_error('wccr_settings', 'wccr_cleanup_activated', sprintf(__('30 days set in WooCommerce for: %s.', 'vfwoo_woocommerce-cart-recovery'), self::get_status_list($empty)), 'updated');
+		add_settings_error('wccr_settings', 'wccr_cleanup_activated', sprintf(__('30 days set in WooCommerce for: %s.', 'woocommerce-cart-recovery'), self::get_status_list($empty)), 'updated');
 	}
 
 	/**
@@ -68,34 +68,34 @@ final class WCCR_Order_Cleanup_Notice
 		$settings_url = admin_url('admin.php?page=wc-settings&tab=account');
 ?>
 		<div class="notice notice-warning inline">
-			<p><strong><?php esc_html_e('Old unpaid orders are not cleaned up automatically', 'vfwoo_woocommerce-cart-recovery'); ?></strong></p>
+			<p><strong><?php esc_html_e('Old unpaid orders are not cleaned up automatically', 'woocommerce-cart-recovery'); ?></strong></p>
 			<p>
 				<?php
 				/* translators: %s: list of order status names */
-				echo esc_html(sprintf(__('WooCommerce has no retention period for these order statuses: %s.', 'vfwoo_woocommerce-cart-recovery'), self::get_status_list($empty)));
+				echo esc_html(sprintf(__('WooCommerce has no retention period for these order statuses: %s.', 'woocommerce-cart-recovery'), self::get_status_list($empty)));
 				?>
 			</p>
 			<?php if ($trash_days <= 0) : ?>
-				<p><?php esc_html_e('The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
-				<p><a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Open the WooCommerce privacy settings', 'vfwoo_woocommerce-cart-recovery'); ?></a></p>
+				<p><?php esc_html_e('The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here.', 'woocommerce-cart-recovery'); ?></p>
+				<p><a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Open the WooCommerce privacy settings', 'woocommerce-cart-recovery'); ?></a></p>
 			<?php else : ?>
-				<p><?php esc_html_e('If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+				<p><?php esc_html_e('If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled.', 'woocommerce-cart-recovery'); ?></p>
 				<?php if (in_array('cancelled', $empty, true)) : ?>
-					<p><?php esc_html_e('Cancelled orders include those cancelled by hand, even if they had been paid before.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+					<p><?php esc_html_e('Cancelled orders include those cancelled by hand, even if they had been paid before.', 'woocommerce-cart-recovery'); ?></p>
 				<?php endif; ?>
-				<p><?php esc_html_e('WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+				<p><?php esc_html_e('WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed.', 'woocommerce-cart-recovery'); ?></p>
 				<p>
 					<?php
 					/* translators: %d: number of days orders stay in the trash */
-					echo esc_html(sprintf(_n('The trash is emptied automatically: after %d day those orders are deleted permanently.', 'The trash is emptied automatically: after %d days those orders are deleted permanently.', $trash_days, 'vfwoo_woocommerce-cart-recovery'), $trash_days));
+					echo esc_html(sprintf(_n('The trash is emptied automatically: after %d day those orders are deleted permanently.', 'The trash is emptied automatically: after %d days those orders are deleted permanently.', $trash_days, 'woocommerce-cart-recovery'), $trash_days));
 					?>
 				</p>
 				<form method="post" class="wccr-order-cleanup-form">
 					<?php wp_nonce_field('wccr_activate_order_cleanup', 'wccr_order_cleanup_nonce'); ?>
 					<input type="hidden" name="wccr_order_cleanup_confirmed" value="0">
 					<p>
-						<button type="submit" class="button button-primary"><?php esc_html_e('Activate 30 days', 'vfwoo_woocommerce-cart-recovery'); ?></button>
-						<a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Change the periods in WooCommerce', 'vfwoo_woocommerce-cart-recovery'); ?></a>
+						<button type="submit" class="button button-primary"><?php esc_html_e('Activate 30 days', 'woocommerce-cart-recovery'); ?></button>
+						<a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Change the periods in WooCommerce', 'woocommerce-cart-recovery'); ?></a>
 					</p>
 				</form>
 			<?php endif; ?>
@@ -114,11 +114,11 @@ final class WCCR_Order_Cleanup_Notice
 
 		$labels = array(
 			/* translators: %s: retention period of pending orders, e.g. "30 days" */
-			'pending'   => __('Pending %s', 'vfwoo_woocommerce-cart-recovery'),
+			'pending'   => __('Pending %s', 'woocommerce-cart-recovery'),
 			/* translators: %s: retention period of failed orders, e.g. "30 days" */
-			'failed'    => __('failed %s', 'vfwoo_woocommerce-cart-recovery'),
+			'failed'    => __('failed %s', 'woocommerce-cart-recovery'),
 			/* translators: %s: retention period of cancelled orders, e.g. "30 days" */
-			'cancelled' => __('cancelled %s', 'vfwoo_woocommerce-cart-recovery'),
+			'cancelled' => __('cancelled %s', 'woocommerce-cart-recovery'),
 		);
 		$parts = array();
 
@@ -128,9 +128,9 @@ final class WCCR_Order_Cleanup_Notice
 ?>
 		<p class="wccr-toolbar wccr-cleanup-summary">
 			<span>
-				<strong><?php esc_html_e('WooCommerce order cleanup:', 'vfwoo_woocommerce-cart-recovery'); ?></strong>
+				<strong><?php esc_html_e('WooCommerce order cleanup:', 'woocommerce-cart-recovery'); ?></strong>
 				<?php echo esc_html(implode(' · ', $parts)); ?> ·
-				<a href="<?php echo esc_url(admin_url('admin.php?page=wc-settings&tab=account')); ?>"><?php esc_html_e('Change', 'vfwoo_woocommerce-cart-recovery'); ?></a>
+				<a href="<?php echo esc_url(admin_url('admin.php?page=wc-settings&tab=account')); ?>"><?php esc_html_e('Change', 'woocommerce-cart-recovery'); ?></a>
 			</span>
 		</p>
 <?php
@@ -143,18 +143,18 @@ final class WCCR_Order_Cleanup_Notice
 	{
 		$number = (int) $period['number'];
 		if ($number <= 0) {
-			return __('no period', 'vfwoo_woocommerce-cart-recovery');
+			return __('no period', 'woocommerce-cart-recovery');
 		}
 
 		$format = match ($period['unit']) {
 			/* translators: %d: number of weeks */
-			'weeks'  => _n('%d week', '%d weeks', $number, 'vfwoo_woocommerce-cart-recovery'),
+			'weeks'  => _n('%d week', '%d weeks', $number, 'woocommerce-cart-recovery'),
 			/* translators: %d: number of months */
-			'months' => _n('%d month', '%d months', $number, 'vfwoo_woocommerce-cart-recovery'),
+			'months' => _n('%d month', '%d months', $number, 'woocommerce-cart-recovery'),
 			/* translators: %d: number of years */
-			'years'  => _n('%d year', '%d years', $number, 'vfwoo_woocommerce-cart-recovery'),
+			'years'  => _n('%d year', '%d years', $number, 'woocommerce-cart-recovery'),
 			/* translators: %d: number of days */
-			default  => _n('%d day', '%d days', $number, 'vfwoo_woocommerce-cart-recovery'),
+			default  => _n('%d day', '%d days', $number, 'woocommerce-cart-recovery'),
 		};
 
 		return sprintf($format, $number);

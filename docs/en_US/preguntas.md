@@ -48,7 +48,7 @@ No. Deleting a cart only removes the plugin's record. The cleanup of old orders 
 
 ## What happens when a customer unsubscribes?
 
-The link asks whether they want to stop receiving reminders. Once confirmed, the cart is closed.
+The link asks whether they want to stop receiving reminders. Once confirmed, the cart is closed. If the request fails, they see an error page asking them to try again.
 
 ## After moving the site, the data can no longer be read
 

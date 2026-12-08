@@ -14,6 +14,8 @@ Changes **are saved automatically**: there is no save button. Wait for the **Sav
 
 For reference: 2 hours is 120 minutes, 1 day is 1440 and 10 days is 14400.
 
+Minimums: 1 minute for abandonment and 1 day for the coupon; if you leave the field empty or enter less, the minimum is saved. For the cleanup, empty or 0 means **90 days**, and 1 to 6 are saved as **7**.
+
 ## Recovery exclusions
 
 If a cart or unpaid order contains an excluded product, it does not enter recovery.
@@ -29,14 +31,16 @@ Each card (**Email 1**, **Email 2**, **Email 3**) is turned on or off with its s
 
 | Option | What it does |
 |---|---|
-| Delay (minutes) | When it is sent, counted from **abandonment**, not from the previous email. |
+| Delay (minutes) | When it is sent, counted from **abandonment**, not from the previous email. If an email goes out late, the next one keeps the distance so they do not arrive one after another. |
 | Discount type | **None**, **Percentage** or **Fixed cart discount**. |
 | Discount amount | The percentage or the amount. |
 | Minimum cart total | Only with a discount: if the cart is worth less, that email is not sent and reminders end. |
 
 By default they are sent after 60 minutes, 24 hours (1440) and 48 hours (2880).
 
-Coupons are **single use** and are deleted if the customer buys or the cart is closed.
+The minimum delay is 1 minute and the discount percentage does not go above 100.
+
+Coupons are **single use**. If the customer buys or the cart is closed, unused ones go to the trash; those used in an order are kept.
 
 ## Email texts
 

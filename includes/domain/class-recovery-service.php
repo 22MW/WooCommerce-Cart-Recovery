@@ -17,8 +17,8 @@ final class WCCR_Recovery_Service
 	 */
 	public function init(): void
 	{
-		add_action('template_redirect', array($this, 'maybe_restore_cart'));
-		add_filter('woocommerce_checkout_get_value', array($this, 'prefill_checkout_email'), 10, 2);
+		add_action('template_redirect', WCCR_Safe_Hooks::wrap(array($this, 'maybe_restore_cart')));
+		add_filter('woocommerce_checkout_get_value', WCCR_Safe_Hooks::wrap(array($this, 'prefill_checkout_email')), 10, 2);
 	}
 
 	/**
@@ -190,7 +190,7 @@ final class WCCR_Recovery_Service
 			}
 		}
 
-		$message = __('Some products from your saved cart are no longer available as they were. You can choose them again here:', 'vfwoo_woocommerce-cart-recovery');
+		$message = __('Some products from your saved cart are no longer available as they were. You can choose them again here:', 'woocommerce-cart-recovery');
 		wc_add_notice($message . ' ' . ($links ? implode(', ', $links) : ''), 'notice');
 	}
 

@@ -14,6 +14,8 @@ Los cambios **se guardan solos**: no hay botón de guardar. Espera el aviso de *
 
 Para calcular: 2 horas son 120 minutos, 1 día son 1440 y 10 días son 14400.
 
+Mínimos: 1 minuto para el abandono y 1 día para el cupón; si dejas el campo vacío o pones menos, se guarda el mínimo. En la limpieza, vacío o 0 son **90 días**, y de 1 a 6 se guardan como **7**.
+
 ## Exclusiones de recuperación
 
 Si un carrito o pedido sin pagar contiene un producto excluido, no entra en la recuperación.
@@ -29,14 +31,16 @@ Cada tarjeta (**Email 1**, **Email 2**, **Email 3**) se activa o desactiva con s
 
 | Opción | Qué hace |
 |---|---|
-| Minutos de espera | Cuándo sale, contando desde el **abandono**, no desde el email anterior. |
+| Minutos de espera | Cuándo sale, contando desde el **abandono**, no desde el email anterior. Si un email sale tarde, el siguiente guarda la separación para que no lleguen seguidos. |
 | Tipo de descuento | **Ninguno**, **Porcentaje** o **Importe fijo en carrito**. |
 | Importe del descuento | El porcentaje o la cantidad. |
 | Total mínimo del carrito | Solo con descuento: si el carrito vale menos, ese email no se envía y los recordatorios terminan. |
 
 De inicio salen a los 60 minutos, a las 24 horas (1440) y a las 48 horas (2880).
 
-Los cupones son de **un solo uso** y se borran si el cliente compra o el carrito se cierra.
+La espera mínima es de 1 minuto y el porcentaje de descuento no pasa de 100.
+
+Los cupones son de **un solo uso**. Si el cliente compra o el carrito se cierra, los que no se han usado van a la papelera; los usados en un pedido se quedan.
 
 ## Textos de los emails
 

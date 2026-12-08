@@ -254,24 +254,27 @@ final class WCCR_Cart_Repository
 	}
 
 	/**
-	 * Return recovery rows older than the retention threshold.
+	 * Return one batch of recovery rows older than the retention threshold.
+	 *
+	 * Only the columns the cleanup needs, without decrypting or loading the linked order.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function get_rows_older_than(int $days): array
+	public function get_rows_older_than(int $days, int $limit): array
 	{
 		global $wpdb;
 
 		$threshold = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
 		$rows      = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$this->table} WHERE updated_at_gmt < %s ORDER BY id ASC",
-				$threshold
+				"SELECT id, status, clicked_at_gmt, cart_total, recovered_total, linked_order_id FROM {$this->table} WHERE updated_at_gmt < %s ORDER BY updated_at_gmt ASC, id ASC LIMIT %d",
+				$threshold,
+				$limit
 			),
 			ARRAY_A
 		);
 
-		return $this->hydrate_rows_from_linked_orders($rows);
+		return is_array($rows) ? $rows : array();
 	}
 
 	/**
@@ -310,7 +313,14 @@ final class WCCR_Cart_Repository
 			ARRAY_A
 		);
 
-		return $this->hydrate_rows_from_linked_orders($rows);
+		$rows = $this->hydrate_rows_from_linked_orders($rows);
+
+		// The stored email is encrypted, so SQL cannot order by it: sort the listed cases once readable.
+		if ('email' === $sort) {
+			usort($rows, static fn(array $a, array $b): int => strcasecmp((string) ($a['email'] ?? ''), (string) ($b['email'] ?? '')));
+		}
+
+		return $rows;
 	}
 
 	/**
@@ -709,7 +719,7 @@ final class WCCR_Cart_Repository
 			'recent'    => 'id DESC',
 			'oldest'    => 'id ASC',
 			'abandoned' => 'abandoned_at_gmt DESC, id DESC',
-			'email'     => 'email ASC, id DESC',
+			'email'     => 'id DESC', // Sorted in PHP, see list_recovery_items().
 			'status'    => "FIELD(status, 'abandoned', 'clicked', 'recovered', 'closed') ASC, id DESC",
 			'purchased' => 'recovered_order_id DESC, id DESC',
 		);

@@ -25,10 +25,10 @@ final class WCCR_Blocks_Checkout_Capture_Adapter
 	 */
 	public function register_hooks(): void
 	{
-		add_action('woocommerce_store_api_cart_update_customer_from_request', array($this, 'capture_from_store_api'), 10, 2);
-		add_action('wp_enqueue_scripts', array($this, 'enqueue_capture_script'));
-		add_action('wp_ajax_wccr_capture_checkout_contact', array($this, 'ajax_capture_checkout_contact'));
-		add_action('wp_ajax_nopriv_wccr_capture_checkout_contact', array($this, 'ajax_capture_checkout_contact'));
+		add_action('woocommerce_store_api_cart_update_customer_from_request', WCCR_Safe_Hooks::wrap(array($this, 'capture_from_store_api')), 10, 2);
+		add_action('wp_enqueue_scripts', WCCR_Safe_Hooks::wrap(array($this, 'enqueue_capture_script')));
+		add_action('wp_ajax_wccr_capture_checkout_contact', WCCR_Safe_Hooks::wrap(array($this, 'ajax_capture_checkout_contact')));
+		add_action('wp_ajax_nopriv_wccr_capture_checkout_contact', WCCR_Safe_Hooks::wrap(array($this, 'ajax_capture_checkout_contact')));
 	}
 
 	/**

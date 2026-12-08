@@ -71,7 +71,7 @@ final class WCCR_Coupon_Service
 
 		$label = sprintf(
 			/* translators: %s: formatted discount label. */
-			__('%s off', 'vfwoo_woocommerce-cart-recovery'),
+			__('%s off', 'woocommerce-cart-recovery'),
 			$label
 		);
 
@@ -103,7 +103,10 @@ final class WCCR_Coupon_Service
 	}
 
 	/**
-	 * Delete WooCommerce coupon posts so they can no longer be used.
+	 * Move unused recovery coupons to the trash so they can no longer be used.
+	 *
+	 * A coupon already used in an order is left alone: it belongs to that order's history (and its
+	 * single use is already spent). WordPress empties the trash on its own later.
 	 *
 	 * @param string[] $codes Coupon codes to revoke.
 	 */
@@ -111,9 +114,18 @@ final class WCCR_Coupon_Service
 	{
 		foreach ($codes as $code) {
 			$coupon_id = wc_get_coupon_id_by_code($code);
-			if ($coupon_id > 0) {
-				wp_delete_post($coupon_id, true);
+			if ($coupon_id <= 0) {
+				continue;
 			}
+
+			$coupon = new WC_Coupon($coupon_id);
+			if ($coupon->get_usage_count() > 0) {
+				continue;
+			}
+
+			$coupon->delete(false);
+			// WooCommerce keeps the code lookup cached after trashing a coupon.
+			WC_Cache_Helper::invalidate_cache_group('coupons');
 		}
 	}
 }

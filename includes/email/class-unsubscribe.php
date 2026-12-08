@@ -21,7 +21,7 @@ final class WCCR_Unsubscribe
 	 */
 	public function register_hooks(): void
 	{
-		add_action('template_redirect', array($this, 'maybe_handle_request'), 5);
+		add_action('template_redirect', WCCR_Safe_Hooks::wrap(array($this, 'maybe_handle_request')), 5);
 	}
 
 	/**
@@ -57,6 +57,9 @@ final class WCCR_Unsubscribe
 
 	/**
 	 * Handle a click on the unsubscribe link.
+	 *
+	 * A failure is never hidden: the visitor (or the mail client on one-click) gets an error page
+	 * with an error status, so nobody believes they are unsubscribed when they are not.
 	 */
 	public function maybe_handle_request(): void
 	{
@@ -66,18 +69,6 @@ final class WCCR_Unsubscribe
 
 		$cart_id = absint(wp_unslash($_GET['wccr_unsubscribe']));
 		$token   = sanitize_text_field(wp_unslash($_GET['wccr_u']));
-		$cart    = $cart_id ? $this->cart_repository->find_by_id($cart_id) : null;
-		$hash    = $cart ? (string) ($cart['email_hash'] ?? '') : '';
-
-		// [TF 2026-11-27] Mostrar la página en el idioma del caso (es, ca...).
-		$locale = $cart ? (string) ($cart['locale'] ?? '') : '';
-		if ('' !== $locale) {
-			WCCR_Plugin_Locale_Switcher::switch_to_locale($locale);
-		}
-
-		if ('' === $hash || ! hash_equals(self::token($cart_id, $hash), $token)) {
-			wp_die(esc_html__('This unsubscribe link is not valid.', 'vfwoo_woocommerce-cart-recovery'), esc_html__('Unsubscribe', 'vfwoo_woocommerce-cart-recovery'), array('response' => 400));
-		}
 
 		// [TF 2026-11-27] Pedir confirmación: el clic en el enlace (GET) solo muestra un botón.
 		// Se da de baja al pulsar el botón (POST) o con el «one-click» estándar de los gestores de correo.
@@ -87,25 +78,52 @@ final class WCCR_Unsubscribe
 			|| (isset($_POST['List-Unsubscribe']) && 'One-Click' === wp_unslash($_POST['List-Unsubscribe']))
 		);
 
-		if (! $confirmed) {
-			nocache_headers();
-			$form  = '<p>' . esc_html__('Do you want to stop receiving reminders about your cart?', 'vfwoo_woocommerce-cart-recovery') . '</p>';
-			$form .= '<form method="post" action="' . esc_url(self::build_url($cart)) . '">';
-			$form .= '<input type="hidden" name="wccr_confirm" value="1">';
-			$form .= '<p><button type="submit" class="button button-large">' . esc_html__('Yes, do not send me more reminders', 'vfwoo_woocommerce-cart-recovery') . '</button></p>';
-			$form .= '</form>';
-			$form .= '<p><a href="' . esc_url(home_url('/')) . '">' . esc_html__('No, I want to keep receiving them', 'vfwoo_woocommerce-cart-recovery') . '</a></p>';
+		// Pages are printed outside this block: only the work itself can fail.
+		try {
+			$cart = $cart_id ? $this->cart_repository->find_by_id($cart_id) : null;
+			$hash = $cart ? (string) ($cart['email_hash'] ?? '') : '';
 
-			wp_die($form, esc_html__('Unsubscribe', 'vfwoo_woocommerce-cart-recovery'), array('response' => 200));
+			// [TF 2026-11-27] Mostrar la página en el idioma del caso (es, ca...).
+			$locale = $cart ? (string) ($cart['locale'] ?? '') : '';
+			if ('' !== $locale) {
+				WCCR_Plugin_Locale_Switcher::switch_to_locale($locale);
+			}
+
+			$valid = '' !== $hash && hash_equals(self::token($cart_id, $hash), $token);
+			if ($valid && $confirmed) {
+				$this->suppress($hash);
+				$this->cart_repository->close_open_cases_by_email_hash($hash, 'unsubscribed');
+				do_action('wccr_email_unsubscribed', $hash, $cart_id);
+			}
+		} catch (Throwable $error) {
+			WCCR_Safe_Hooks::log($error);
+			nocache_headers();
+			wp_die(
+				esc_html__('We could not complete your unsubscribe request. Please try again in a few minutes.', 'woocommerce-cart-recovery'),
+				esc_html__('Unsubscribe', 'woocommerce-cart-recovery'),
+				array('response' => 500)
+			);
 		}
 
-		$this->suppress($hash);
-		$this->cart_repository->close_open_cases_by_email_hash($hash, 'unsubscribed');
-		do_action('wccr_email_unsubscribed', $hash, $cart_id);
+		if (! $valid) {
+			wp_die(esc_html__('This unsubscribe link is not valid.', 'woocommerce-cart-recovery'), esc_html__('Unsubscribe', 'woocommerce-cart-recovery'), array('response' => 400));
+		}
+
+		if (! $confirmed) {
+			nocache_headers();
+			$form  = '<p>' . esc_html__('Do you want to stop receiving reminders about your cart?', 'woocommerce-cart-recovery') . '</p>';
+			$form .= '<form method="post" action="' . esc_url(self::build_url($cart)) . '">';
+			$form .= '<input type="hidden" name="wccr_confirm" value="1">';
+			$form .= '<p><button type="submit" class="button button-large">' . esc_html__('Yes, do not send me more reminders', 'woocommerce-cart-recovery') . '</button></p>';
+			$form .= '</form>';
+			$form .= '<p><a href="' . esc_url(home_url('/')) . '">' . esc_html__('No, I want to keep receiving them', 'woocommerce-cart-recovery') . '</a></p>';
+
+			wp_die($form, esc_html__('Unsubscribe', 'woocommerce-cart-recovery'), array('response' => 200));
+		}
 
 		wp_die(
-			esc_html__('Done. You will not receive more reminders about this cart.', 'vfwoo_woocommerce-cart-recovery'),
-			esc_html__('Unsubscribed', 'vfwoo_woocommerce-cart-recovery'),
+			esc_html__('Done. You will not receive more reminders about this cart.', 'woocommerce-cart-recovery'),
+			esc_html__('Unsubscribed', 'woocommerce-cart-recovery'),
 			array('response' => 200, 'link_url' => esc_url(home_url('/')), 'link_text' => esc_html(get_bloginfo('name')))
 		);
 	}
@@ -118,7 +136,10 @@ final class WCCR_Unsubscribe
 		$hashes = self::hashes();
 		if (! in_array($hash, $hashes, true)) {
 			$hashes[] = $hash;
-			update_option(self::OPTION, $hashes, false);
+			// A failed write returns false without throwing.
+			if (! update_option(self::OPTION, $hashes, false)) {
+				throw new RuntimeException('The unsubscribe request could not be stored.');
+			}
 		}
 	}
 

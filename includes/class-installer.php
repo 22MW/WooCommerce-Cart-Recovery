@@ -6,7 +6,9 @@ final class WCCR_Installer
 	/**
 	 * Database schema/data version. Bump it whenever tables or migrations change.
 	 */
-	public const DB_VERSION = '0.2.1';
+	public const DB_VERSION = '0.2.2';
+
+	private const UPGRADE_LOCK = 'wccr_db_upgrade';
 
 	/**
 	 * Run activation tasks: create tables and schedule recurring actions.
@@ -27,18 +29,50 @@ final class WCCR_Installer
 	/**
 	 * Install or upgrade only when the stored DB version is older than the code.
 	 *
-	 * Reads one autoloaded option, so it adds no query to normal page loads.
+	 * Reads one autoloaded option, so it adds no query to normal page loads. Tables and data
+	 * are only migrated from wp-admin, cron or WP-CLI (never on a shop request), one request
+	 * at a time.
 	 */
 	public static function maybe_upgrade(): void
 	{
 		// Not tied to DB_VERSION: stored on the first request after the code is deployed.
 		self::order_sync_cutoff();
 
-		if (! self::needs_upgrade((string) get_option('wccr_db_version', '0'))) {
+		if (! self::needs_upgrade((string) get_option('wccr_db_version', '0')) || ! self::is_background_or_admin_request()) {
 			return;
 		}
 
-		self::install();
+		if (! class_exists('WP_Upgrader')) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
+
+		// WordPress core lock (atomic, unlike add_option); it expires if a migration dies halfway.
+		if (! WP_Upgrader::create_lock(self::UPGRADE_LOCK, 10 * MINUTE_IN_SECONDS)) {
+			return;
+		}
+
+		try {
+			// Another request may have finished the migration while this one was waiting.
+			wp_cache_delete('alloptions', 'options');
+			if (self::needs_upgrade((string) get_option('wccr_db_version', '0'))) {
+				self::install();
+			}
+		} finally {
+			WP_Upgrader::release_lock(self::UPGRADE_LOCK);
+		}
+	}
+
+	/**
+	 * Whether this request may run a migration: wp-admin (not AJAX, which the shop also uses),
+	 * cron or WP-CLI.
+	 */
+	private static function is_background_or_admin_request(): bool
+	{
+		if (wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
+			return true;
+		}
+
+		return is_admin() && ! wp_doing_ajax();
 	}
 
 	/**
@@ -142,7 +176,8 @@ final class WCCR_Installer
 				KEY queue_state (status, sequence_done, next_email_at_gmt),
 				KEY user_id (user_id),
 				KEY email_hash (email_hash),
-				KEY linked_order_id (linked_order_id)
+				KEY linked_order_id (linked_order_id),
+				KEY updated_at_gmt (updated_at_gmt)
 			) {$charset_collate};"
 		);
 

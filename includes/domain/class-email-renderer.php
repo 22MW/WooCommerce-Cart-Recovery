@@ -263,7 +263,7 @@ final class WCCR_Email_Renderer
 	{
 		$totals   = array();
 		$totals[] = array(
-			'label' => __('Total', 'vfwoo_woocommerce-cart-recovery'),
+			'label' => __('Total', 'woocommerce-cart-recovery'),
 			'value' => $cart_total,
 		);
 
@@ -277,7 +277,7 @@ final class WCCR_Email_Renderer
 		}
 
 		$totals[] = array(
-			'label' => __('Discount code', 'vfwoo_woocommerce-cart-recovery'),
+			'label' => __('Discount code', 'woocommerce-cart-recovery'),
 			'value' => $value,
 		);
 

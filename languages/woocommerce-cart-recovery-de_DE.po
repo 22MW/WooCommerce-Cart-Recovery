@@ -15,14 +15,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Poedit 3.9\n"
-"X-Domain: vfwoo_woocommerce-cart-recovery\n"
+"X-Domain: woocommerce-cart-recovery\n"
 
 #. Plugin Name of the plugin
 msgid "WooCommerce Cart Recovery"
 msgstr "WooCommerce Cart Recovery"
 
 #. Plugin URI of the plugin
-msgid "https://example.com/plugins/woocommerce-cart-recovery"
+msgid "https://github.com/22MW/WooCommerce-Cart-Recovery"
 msgstr ""
 
 #. Description of the plugin
@@ -791,6 +791,10 @@ msgid ""
 msgstr ""
 "Einige Produkte aus deinem gespeicherten Warenkorb sind nicht mehr so "
 "verfügbar wie zuvor. Du kannst sie hier erneut auswählen:"
+
+#: includes/email/class-unsubscribe.php:102
+msgid "We could not complete your unsubscribe request. Please try again in a few minutes."
+msgstr "Wir konnten deine Abmeldung nicht abschließen. Bitte versuche es in ein paar Minuten erneut."
 
 #: includes/email/class-unsubscribe.php:79
 msgid "This unsubscribe link is not valid."
