@@ -3,10 +3,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: WooCommerce Cart Recovery 0.2.6\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-"
-"recovery\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-recovery\n"
 "POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
-"PO-Revision-Date: 2026-12-07 11:13+0100\n"
+"PO-Revision-Date: 2026-12-08 08:16+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Deutsch <info@22mw.com>\n"
 "Language: de_DE\n"
@@ -27,31 +26,26 @@ msgstr ""
 
 #. Description of the plugin
 msgid ""
-"Recover abandoned WooCommerce carts and pending orders with scheduled "
-"reminders, native coupons and locale-aware emails."
+"Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons "
+"and locale-aware emails."
 msgstr ""
-"Stellt abgebrochene WooCommerce-Warenkörbe und ausstehende Bestellungen mit "
-"geplanten Erinnerungen, nativen Gutscheinen und sprachabhängigen E-Mails "
-"wieder her."
+"Stellt abgebrochene WooCommerce-Warenkörbe und ausstehende Bestellungen mit geplanten "
+"Erinnerungen, nativen Gutscheinen und sprachabhängigen E-Mails wieder her."
 
 #. Author of the plugin
 msgid "22MW"
 msgstr ""
 
-#: includes/admin/class-abandoned-carts-page.php:26
-#: includes/admin/class-abandoned-carts-page.php:43
-#: includes/admin/class-admin-menu.php:63
-#: includes/admin/class-settings-page.php:227
-#: includes/admin/class-settings-page.php:245
-#: includes/admin/class-stats-page.php:17
+#: includes/admin/class-abandoned-carts-page.php:26 includes/admin/class-abandoned-carts-page.php:43
+#: includes/admin/class-admin-menu.php:63 includes/admin/class-settings-page.php:227
+#: includes/admin/class-settings-page.php:245 includes/admin/class-stats-page.php:17
 msgid "You do not have permission to access this page."
 msgstr "Sie haben keine Berechtigung, auf diese Seite zuzugreifen."
 
-#: includes/admin/class-abandoned-carts-page.php:31
-#: includes/admin/class-admin-menu.php:49
-#: includes/admin/class-admin-menu.php:50
-#: includes/admin/class-admin-menu.php:77 includes/privacy/class-privacy.php:31
-#: includes/privacy/class-privacy.php:45 includes/privacy/class-privacy.php:109
+#: includes/admin/class-abandoned-carts-page.php:31 includes/admin/class-admin-menu.php:49
+#: includes/admin/class-admin-menu.php:50 includes/admin/class-admin-menu.php:77
+#: includes/privacy/class-privacy.php:31 includes/privacy/class-privacy.php:45
+#: includes/privacy/class-privacy.php:109
 msgid "Cart Recovery"
 msgstr "Warenkorbwiederherstellung"
 
@@ -70,8 +64,7 @@ msgstr "Recovery-Element gelöscht."
 msgid "Bulk delete"
 msgstr "Massenlöschung"
 
-#: includes/admin/class-abandoned-carts-page.php:184
-#: includes/admin/class-admin-menu.php:166
+#: includes/admin/class-abandoned-carts-page.php:184 includes/admin/class-admin-menu.php:166
 msgid "Select all"
 msgstr "Alle auswählen"
 
@@ -81,59 +74,48 @@ msgstr "Ausgewählte löschen"
 
 #: includes/admin/class-abandoned-carts-page.php:191
 msgid "Recovery emails will not be sent to deleted carts."
-msgstr ""
-"An gelöschte Warenkörbe werden keine Wiederherstellungs-E-Mails gesendet."
+msgstr "An gelöschte Warenkörbe werden keine Wiederherstellungs-E-Mails gesendet."
 
-#: includes/admin/class-abandoned-carts-page.php:206
-#: includes/admin/class-stats-page.php:25
+#: includes/admin/class-abandoned-carts-page.php:206 includes/admin/class-stats-page.php:25
 msgid "Abandoned carts"
 msgstr "Abgebrochene Warenkörbe"
 
-#: includes/admin/class-abandoned-carts-page.php:207
-#: includes/admin/class-stats-page.php:26
+#: includes/admin/class-abandoned-carts-page.php:207 includes/admin/class-stats-page.php:26
 msgid "Recovery clicks"
 msgstr "Recovery-Klicks"
 
-#: includes/admin/class-abandoned-carts-page.php:208
-#: includes/admin/class-stats-page.php:27
+#: includes/admin/class-abandoned-carts-page.php:208 includes/admin/class-stats-page.php:27
 msgid "Recovered carts"
 msgstr "Wiederhergestellte Warenkörbe"
 
-#: includes/admin/class-abandoned-carts-page.php:209
-#: includes/admin/class-stats-page.php:28
+#: includes/admin/class-abandoned-carts-page.php:209 includes/admin/class-stats-page.php:28
 msgid "Recovery rate"
 msgstr "Wiederherstellungsrate"
 
-#: includes/admin/class-abandoned-carts-page.php:210
-#: includes/admin/class-stats-page.php:29
+#: includes/admin/class-abandoned-carts-page.php:210 includes/admin/class-stats-page.php:29
 msgid "Recovered revenue"
 msgstr "Wiederhergestellter Umsatz"
 
-#: includes/admin/class-abandoned-carts-page.php:211
-#: includes/admin/class-stats-page.php:30
+#: includes/admin/class-abandoned-carts-page.php:211 includes/admin/class-stats-page.php:30
 #: includes/privacy/class-privacy.php:130
 msgid "Emails sent"
 msgstr "Gesendete E-Mails"
 
 #: includes/admin/class-abandoned-carts-page.php:225
-msgid ""
-"Runs abandoned-cart detection, unpaid-order sync and recovery email queue "
-"immediately."
+msgid "Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately."
 msgstr ""
-"Führt die Erkennung abgebrochener Warenkörbe, die Synchronisierung "
-"unbezahlter Bestellungen und die Recovery-E-Mail-Warteschlange sofort aus."
+"Führt die Erkennung abgebrochener Warenkörbe, die Synchronisierung unbezahlter Bestellungen und "
+"die Recovery-E-Mail-Warteschlange sofort aus."
 
 #: includes/admin/class-abandoned-carts-page.php:227
 msgid "Run now"
 msgstr "Jetzt ausführen"
 
 #: includes/admin/class-abandoned-carts-page.php:232
-msgid ""
-"Imports existing pending and failed WooCommerce orders that match the "
-"recovery rules."
+msgid "Imports existing pending and failed WooCommerce orders that match the recovery rules."
 msgstr ""
-"Importiert bestehende ausstehende und fehlgeschlagene WooCommerce-"
-"Bestellungen, die den Recovery-Regeln entsprechen."
+"Importiert bestehende ausstehende und fehlgeschlagene WooCommerce-Bestellungen, die den Recovery-"
+"Regeln entsprechen."
 
 #: includes/admin/class-abandoned-carts-page.php:234
 msgid "Import unpaid orders"
@@ -201,16 +183,13 @@ msgstr "Geschlossen, weil"
 msgid "Delete"
 msgstr "Löschen"
 
-#: includes/admin/class-abandoned-carts-page.php:412
-#: includes/admin/class-admin-menu.php:152
+#: includes/admin/class-abandoned-carts-page.php:412 includes/admin/class-admin-menu.php:152
 msgid "View email details"
 msgstr "E-Mail-Details anzeigen"
 
 #. translators: %d: email step number
-#: includes/admin/class-abandoned-carts-page.php:446
-#: includes/admin/class-settings-page.php:379
-#: includes/admin/class-settings-page.php:684
-#: includes/admin/class-settings-page.php:709
+#: includes/admin/class-abandoned-carts-page.php:446 includes/admin/class-settings-page.php:379
+#: includes/admin/class-settings-page.php:684 includes/admin/class-settings-page.php:709
 msgid "Email %d"
 msgstr "E-Mail %d"
 
@@ -230,8 +209,7 @@ msgstr "Abbruchdatum"
 msgid "Email A-Z"
 msgstr "E-Mail A-Z"
 
-#: includes/admin/class-abandoned-carts-page.php:487
-#: includes/privacy/class-privacy.php:127
+#: includes/admin/class-abandoned-carts-page.php:487 includes/privacy/class-privacy.php:127
 msgid "Status"
 msgstr "Status"
 
@@ -300,8 +278,7 @@ msgstr "Importiert"
 msgid "Captured"
 msgstr "Erfasst"
 
-#: includes/admin/class-abandoned-carts-page.php:686
-#: includes/admin/class-admin-menu.php:148
+#: includes/admin/class-abandoned-carts-page.php:686 includes/admin/class-admin-menu.php:148
 msgid "Copy URL"
 msgstr "URL kopieren"
 
@@ -341,15 +318,14 @@ msgstr "Ja (%s)"
 
 #: includes/admin/class-admin-menu.php:39
 msgid ""
-"Tip: reminders are sent by WooCommerce scheduled actions, which by default "
-"only run when someone visits the site. For exact timing, add a server cron "
-"every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON "
-"to true in wp-config.php."
+"Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone "
+"visits the site. For exact timing, add a server cron every 5 minutes (e.g. \"wp action-scheduler "
+"run\") and set DISABLE_WP_CRON to true in wp-config.php."
 msgstr ""
-"Tipp: Erinnerungen werden über geplante Aktionen von WooCommerce versendet, "
-"die standardmäßig nur laufen, wenn jemand die Website besucht. Für exakte "
-"Zeiten richten Sie einen Server-Cron alle 5 Minuten ein (z. B. „wp action-"
-"scheduler run“) und setzen Sie DISABLE_WP_CRON in der wp-config.php auf true."
+"Tipp: Erinnerungen werden über geplante Aktionen von WooCommerce versendet, die standardmäßig nur "
+"laufen, wenn jemand die Website besucht. Für exakte Zeiten richten Sie einen Server-Cron alle 5 "
+"Minuten ein (z. B. „wp action-scheduler run“) und setzen Sie DISABLE_WP_CRON in der wp-config.php "
+"auf true."
 
 #: includes/admin/class-admin-menu.php:75
 msgid "Plugin logo"
@@ -377,11 +353,11 @@ msgstr "Dieses Recovery-Element löschen?"
 
 #: includes/admin/class-admin-menu.php:151
 msgid ""
-"Activate 30 days? WooCommerce will move old unpaid orders to the trash, "
-"including those that already exist."
+"Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that "
+"already exist."
 msgstr ""
-"30 Tage aktivieren? WooCommerce verschiebt alte unbezahlte Bestellungen in "
-"den Papierkorb, auch bereits vorhandene."
+"30 Tage aktivieren? WooCommerce verschiebt alte unbezahlte Bestellungen in den Papierkorb, auch "
+"bereits vorhandene."
 
 #: includes/admin/class-admin-menu.php:153
 msgid "Hide email details"
@@ -395,8 +371,7 @@ msgstr "Suche…"
 msgid "No matches found."
 msgstr "Keine Treffer gefunden."
 
-#: includes/admin/class-admin-menu.php:159
-#: includes/admin/class-settings-page.php:714
+#: includes/admin/class-admin-menu.php:159 includes/admin/class-settings-page.php:714
 msgid "Reset to translated defaults"
 msgstr "Auf übersetzte Standardwerte zurücksetzen"
 
@@ -428,8 +403,7 @@ msgstr "Alle abwählen"
 msgid "Read documentation"
 msgstr "Dokumentation lesen"
 
-#: includes/admin/class-documentation.php:54
-#: includes/admin/class-documentation.php:57
+#: includes/admin/class-documentation.php:54 includes/admin/class-documentation.php:57
 msgid "Documentation"
 msgstr "Dokumentation"
 
@@ -442,12 +416,10 @@ msgid "Close documentation"
 msgstr "Dokumentation schließen"
 
 #: includes/admin/class-order-cleanup-notice.php:38
-msgid ""
-"Nothing was changed: the confirmation was not received. Reload the page and "
-"try again."
+msgid "Nothing was changed: the confirmation was not received. Reload the page and try again."
 msgstr ""
-"Es wurde nichts geändert: Die Bestätigung ist nicht angekommen. Laden Sie "
-"die Seite neu und versuchen Sie es erneut."
+"Es wurde nichts geändert: Die Bestätigung ist nicht angekommen. Laden Sie die Seite neu und "
+"versuchen Sie es erneut."
 
 #. translators: %s: list of order status names
 #: includes/admin/class-order-cleanup-notice.php:53
@@ -465,13 +437,11 @@ msgstr "WooCommerce hat für diese Bestellstatus keine Aufbewahrungsfrist: %s."
 
 #: includes/admin/class-order-cleanup-notice.php:79
 msgid ""
-"The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup "
-"could delete orders permanently. For that reason it cannot be activated from "
-"here."
+"The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders "
+"permanently. For that reason it cannot be activated from here."
 msgstr ""
-"Der Papierkorb ist auf dieser Website deaktiviert (EMPTY_TRASH_DAYS ist 0), "
-"daher könnte die Bereinigung Bestellungen endgültig löschen. Deshalb kann "
-"sie hier nicht aktiviert werden."
+"Der Papierkorb ist auf dieser Website deaktiviert (EMPTY_TRASH_DAYS ist 0), daher könnte die "
+"Bereinigung Bestellungen endgültig löschen. Deshalb kann sie hier nicht aktiviert werden."
 
 #: includes/admin/class-order-cleanup-notice.php:80
 msgid "Open the WooCommerce privacy settings"
@@ -479,46 +449,38 @@ msgstr "WooCommerce-Datenschutzeinstellungen öffnen"
 
 #: includes/admin/class-order-cleanup-notice.php:82
 msgid ""
-"If you activate it, WooCommerce will move to the trash the orders in those "
-"statuses created more than 30 days ago, including old ones and ones this "
-"plugin never handled."
+"If you activate it, WooCommerce will move to the trash the orders in those statuses created more "
+"than 30 days ago, including old ones and ones this plugin never handled."
 msgstr ""
-"Wenn Sie dies aktivieren, verschiebt WooCommerce die Bestellungen mit diesen "
-"Status, die vor mehr als 30 Tagen erstellt wurden, in den Papierkorb, auch "
-"alte und solche, die dieses Plugin nie bearbeitet hat."
+"Wenn Sie dies aktivieren, verschiebt WooCommerce die Bestellungen mit diesen Status, die vor mehr "
+"als 30 Tagen erstellt wurden, in den Papierkorb, auch alte und solche, die dieses Plugin nie "
+"bearbeitet hat."
 
 #: includes/admin/class-order-cleanup-notice.php:84
-msgid ""
-"Cancelled orders include those cancelled by hand, even if they had been paid "
-"before."
+msgid "Cancelled orders include those cancelled by hand, even if they had been paid before."
 msgstr ""
-"Zu den stornierten gehören auch manuell stornierte Bestellungen, selbst wenn "
-"sie vorher bezahlt worden waren."
+"Zu den stornierten gehören auch manuell stornierte Bestellungen, selbst wenn sie vorher bezahlt "
+"worden waren."
 
 #: includes/admin/class-order-cleanup-notice.php:86
 msgid ""
-"WooCommerce does this once a day, not this plugin. Orders that are "
-"processing, on hold, completed or refunded are not affected, and periods "
-"already set are not changed."
+"WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed "
+"or refunded are not affected, and periods already set are not changed."
 msgstr ""
-"Das erledigt WooCommerce einmal täglich, nicht dieses Plugin. Bestellungen "
-"in Bearbeitung, wartende, abgeschlossene oder erstattete Bestellungen sind "
-"nicht betroffen, und bereits eingestellte Fristen werden nicht geändert."
+"Das erledigt WooCommerce einmal täglich, nicht dieses Plugin. Bestellungen in Bearbeitung, "
+"wartende, abgeschlossene oder erstattete Bestellungen sind nicht betroffen, und bereits "
+"eingestellte Fristen werden nicht geändert."
 
 #. translators: %d: number of days orders stay in the trash
 #: includes/admin/class-order-cleanup-notice.php:90
-msgid ""
-"The trash is emptied automatically: after %d day those orders are deleted "
-"permanently."
+msgid "The trash is emptied automatically: after %d day those orders are deleted permanently."
 msgid_plural ""
-"The trash is emptied automatically: after %d days those orders are deleted "
-"permanently."
+"The trash is emptied automatically: after %d days those orders are deleted permanently."
 msgstr[0] ""
-"Der Papierkorb wird automatisch geleert: Nach %d Tag werden diese "
-"Bestellungen endgültig gelöscht."
+"Der Papierkorb wird automatisch geleert: Nach %d Tag werden diese Bestellungen endgültig gelöscht."
 msgstr[1] ""
-"Der Papierkorb wird automatisch geleert: Nach %d Tagen werden diese "
-"Bestellungen endgültig gelöscht."
+"Der Papierkorb wird automatisch geleert: Nach %d Tagen werden diese Bestellungen endgültig "
+"gelöscht."
 
 #: includes/admin/class-order-cleanup-notice.php:97
 msgid "Activate 30 days"
@@ -587,8 +549,7 @@ msgstr[1] "%d Tage"
 msgid "WooCommerce Cart Recovery settings."
 msgstr "Einstellungen von WooCommerce Cart Recovery."
 
-#: includes/admin/class-settings-page.php:67
-#: includes/admin/class-settings-page.php:83
+#: includes/admin/class-settings-page.php:67 includes/admin/class-settings-page.php:83
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
@@ -610,9 +571,7 @@ msgstr "Warenkorb nach Minuten als abgebrochen markieren"
 
 #: includes/admin/class-settings-page.php:259
 msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
-msgstr ""
-"2 Std. = 120 · 10 Std. = 600 · 1 Tag = 1440 · 10 Tage = 14400 · 30 Tage = "
-"43200"
+msgstr "2 Std. = 120 · 10 Std. = 600 · 1 Tag = 1440 · 10 Tage = 14400 · 30 Tage = 43200"
 
 #: includes/admin/class-settings-page.php:260
 msgid "Delete data after (days)"
@@ -624,18 +583,14 @@ msgstr "Gültigkeitstage des Gutscheins"
 
 #: includes/admin/class-settings-page.php:280
 msgid "No eligible pending or failed orders were found."
-msgstr ""
-"Es wurden keine passenden ausstehenden oder fehlgeschlagenen Bestellungen "
-"gefunden."
+msgstr "Es wurden keine passenden ausstehenden oder fehlgeschlagenen Bestellungen gefunden."
 
 #. translators: 1: reviewed count, 2: imported count, 3: merged count, 4: updated count, 5: skipped count
 #: includes/admin/class-settings-page.php:285
-msgid ""
-"Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. "
-"Skipped: %5$d."
+msgid "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d."
 msgstr ""
-"Unbezahlte Bestellungen geprüft: %1$d. Importiert: %2$d. Zusammengeführt: "
-"%3$d. Aktualisiert: %4$d. Übersprungen: %5$d."
+"Unbezahlte Bestellungen geprüft: %1$d. Importiert: %2$d. Zusammengeführt: %3$d. Aktualisiert: "
+"%4$d. Übersprungen: %5$d."
 
 #: includes/admin/class-settings-page.php:354
 msgid "Recovery exclusions"
@@ -643,12 +598,11 @@ msgstr "Recovery-Ausschlüsse"
 
 #: includes/admin/class-settings-page.php:355
 msgid ""
-"If a cart or unpaid order contains any excluded product or taxonomy term, it "
-"will not be captured or imported into recovery."
+"If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured "
+"or imported into recovery."
 msgstr ""
-"Wenn ein Warenkorb oder eine unbezahlte Bestellung ein ausgeschlossenes "
-"Produkt oder einen ausgeschlossenen Taxonomiebegriff enthält, wird er nicht "
-"für Recovery erfasst oder importiert."
+"Wenn ein Warenkorb oder eine unbezahlte Bestellung ein ausgeschlossenes Produkt oder einen "
+"ausgeschlossenen Taxonomiebegriff enthält, wird er nicht für Recovery erfasst oder importiert."
 
 #: includes/admin/class-settings-page.php:357
 msgid "Excluded products"
@@ -717,23 +671,19 @@ msgstr "Inhalt"
 
 #: includes/admin/class-settings-page.php:712
 msgid ""
-"Available variables: {recovery_link}, {coupon_code}, {coupon_label}, "
-"{cart_total}, {site_name}, {customer_name}"
+"Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, "
+"{customer_name}"
 msgstr ""
-"Verfügbare Variablen: {recovery_link}, {coupon_code}, {coupon_label}, "
-"{cart_total}, {site_name}, {customer_name}"
+"Verfügbare Variablen: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, "
+"{customer_name}"
 
 #: includes/admin/class-stats-page.php:23
 msgid "Cart Recovery Statistics"
 msgstr "Statistiken zur Warenkorbwiederherstellung"
 
 #: includes/class-requirements.php:29
-msgid ""
-"WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 or "
-"higher."
-msgstr ""
-"WooCommerce Cart Recovery benötigt ein aktives WooCommerce 9.0+ und PHP 8.1 "
-"oder höher."
+msgid "WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 or higher."
+msgstr "WooCommerce Cart Recovery benötigt ein aktives WooCommerce 9.0+ und PHP 8.1 oder höher."
 
 #. translators: %s: formatted discount label.
 #: includes/domain/class-coupon-service.php:74
@@ -786,11 +736,11 @@ msgstr "Lokalisierter E-Mail-Inhalt ist leer."
 
 #: includes/domain/class-recovery-service.php:193
 msgid ""
-"Some products from your saved cart are no longer available as they were. You "
-"can choose them again here:"
+"Some products from your saved cart are no longer available as they were. You can choose them again "
+"here:"
 msgstr ""
-"Einige Produkte aus deinem gespeicherten Warenkorb sind nicht mehr so "
-"verfügbar wie zuvor. Du kannst sie hier erneut auswählen:"
+"Einige Produkte aus deinem gespeicherten Warenkorb sind nicht mehr so verfügbar wie zuvor. Du "
+"kannst sie hier erneut auswählen:"
 
 #: includes/email/class-unsubscribe.php:102
 msgid "We could not complete your unsubscribe request. Please try again in a few minutes."
@@ -800,8 +750,7 @@ msgstr "Wir konnten deine Abmeldung nicht abschließen. Bitte versuche es in ein
 msgid "This unsubscribe link is not valid."
 msgstr "Dieser Abmeldelink ist ungültig."
 
-#: includes/email/class-unsubscribe.php:79
-#: includes/email/class-unsubscribe.php:99
+#: includes/email/class-unsubscribe.php:79 includes/email/class-unsubscribe.php:99
 msgid "Unsubscribe"
 msgstr "Abmelden"
 
@@ -831,17 +780,14 @@ msgstr "Wiederherstellung abgebrochener Warenkörbe"
 
 #: includes/privacy/class-privacy.php:111
 msgid ""
-"When you enter your email at checkout and do not complete the purchase, we "
-"store your email, name, language and cart contents to send you up to three "
-"reminders. Every reminder includes a link to stop them. This data is deleted "
-"automatically after the retention period configured by the store."
+"When you enter your email at checkout and do not complete the purchase, we store your email, name, "
+"language and cart contents to send you up to three reminders. Every reminder includes a link to "
+"stop them. This data is deleted automatically after the retention period configured by the store."
 msgstr ""
-"Wenn Sie an der Kasse Ihre E-Mail-Adresse eingeben und den Kauf nicht "
-"abschließen, speichern wir Ihre E-Mail-Adresse, Ihren Namen, Ihre Sprache "
-"und den Inhalt Ihres Warenkorbs, um Ihnen bis zu drei Erinnerungen zu "
-"senden. Jede Erinnerung enthält einen Link, um sie abzubestellen. Diese "
-"Daten werden nach der vom Shop festgelegten Aufbewahrungsfrist automatisch "
-"gelöscht."
+"Wenn Sie an der Kasse Ihre E-Mail-Adresse eingeben und den Kauf nicht abschließen, speichern wir "
+"Ihre E-Mail-Adresse, Ihren Namen, Ihre Sprache und den Inhalt Ihres Warenkorbs, um Ihnen bis zu "
+"drei Erinnerungen zu senden. Jede Erinnerung enthält einen Link, um sie abzubestellen. Diese Daten "
+"werden nach der vom Shop festgelegten Aufbewahrungsfrist automatisch gelöscht."
 
 #: includes/privacy/class-privacy.php:125
 msgid "Email"
@@ -865,13 +811,12 @@ msgstr "{customer_name}, du hast etwas in deinem Warenkorb gelassen"
 
 #: includes/repositories/class-settings-repository.php:293
 msgid ""
-"Hi {customer_name}, you left some items in your cart at {site_name}. We "
-"saved everything for you — just click the button below to complete your "
-"order in a few clicks."
+"Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — "
+"just click the button below to complete your order in a few clicks."
 msgstr ""
-"Hallo {customer_name}, du hast einige Artikel in deinem Warenkorb bei "
-"{site_name} gelassen. Wir haben alles gespeichert — klicke auf die "
-"Schaltfläche unten, um deine Bestellung in wenigen Schritten abzuschließen."
+"Hallo {customer_name}, du hast einige Artikel in deinem Warenkorb bei {site_name} gelassen. Wir "
+"haben alles gespeichert — klicke auf die Schaltfläche unten, um deine Bestellung in wenigen "
+"Schritten abzuschließen."
 
 #: includes/repositories/class-settings-repository.php:301
 msgid "{customer_name}, your cart is waiting for you"
@@ -879,13 +824,12 @@ msgstr "{customer_name}, dein Warenkorb wartet auf dich"
 
 #: includes/repositories/class-settings-repository.php:302
 msgid ""
-"Hi {customer_name}, your cart at {site_name} is still waiting. Everything "
-"you selected is still available — come back and complete your order before "
-"it is gone."
+"Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still "
+"available — come back and complete your order before it is gone."
 msgstr ""
-"Hallo {customer_name}, dein Warenkorb bei {site_name} wartet noch auf dich. "
-"Alles, was du ausgewählt hast, ist noch verfügbar — komm zurück und schließe "
-"deine Bestellung ab, bevor es weg ist."
+"Hallo {customer_name}, dein Warenkorb bei {site_name} wartet noch auf dich. Alles, was du "
+"ausgewählt hast, ist noch verfügbar — komm zurück und schließe deine Bestellung ab, bevor es weg "
+"ist."
 
 #: includes/repositories/class-settings-repository.php:310
 msgid "{customer_name}, last reminder for your cart"
@@ -893,12 +837,11 @@ msgstr "{customer_name}, letzte Erinnerung an deinen Warenkorb"
 
 #: includes/repositories/class-settings-repository.php:311
 msgid ""
-"Hi {customer_name}, this is your last reminder. Your cart at {site_name} is "
-"about to expire. Don't miss out — complete your order today."
+"Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don't "
+"miss out — complete your order today."
 msgstr ""
-"Hallo {customer_name}, dies ist deine letzte Erinnerung. Dein Warenkorb bei "
-"{site_name} läuft bald ab. Verpasse es nicht — schließe deine Bestellung "
-"noch heute ab."
+"Hallo {customer_name}, dies ist deine letzte Erinnerung. Dein Warenkorb bei {site_name} läuft bald "
+"ab. Verpasse es nicht — schließe deine Bestellung noch heute ab."
 
 #. translators: %s: customer name
 #: templates/emails/base-email.php:9
@@ -932,9 +875,7 @@ msgstr "Warenkorb wiederherstellen"
 
 #: templates/emails/base-email.php:97
 msgid "You received this reminder because you started an order at our store."
-msgstr ""
-"Du erhältst diese Erinnerung, weil du in unserem Shop eine Bestellung "
-"begonnen hast."
+msgstr "Du erhältst diese Erinnerung, weil du in unserem Shop eine Bestellung begonnen hast."
 
 #: templates/emails/base-email.php:98
 msgid "Do not send me more reminders"
