@@ -26,6 +26,7 @@ final class WCCR_Settings_Page
 		add_action('admin_init', array($this, 'maybe_run_now'));
 		add_action('admin_init', array($this, 'maybe_import_unpaid_orders'));
 		add_action('admin_init', array('WCCR_Order_Cleanup_Notice', 'maybe_activate'));
+		add_action('admin_init', array('WCCR_Order_Cleanup_Settings', 'maybe_save_periods'));
 		add_action('wp_ajax_wccr_search_excluded_products', array($this, 'ajax_search_excluded_products'));
 		add_action('wp_ajax_wccr_search_excluded_terms', array($this, 'ajax_search_excluded_terms'));
 		add_action('wp_ajax_wccr_reset_step_locale', array($this, 'ajax_reset_step_locale'));
@@ -103,6 +104,8 @@ final class WCCR_Settings_Page
 			'abandon_after_minutes' => sanitize_text_field(wp_unslash($_POST['abandon_after_minutes'] ?? 60)),
 			'cleanup_days'          => sanitize_text_field(wp_unslash($_POST['cleanup_days'] ?? 90)),
 			'coupon_expiry_days'    => sanitize_text_field(wp_unslash($_POST['coupon_expiry_days'] ?? 7)),
+			'wc_cart_cleanup_enabled' => ! empty($_POST['wc_cart_cleanup_enabled']) ? 1 : 0,
+			'wc_cart_cleanup_days'  => sanitize_text_field(wp_unslash($_POST['wc_cart_cleanup_days'] ?? WCCR_Settings_Limits::DEFAULT_WC_CART_DAYS)),
 			'from_name'             => sanitize_text_field(wp_unslash($_POST['from_name'] ?? '')),
 			'excluded_product_ids'  => $this->exclusion_translation_service->expand_product_ids($this->collect_id_list($_POST['excluded_product_ids'] ?? array())),
 			'excluded_term_ids'     => $this->exclusion_translation_service->expand_term_ids($this->collect_id_list($_POST['excluded_term_ids'] ?? array())),
@@ -254,7 +257,6 @@ final class WCCR_Settings_Page
 		$settings = $this->settings_repository->get();
 		$locales  = $this->locale_resolver->get_available_locales();
 
-		WCCR_Order_Cleanup_Notice::render_summary();
 		// Own form: it must stay outside the settings form.
 		WCCR_Order_Cleanup_Notice::render();
 	?>
@@ -268,10 +270,13 @@ final class WCCR_Settings_Page
 				</div>
 			</div>
 
+			<?php WCCR_Order_Cleanup_Settings::render_fields(); ?>
+			<?php $this->render_wc_cart_cleanup_settings($settings); ?>
 			<?php $this->render_exclusion_settings($settings); ?>
 			<?php $this->render_step_cards($settings); ?>
 			<?php $this->render_locale_tabs($settings, $locales); ?>
 		</form>
+		<?php WCCR_Order_Cleanup_Settings::render_form(); ?>
 	<?php
 	}
 
@@ -344,6 +349,30 @@ final class WCCR_Settings_Page
 				)
 			)
 		);
+	}
+
+	/**
+	 * Render the switch and days of the WooCommerce carts cleanup.
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function render_wc_cart_cleanup_settings(array $settings): void
+	{
+	?>
+		<div class="wccr-card wccr-wc-cart-cleanup">
+			<div class="wccr-step-card__header">
+				<div class="wccr-card-title"><?php esc_html_e('Delete WooCommerce carts without activity', 'woocommerce-cart-recovery'); ?></div>
+				<label class="wccr-step-card__toggle wccr-switch" aria-label="<?php esc_attr_e('Enabled', 'woocommerce-cart-recovery'); ?>"><input type="checkbox" name="wc_cart_cleanup_enabled" value="1" <?php checked(! empty($settings['wc_cart_cleanup_enabled'])); ?>><span class="wccr-switch-slider"></span></label>
+			</div>
+			<div class="wccr-settings-top-grid">
+				<p><label for="wc_cart_cleanup_days"><?php esc_html_e('Delete after (days without activity)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="wc_cart_cleanup_days" id="wc_cart_cleanup_days" value="<?php echo esc_attr($settings['wc_cart_cleanup_days']); ?>" min="<?php echo esc_attr(WCCR_Settings_Limits::MIN_WC_CART_DAYS); ?>"></label></p>
+			</div>
+			<p class="description"><?php esc_html_e('Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days.', 'woocommerce-cart-recovery'); ?></p>
+			<?php if (is_multisite()) : ?>
+				<p class="description"><?php esc_html_e('On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site.', 'woocommerce-cart-recovery'); ?></p>
+			<?php endif; ?>
+		</div>
+	<?php
 	}
 
 	/**

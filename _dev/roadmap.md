@@ -2,6 +2,24 @@
 
 Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las propuestas antiguas de este documento se conservan como contexto y quedan sujetas a ese plan y a las decisiones funcionales pendientes. El JS inspeccionado ya usa eventos y debounce de 700 ms; no se confirmó polling.
 
+## 0.2.8 (decidida 2026-12-08)
+
+- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: hecho en `wcrDev` (commit `8f60f69`, con P26 y P27), QA en Local correcto; pendiente de release.
+- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: hecho en `wcrDev` (con P28, P29 y P35: botón propio), QA en Local correcto; pendiente de release.
+- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: hecho en `wcrDev` (con P30 a P33), revisión sin bloqueantes y QA en Local correcto; pendiente de release. Sin probar: tarea a su hora real y multisitio.
+
+## Abiertos tras la 0.2.7 (2026-12-08)
+
+- Avisos menores de la revisión de P25 (2026-12-08), sin arreglar: H3 la parte de invitados casi nunca borra (WooCommerce ya borra las sesiones caducadas cada 12 h); H5 solo usa `wc_last_active` como actividad (clientes solo por Store API/app); H6 rendimiento sin medir con muchas filas (filesort en sesiones); H7 el campo de días enseña lo escrito (p. ej. 3) hasta recargar aunque guarde 7; H8 en webs que actualizan la tarea se programa en el primer `admin_init`. Estado: pendiente de decisión.
+- Framework: variables de tamaño de texto `--vfwoo-fs-*` (hoy 18px repetido a mano). Estado: propuesta sin aprobar.
+- Plugin Check: 2 `OutputNotEscaped` (`includes/email/class-unsubscribe.php:121`, `templates/emails/base-email.php:12`) revisados como falsos positivos; `plugin_updater_detected` y `trademarked_term` por diseño. Estado: cerrado, no tocar.
+- Plugin Check sobre el ZIP instalado y checks de runtime. Estado: pendiente.
+- Enlace de recuperación de invitado: comprobar que el checkout rellena el email. Estado: sin probar.
+- Envío en cadena si el cron se para (M8): el retraso cuenta desde el abandono. Estado: pendiente de decisión.
+- Caso seguido con su pedido vinculado en la papelera de WooCommerce: el caso no cambia y sigue la secuencia; al vaciarse la papelera queda solo la copia del plugin. Enlace de recuperación con el pedido en la papelera sin probar. Estado: pendiente de decisión (visto 2026-12-08).
+- Escritorio: tras borrar, la lista vuelve a la página 1; ordenar por email carga la lista entera en memoria. Estado: mejora menor.
+- `admin.css`: `}` suelta y `--vfwoo-rojo` inexistente. Estado: pendiente.
+
 ## Pendientes 0.2.6 (2026-11-27)
 
 - QA de la 0.2.6 con `tests/qa-checklist.md` (secciones 1, 2, 3, 6 y 8 cambian). Estado: pendiente.

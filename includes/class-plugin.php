@@ -43,6 +43,7 @@ final class WCCR_Plugin
 		$recovery_scheduler   = new WCCR_Recovery_Scheduler($cart_repository, $email_log_repository, $settings_repository, $email_eligibility, $email_scheduler, $purchase_checker);
 		$detector             = new WCCR_Abandoned_Cart_Detector($cart_repository, $settings_repository);
 		$cleanup_service      = new WCCR_Cleanup_Service($cart_repository, $email_log_repository, $stats_repository, $settings_repository, $audit_logger);
+		$wc_cart_cleanup      = new WCCR_WC_Cart_Cleanup_Service(new WCCR_WC_Carts_Repository(), $settings_repository, $audit_logger);
 		$stats_service        = new WCCR_Stats_Service($cart_repository, $email_log_repository, $stats_repository);
 
 		$checkout = new WCCR_Checkout_Capture_Coordinator(
@@ -72,6 +73,7 @@ final class WCCR_Plugin
 		add_action('wccr_detect_abandoned_carts', array($detector, 'run'));
 		add_action('wccr_sync_unpaid_orders', array($pending_detector, 'sync_stale_pending_orders'));
 		add_action('wccr_cleanup_old_data', array($cleanup_service, 'run'));
+		add_action('wccr_cleanup_wc_carts', array($wc_cart_cleanup, 'run'));
 		WCCR_Action_Scheduler::register_cleanup_hooks(); // [TF 2026-11-27] borrar tareas terminadas en cada pasada del detector
 
 		$revoke_case_coupons = static function ($cart_id) use ($email_log_repository, $coupon_service): void {

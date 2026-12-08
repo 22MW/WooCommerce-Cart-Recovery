@@ -11,7 +11,7 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 ## 1. Base limpia
 - [ ] Portada con Query Monitor: **ninguna consulta** de tablas `wccr_`.
 - [ ] Al activar, se crean las tablas y en Acciones programadas aparecen solo 3 recurrentes: detectar (15 min), sincronizar pedidos (15 min) y limpieza (diaria).
-- [ ] Las 3 empiezan escalonadas: detectar a +1 min, sincronizar a +8 min (7 min después) y limpieza a las 03:00 hora de la web.
+- [ ] Las 4 empiezan escalonadas: detectar a +1 min, sincronizar a +8 min (7 min después), limpieza a las 03:00 y limpieza de carritos de WooCommerce a las 03:30 hora de la web.
 - [ ] Al desactivar, desaparecen todas las acciones `wccr` (pendientes **y** terminadas; ninguna queda «Cancelada»).
 - [ ] Al reactivar, los carritos que había siguen ahí.
 - [ ] Con HPOS activo (*WooCommerce > Ajustes > Avanzado > Funciones*), el plugin no sale como incompatible.

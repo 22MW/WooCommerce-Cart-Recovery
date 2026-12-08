@@ -4,7 +4,7 @@ Tags: woocommerce, abandoned cart, cart recovery, coupons
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.7
+Stable tag: 0.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,12 @@ Yes. If WPML or Polylang is active, the plugin shows separate email tabs by loca
 Yes. You can exclude individual products and taxonomy terms from Settings. Exclusions also expand to translated products and terms when WPML or Polylang is active.
 
 == Changelog ==
+
+= 0.2.8 =
+* New: the dashboard also lists captured carts that are not abandoned yet, labelled "Waiting". They go last when sorting by status and do not count in the statistics.
+* New: the carts list is paginated (20 per page) instead of stopping at 100 items.
+* New: the WooCommerce cleanup periods for pending, failed and cancelled orders can be edited from the plugin settings. They are the same WooCommerce settings and are saved only with their own "Save periods" button.
+* New: optional daily cleanup of WooCommerce carts without activity after X days (minimum 7, 30 by default): saved carts of customers with an account and expired guest sessions. Carts followed by the plugin, orders and customers are never touched. Off on sites that update, on for new installs.
 
 = 0.2.7 =
 * Fixed: on a classic checkout (shortcode or Elementor widget) placed on a page other than the one set in WooCommerce, the script that saves the guest's email was not loaded, so the cart was not captured. It now loads with the printed checkout form.

@@ -32,7 +32,7 @@ final class RecurringCheckTest extends TestCase
 		WCCR_Action_Scheduler::check_recurring_actions();
 		WCCR_Action_Scheduler::check_recurring_actions();
 
-		$this->assertSame(3, $this->scheduled());
+		$this->assertSame(4, $this->scheduled());
 	}
 
 	public function test_deactivating_forgets_the_last_check(): void
@@ -41,6 +41,6 @@ final class RecurringCheckTest extends TestCase
 		WCCR_Action_Scheduler::unschedule_all_actions();
 		WCCR_Action_Scheduler::check_recurring_actions();
 
-		$this->assertSame(6, $this->scheduled());
+		$this->assertSame(8, $this->scheduled());
 	}
 }

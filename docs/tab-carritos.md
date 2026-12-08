@@ -25,7 +25,7 @@ Al borrar un carrito no recibe más emails. Si venía de un pedido, **el pedido 
 
 ## Ordenar y cambiar la vista
 
-Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**) y pulsa **Aplicar**. La vista elegida se recuerda.
+Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**) y pulsa **Aplicar**. La vista elegida se recuerda. La lista se reparte en páginas de 20 carritos; usa **Anterior** y **Siguiente** bajo la lista. Al ordenar por estado, los **En espera** salen al final.
 
 ## La ficha de un carrito
 
@@ -39,7 +39,7 @@ Muestra el cliente, el total, el origen (**Capturado** en la página de pago o *
 
 | Estado | Qué significa |
 |---|---|
-| Activo | Guardado; el cliente aún puede estar comprando. No se envía nada. |
+| En espera | Guardado; el cliente aún puede estar comprando. No se envía nada y no suma a las cifras. Pasa a Abandonado al cumplirse el tiempo. |
 | Abandonado | Está recibiendo los recordatorios. |
 | Clicado | Pulsó el enlace pero no ha comprado. Los recordatorios siguen. |
 | Recuperado | Compró, con o sin el enlace. |

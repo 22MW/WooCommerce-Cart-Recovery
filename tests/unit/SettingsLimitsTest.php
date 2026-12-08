@@ -52,6 +52,29 @@ final class SettingsLimitsTest extends TestCase
 		}
 	}
 
+	#[DataProvider('bad_values')]
+	public function test_wc_cart_cleanup_days_bad_values_become_thirty(mixed $value): void
+	{
+		$this->assertSame(30, WCCR_Settings_Limits::apply(array('wc_cart_cleanup_days' => $value))['wc_cart_cleanup_days']);
+	}
+
+	public function test_wc_cart_cleanup_days_has_a_minimum_of_seven(): void
+	{
+		foreach (array('1' => 7, '6' => 7, '7' => 7, '8' => 8, '30' => 30, '365' => 365) as $value => $expected) {
+			$this->assertSame($expected, WCCR_Settings_Limits::apply(array('wc_cart_cleanup_days' => (string) $value))['wc_cart_cleanup_days'], (string) $value);
+		}
+		$this->assertSame(7, WCCR_Settings_Limits::MIN_WC_CART_DAYS);
+		$this->assertSame(30, WCCR_Settings_Limits::DEFAULT_WC_CART_DAYS);
+	}
+
+	public function test_wc_cart_cleanup_switch_is_always_zero_or_one(): void
+	{
+		foreach (array(1 => 1, '1' => 1, true => 1, 'on' => 1, 0 => 0, '0' => 0, '' => 0, null => 0, false => 0) as $raw => $expected) {
+			$this->assertSame($expected, WCCR_Settings_Limits::apply(array('wc_cart_cleanup_enabled' => $raw))['wc_cart_cleanup_enabled']);
+		}
+		$this->assertSame(0, WCCR_Settings_Limits::apply(array('wc_cart_cleanup_enabled' => array()))['wc_cart_cleanup_enabled']);
+	}
+
 	public function test_valid_values_are_kept(): void
 	{
 		$result = WCCR_Settings_Limits::apply(

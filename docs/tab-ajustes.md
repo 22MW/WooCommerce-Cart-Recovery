@@ -16,6 +16,22 @@ Para calcular: 2 horas son 120 minutos, 1 día son 1440 y 10 días son 14400.
 
 Mínimos: 1 minuto para el abandono y 1 día para el cupón; si dejas el campo vacío o pones menos, se guarda el mínimo. En la limpieza, vacío o 0 son **90 días**, y de 1 a 6 se guardan como **7**.
 
+## Borrar carritos de WooCommerce sin actividad
+
+WooCommerce guarda por su cuenta el carrito de cada cliente con cuenta y las sesiones de los invitados, y nunca borra el carrito guardado. Con esta opción, una vez al día (hacia las 03:30):
+
+- se **vacía el carrito guardado** de los clientes con cuenta que no han estado activos en los últimos **X días**;
+- se borran las **sesiones de invitado caducadas hace más de X días** (WooCommerce ya borra las caducadas, así que aquí casi nunca hay nada).
+
+**No se toca nunca:** los carritos que sigue el plugin (en espera, abandonados o en la secuencia de emails), los pedidos ni los clientes. Los clientes sin fecha de última actividad se saltan.
+
+| Opción | Valor inicial |
+|---|---|
+| Interruptor **Borrar carritos de WooCommerce sin actividad** | **Activado** en una instalación nueva; **desactivado** si actualizas desde una versión anterior (lo activas tú). |
+| Días sin actividad | 30 (mínimo 7; vacío o 0 son 30) |
+
+No hay vista previa de cuántos se borrarían. En una red multisitio solo afecta a la web actual, y la última actividad de un cliente es común a toda la red.
+
 ## Exclusiones de recuperación
 
 Si un carrito o pedido sin pagar contiene un producto excluido, no entra en la recuperación.
@@ -63,12 +79,13 @@ El email añade solo la tabla de productos, el cupón (si lo hay), el botón par
 
 ## Limpieza de pedidos antiguos (WooCommerce)
 
-Es una limpieza de **WooCommerce**, no del plugin: una vez al día manda a la papelera los pedidos **pendientes**, **fallidos** y **cancelados** que superen el plazo. Arriba de esta pestaña, la línea **Limpieza de pedidos de WooCommerce** enseña los plazos que tienes puestos («sin plazo» si no hay ninguno); con **Cambiar** vas a los ajustes de WooCommerce.
+Es una limpieza de **WooCommerce**, no del plugin: una vez al día manda a la papelera los pedidos **pendientes**, **fallidos** y **cancelados** que superen el plazo. Los tres plazos se editan en la tarjeta **Plazos de limpieza de pedidos de WooCommerce**, cada uno con su número y su unidad (días, semanas, meses o años). Son **los mismos ajustes que en WooCommerce > Ajustes > Cuentas y privacidad**: cambiarlos aquí los cambia allí, y al revés. Un plazo vacío desactiva esa limpieza. **No se guardan solos**: cambia los números y pulsa **Guardar plazos** en esa misma tarjeta (sin ventana de confirmación). El resto de ajustes sigue guardándose solo, y un guardado automático nunca toca estos plazos.
 
 Si alguno está vacío aparece un aviso con el botón **Activar 30 días**, que rellena solo los vacíos. Nada se activa sin que tú lo confirmes.
 
-Antes de activarlo, ten en cuenta:
+Ten en cuenta:
 
-- Afecta también a pedidos antiguos y a pedidos que nunca pasaron por el plugin.
+- Afecta también a pedidos antiguos y a pedidos que nunca pasaron por el plugin. Si **bajas** un plazo, WooCommerce puede mandar a la papelera muchos pedidos existentes en su siguiente pasada.
 - Un pedido cancelado a mano entra aunque antes se hubiera pagado.
-- La papelera se vacía sola (normalmente a los 30 días) y entonces el borrado es definitivo.
+- La papelera se vacía sola (normalmente a los 30 días) y entonces el borrado es definitivo. Si la papelera está desactivada en tu web (`EMPTY_TRASH_DAYS` a 0), la tarjeta te avisa de que WooCommerce borraría los pedidos definitivamente.
+- El plugin nunca borra pedidos. Si WooCommerce manda a la papelera el pedido de un carrito que sigue el plugin, ese carrito no cambia.

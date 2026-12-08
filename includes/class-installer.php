@@ -218,9 +218,20 @@ final class WCCR_Installer
 			) {$charset_collate};"
 		);
 
-		add_option('wccr_settings', WCCR_Settings_Repository::default_settings());
+		self::store_initial_settings();
 		add_option('wccr_first_activated_at', gmdate('Y-m-d H:i:s'));
 		self::order_sync_cutoff();
+	}
+
+	/**
+	 * Save the settings of a first installation. add_option() only writes when the option does not
+	 * exist, and only a first installation has no `wccr_settings` (every earlier version created it
+	 * on activation). So a new installation starts with the WooCommerce carts cleanup on, while an
+	 * update keeps its saved settings, which lack that key and read the default (off).
+	 */
+	public static function store_initial_settings(): void
+	{
+		add_option('wccr_settings', WCCR_Settings_Repository::new_install_settings());
 	}
 
 	/**
