@@ -1,8 +1,8 @@
-# WooCommerce Cart Recovery · Documentación (v0.2.7)
+# WooCommerce Cart Recovery · Documentación (v0.2.8)
 
 Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
 
-Versión documentada: 0.2.7 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
+Versión documentada: 0.2.8 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
 
 ---
 

@@ -4,12 +4,14 @@ Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las 
 
 ## 0.2.8 (decidida 2026-12-08)
 
-- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: implementado en `wcrDev` (bloque 1, con P26 y P27; 155/155 tests), sin commit ni QA visual.
-- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: implementado en `wcrDev` (bloque 2; con P28 y P29), sin commit; falta QA manual y `.mo`.
-- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: implementado en `wcrDev` (bloque 3; con P30 a P33), sin commit; falta QA manual (tarea real a las 03:30), prueba en multisitio y `.mo`.
+- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: hecho en `wcrDev` (commit `8f60f69`, con P26 y P27), QA en Local correcto; pendiente de release.
+- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: hecho en `wcrDev` (con P28, P29 y P35: botón propio), QA en Local correcto; pendiente de release.
+- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: hecho en `wcrDev` (con P30 a P33), revisión sin bloqueantes y QA en Local correcto; pendiente de release. Sin probar: tarea a su hora real y multisitio.
 
 ## Abiertos tras la 0.2.7 (2026-12-08)
 
+- Avisos menores de la revisión de P25 (2026-12-08), sin arreglar: H3 la parte de invitados casi nunca borra (WooCommerce ya borra las sesiones caducadas cada 12 h); H5 solo usa `wc_last_active` como actividad (clientes solo por Store API/app); H6 rendimiento sin medir con muchas filas (filesort en sesiones); H7 el campo de días enseña lo escrito (p. ej. 3) hasta recargar aunque guarde 7; H8 en webs que actualizan la tarea se programa en el primer `admin_init`. Estado: pendiente de decisión.
+- Framework: variables de tamaño de texto `--vfwoo-fs-*` (hoy 18px repetido a mano). Estado: propuesta sin aprobar.
 - Plugin Check: 2 `OutputNotEscaped` (`includes/email/class-unsubscribe.php:121`, `templates/emails/base-email.php:12`) revisados como falsos positivos; `plugin_updater_detected` y `trademarked_term` por diseño. Estado: cerrado, no tocar.
 - Plugin Check sobre el ZIP instalado y checks de runtime. Estado: pendiente.
 - Enlace de recuperación de invitado: comprobar que el checkout rellena el email. Estado: sin probar.

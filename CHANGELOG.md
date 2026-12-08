@@ -4,6 +4,19 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## [0.2.8] - 2026-12-08
+
+### Added
+
+- The dashboard also lists captured carts that are not abandoned yet, with the **Waiting** label. They have no counter of their own, do not count in the statistics and go last when sorting by status.
+- The carts list is paginated (20 per page); there is no fixed limit of 100 items any more.
+- Settings card with the three WooCommerce cleanup periods for pending, failed and cancelled orders. It reads and writes the same WooCommerce options (no copy) and is saved only with its own **Save periods** button, never by the automatic settings save. It replaces the summary line; the notice with the "Activate 30 days" button stays. With `EMPTY_TRASH_DAYS` set to 0 it only warns.
+- Optional daily task (03:30) that empties WooCommerce carts without activity after X days (minimum 7, 30 by default): saved carts of customers with an account and guest sessions expired more than X days ago. It never touches carts followed by the plugin, orders or customers, and customers without a last-activity date are skipped. If a database read fails, nothing is deleted in that run. Off by default on sites that update, on for new installs.
+
+### Changed
+
+- Admin framework: new `.wccr-field-pair` component (label above, number and unit on one line) and `.wccr-pagination` component; the pagination info uses the framework paragraph size.
+
 ## [0.2.7] - 2026-12-08
 
 Review fixes on top of 0.2.6. Tested with WordPress 7.1 and WooCommerce 11.3.

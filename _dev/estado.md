@@ -8,6 +8,11 @@
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
 
+## Actualización 2026-12-08 · Versión 0.2.8 preparada (sin merge ni etiqueta)
+
+- Versión 0.2.8 en cabecera, `WCCR_VERSION`, `readme.txt` (Stable tag y changelog), `CHANGELOG.md`, `DOCUMENTATION.md` y `Project-Id-Version` de `.pot` y 4 `.po` (los `.mo` no cambian de contenido). Tests 218/218.
+- Pendiente: OK del usuario para el merge de `wcrDev` en `main` y la etiqueta `v0.2.8`.
+
 ## Actualización 2026-12-08 · Arreglos de la revisión (H1, H2/P35, H4), sin commit
 
 - **H1:** `get_tracked_cases()` devuelve `null` si `get_results()` da `null` o `$wpdb->last_error` no está vacío; `WCCR_WC_Cart_Cleanup_Service` hace `break` (no borra nada en esa pasada) en clientes y en sesiones. Las otras consultas del flujo ya fallaban cerradas (lista vacía / `get_last_active` 0).

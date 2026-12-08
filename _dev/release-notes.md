@@ -6,7 +6,7 @@
 
 ## Entrará en la próxima release
 
-- Nada todavía.
+- 0.2.8 (2026-12-08), lista en `wcrDev`, sin merge ni etiqueta: P22, P24 a P35 y componente `.wccr-field-pair`. Versión en cabecera, `WCCR_VERSION`, `readme.txt`, `CHANGELOG.md`, `DOCUMENTATION.md` y `Project-Id-Version` de `.pot`/`.po`. Probado: 218/218 tests, QA en Local. Sin probar: tarea de limpieza a su hora real, multisitio, vista lista y móvil, catalán y alemán en pantalla, Plugin Check sobre el ZIP instalado, QA partes 4 a 8.
 
 ## Publicadas
 

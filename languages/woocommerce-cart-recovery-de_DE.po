@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Cart Recovery 0.2.6\n"
+"Project-Id-Version: WooCommerce Cart Recovery 0.2.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-recovery\n"
 "POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
 "PO-Revision-Date: 2026-12-08 18:22+0100\n"
