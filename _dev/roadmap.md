@@ -2,6 +2,19 @@
 
 Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las propuestas antiguas de este documento se conservan como contexto y quedan sujetas a ese plan y a las decisiones funcionales pendientes. El JS inspeccionado ya usa eventos y debounce de 700 ms; no se confirmó polling.
 
+## 0.2.8 (decidida 2026-12-08)
+
+- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: pendiente de plan.
+- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: pendiente de plan.
+- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: pendiente de plan.
+
+## Abiertos tras la 0.2.7 (2026-12-08)
+
+- Plugin Check: 2 `OutputNotEscaped` (`includes/email/class-unsubscribe.php:121`, `templates/emails/base-email.php:12`) revisados como falsos positivos; `plugin_updater_detected` y `trademarked_term` por diseño. Estado: cerrado, no tocar.
+- Plugin Check sobre el ZIP instalado y checks de runtime. Estado: pendiente.
+- Enlace de recuperación de invitado: comprobar que el checkout rellena el email. Estado: sin probar.
+- Envío en cadena si el cron se para (M8): el retraso cuenta desde el abandono. Estado: pendiente de decisión.
+
 ## Pendientes 0.2.6 (2026-11-27)
 
 - QA de la 0.2.6 con `tests/qa-checklist.md` (secciones 1, 2, 3, 6 y 8 cambian). Estado: pendiente.
