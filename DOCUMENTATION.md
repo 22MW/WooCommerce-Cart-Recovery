@@ -1,8 +1,8 @@
-# WooCommerce Cart Recovery · Documentación (v0.2.6)
+# WooCommerce Cart Recovery · Documentación (v0.2.7)
 
 Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
 
-Versión documentada: 0.2.6 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
+Versión documentada: 0.2.7 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
 
 ---
 
@@ -199,7 +199,7 @@ Abandoned carts · Recovery clicks · Recovered carts · Recovery rate · Recove
 
 ### 2.9 Requisitos
 
-WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Compatible con HPOS y con el checkout de bloques. Multidioma con WPML o Polylang (opcional).
+WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Probado con WordPress 7.1 y WooCommerce 11.3. Compatible con HPOS y con el checkout de bloques. Multidioma con WPML o Polylang (opcional).
 
 ### 2.10 Documentación en el panel
 
@@ -226,7 +226,7 @@ En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones p
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| **No se captura ningún carrito** | El cliente no escribió el email, el producto está excluido o el cliente se dio de baja. | Probar con otro email y un producto sin exclusiones. En el checkout de bloques, activar el script de respaldo con el filtro `wccr_blocks_js_fallback`. |
+| **No se captura ningún carrito** | El cliente no escribió el email, el producto está excluido o el cliente se dio de baja. | Probar con otro email y un producto sin exclusiones. En el checkout de bloques, activar el script de respaldo con el filtro `wccr_blocks_js_fallback`. En un checkout clásico de terceros, el script de captura se carga con el hook `woocommerce_after_checkout_form`: si el maquetador no lo lanza, no se captura el email de un invitado. |
 | **Los carritos no pasan a «Abandoned»** | Falta tiempo o el cron de WordPress no corre (poco tráfico). | Pulsar **Run now**. Configurar un cron real (3.4). |
 | **Los emails salen tarde o no salen** | Las tareas de WooCommerce solo corren con visitas. | Cron real (3.4). Mirar en *Acciones programadas* si hay tareas **Pendientes** con fecha pasada. |
 | **El email nunca llega al cliente** | Problema del correo de la web (SPF, DKIM, SMTP). | Mirar el registro de emails. Probar con un plugin SMTP. En la ficha, **View email details** indica el error del envío. |

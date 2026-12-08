@@ -4,9 +4,9 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
-## [Unreleased]
+## [0.2.7] - 2026-12-08
 
-Review fixes on top of 0.2.6.
+Review fixes on top of 0.2.6. Tested with WordPress 7.1 and WooCommerce 11.3.
 
 ### Fixed
 

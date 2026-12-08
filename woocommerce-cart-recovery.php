@@ -5,7 +5,7 @@
  * Plugin URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
  * Update URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
  * Description:       Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails.
- * Version:           0.2.6
+ * Version:           0.2.7
  * Requires at least: 6.7
  * Requires PHP:      8.1
  * Author:            22MW
@@ -14,11 +14,12 @@
  * Text Domain:       woocommerce-cart-recovery
  * Domain Path:       /languages
  * WC requires at least: 9.0
+ * WC tested up to:      11.3
  */
 
 defined('ABSPATH') || exit;
 
-define('WCCR_VERSION', '0.2.6');
+define('WCCR_VERSION', '0.2.7');
 define('WCCR_PLUGIN_FILE', __FILE__);
 define('WCCR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WCCR_PLUGIN_URL', plugin_dir_url(__FILE__));

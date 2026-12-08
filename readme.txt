@@ -2,9 +2,9 @@
 Contributors: 22mw
 Tags: woocommerce, abandoned cart, cart recovery, coupons
 Requires at least: 6.7
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.6
+Stable tag: 0.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,16 @@ Yes. If WPML or Polylang is active, the plugin shows separate email tabs by loca
 Yes. You can exclude individual products and taxonomy terms from Settings. Exclusions also expand to translated products and terms when WPML or Polylang is active.
 
 == Changelog ==
+
+= 0.2.7 =
+* Fixed: on a classic checkout (shortcode or Elementor widget) placed on a page other than the one set in WooCommerce, the script that saves the guest's email was not loaded, so the cart was not captured. It now loads with the printed checkout form.
+* Fixed: admin notices (for example "deleted") no longer appear inside the documentation panel, and the "deleted" notice no longer returns when the page is reloaded.
+* Fixed: an empty or 0 "Delete data after" field no longer deletes every case and log; it now means 90 days. Delays, abandonment time and coupon expiry have a minimum of 1.
+* Fixed: a failure inside the plugin during cart, checkout, payment, email links or coupon removal no longer breaks the request; it is logged under the `wccr` source in WooCommerce logs.
+* Fixed: a failed unsubscribe request now shows an error page instead of looking successful; the carts list no longer redirects after the page has started printing; archived revenue uses the amount paid.
+* Changed: the text domain is now `woocommerce-cart-recovery`. Custom translations made for the old domain are no longer picked up.
+* Changed: coupons of a closed or recovered case go to the trash if unused; the daily cleanup works in batches; the GitHub updater remembers failures for one hour.
+* Tested with WordPress 7.1 and WooCommerce 11.3.
 
 = 0.2.6 =
 * Fixed: the second reminder email was not scheduled on time.

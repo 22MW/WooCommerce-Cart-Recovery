@@ -2,11 +2,18 @@
 
 ## Última actualización
 
-2026-12-07
+2026-12-08
 
 ## Resumen humano
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Actualización 2026-12-08 · Versión 0.2.7 preparada (sin commit)
+
+- Compatibilidad comprobada en el Local con WordPress 7.1.5 y WooCommerce 11.3.1: BD de Woo al día (`woocommerce_db_version` 11.3.1, sin candado `wc_installing`), tests 146/146, Plugin Check estático sin hallazgos nuevos propios de estas versiones, escritorio del plugin carga sin errores y `debug.log` sin avisos del plugin.
+- Versión 0.2.7 en cabecera, `WCCR_VERSION`, `readme.txt` (Stable tag, Tested up to 7.1, changelog), `CHANGELOG.md`, `DOCUMENTATION.md`. Cabecera con `WC tested up to: 11.3`. README.md puesto al día (checkout clásico, bloques, avisos del escritorio).
+- Sin cambios en cadenas: los `.po`/`.pot` y `.mo` no se tocan (siguen con `Project-Id-Version` 0.2.6).
+- Pendiente: OK del usuario a los dos arreglos, commit, push y ZIP 0.2.7.
 
 ## Actualización 2026-12-07 · Documentación de usuario (sin commit)
 

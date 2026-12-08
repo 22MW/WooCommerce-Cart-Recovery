@@ -2,11 +2,12 @@
 
 ## Última actualización
 
-2026-11-27
+2026-12-08
 
 ## Entrará en la próxima release
 
-- 0.2.6 (en `wcrDev`, sin publicar): ajustes probados en staging sobre la 0.2.5. Detalle en `CHANGELOG.md`. Falta QA de la 0.2.6.
+- 0.2.7 (en `wcrDev`, preparada el 2026-12-08, sin commit, sin ZIP, sin publicar): suma a la 0.2.6 las etapas 1-3 de la revisión del arquitecto, los dos arreglos de las pruebas (avisos del escritorio y captura en checkout clásico/Elementor) y las cabeceras de compatibilidad (WordPress 7.1, WooCommerce 11.3). Detalle en `CHANGELOG.md`. Falta QA partes 4 a 8, almacenamiento clásico, cron parado y Plugin Check sobre el ZIP instalado.
+- 0.2.6 (ajustes probados en staging sobre la 0.2.5): no llegó a publicarse sola; queda incluida en la 0.2.7.
 
 ## Queda fuera
 
