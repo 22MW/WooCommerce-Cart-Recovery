@@ -344,7 +344,6 @@
 .wccr-admin textarea {
 	min-height: 160px;
 }
-}
 
 .wccr-admin select {
 	appearance: none;
@@ -593,7 +592,7 @@
 }
 
 .wccr-toast.error {
-	background: var(--vfwoo-rojo);
+	background: var(--vfwoo-red);
 	color: var(--vfwoo-white);
 }
 
@@ -1004,4 +1003,145 @@
 
 .wccr-admin .wccr-recovery-item__header {
 	/*padding-left: 70px;*/
+}
+
+/* ==========================================================================
+   Documentation drawer
+   ========================================================================== */
+
+.wccr-admin .wccr-doc-drawer {
+	position: fixed;
+	top: 32px;
+	right: 0;
+	bottom: 0;
+	z-index: 100001;
+	width: 50vw;
+	max-width: 760px;
+	min-width: 360px;
+	overflow-y: auto;
+	background: var(--vfwoo-white);
+	border-radius: 22px 0 0 22px;
+	box-shadow: -8px 0 24px rgba(26, 26, 26, 0.2);
+	transform: translateX(105%);
+	visibility: hidden;
+	transition: transform .2s ease, visibility 0s linear .2s;
+}
+
+.wccr-admin .wccr-doc-drawer.is-open {
+	transform: translateX(0);
+	visibility: visible;
+	transition: transform .2s ease;
+}
+
+.wccr-admin .wccr-doc-drawer__header {
+	position: sticky;
+	top: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 18px 24px;
+	background: var(--vfwoo-white);
+	border-bottom: 1px solid var(--vfwoo-azul-light);
+}
+
+.wccr-admin .wccr-doc-drawer__header .wccr-section-title {
+	flex: 1;
+	margin: 0;
+}
+
+.wccr-admin .wccr-doc-drawer__header .button-link {
+	color: var(--vfwoo-verde);
+	font-size: 26px;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.wccr-admin .wccr-doc-drawer__content {
+	padding: 24px;
+	font-size: 18px;
+	line-height: 1.5;
+}
+
+.wccr-admin .wccr-doc-drawer__content h1,
+.wccr-admin .wccr-doc-drawer__content h2,
+.wccr-admin .wccr-doc-drawer__content h3,
+.wccr-admin .wccr-doc-drawer__content h4 {
+	margin: 1.2em 0 .5em;
+	padding: 0;
+	line-height: 1.2;
+	color: var(--vfwoo-verde);
+	scroll-margin-top: 80px;
+}
+
+.wccr-admin .wccr-doc-drawer__content > :first-child {
+	margin-top: 0;
+}
+
+.wccr-admin .wccr-doc-drawer__content h1 {
+	font-size: 28px;
+	font-weight: 700;
+}
+
+.wccr-admin .wccr-doc-drawer__content h2 {
+	font-size: 22px;
+}
+
+.wccr-admin .wccr-doc-drawer__content h3,
+.wccr-admin .wccr-doc-drawer__content h4 {
+	font-size: 18px;
+}
+
+.wccr-admin .wccr-doc-drawer__content ul,
+.wccr-admin .wccr-doc-drawer__content ol {
+	margin: 1em 0;
+	padding-left: 24px;
+}
+
+.wccr-admin .wccr-doc-drawer__content ul {
+	list-style: disc;
+}
+
+.wccr-admin .wccr-doc-drawer__content ol {
+	list-style: decimal;
+}
+
+.wccr-admin .wccr-doc-drawer__content a {
+	color: var(--vfwoo-verde);
+}
+
+.wccr-admin .wccr-doc-drawer__content code {
+	padding: 2px 6px;
+	border-radius: 6px;
+	background: var(--vfwoo-bg);
+	font-size: .85em;
+	word-break: break-word;
+}
+
+.wccr-admin .wccr-doc-table {
+	overflow-x: auto;
+}
+
+.wccr-admin .wccr-doc-table table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.wccr-admin .wccr-doc-table th,
+.wccr-admin .wccr-doc-table td {
+	padding: 8px 10px;
+	text-align: left;
+	vertical-align: top;
+	border-bottom: 1px solid var(--vfwoo-azul-light);
+}
+
+.wccr-admin .wccr-doc-table th {
+	color: var(--vfwoo-verde);
+}
+
+@media (max-width: 782px) {
+	.wccr-admin .wccr-doc-drawer {
+		top: 46px;
+		width: 92vw;
+		min-width: 0;
+	}
 }

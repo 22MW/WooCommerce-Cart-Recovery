@@ -2,22 +2,24 @@
 
 /**
  * Plugin Name:       WooCommerce Cart Recovery
- * Plugin URI:        https://example.com/plugins/woocommerce-cart-recovery
+ * Plugin URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
+ * Update URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
  * Description:       Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails.
- * Version:           0.1.48
+ * Version:           0.2.7
  * Requires at least: 6.7
  * Requires PHP:      8.1
  * Author:            22MW
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       vfwoo_woocommerce-cart-recovery
+ * Text Domain:       woocommerce-cart-recovery
  * Domain Path:       /languages
  * WC requires at least: 9.0
+ * WC tested up to:      11.3
  */
 
 defined('ABSPATH') || exit;
 
-define('WCCR_VERSION', '0.1.48');
+define('WCCR_VERSION', '0.2.7');
 define('WCCR_PLUGIN_FILE', __FILE__);
 define('WCCR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WCCR_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -30,6 +32,7 @@ if (is_admin()) {
 	(new WCCR_Github_Updater())->register_hooks();
 }
 
+require_once WCCR_PLUGIN_DIR . 'includes/class-safe-hooks.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-action-scheduler.php';
 require_once WCCR_PLUGIN_DIR . 'includes/interfaces/interface-locale-resolver.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-default-locale-resolver.php';
@@ -37,10 +40,17 @@ require_once WCCR_PLUGIN_DIR . 'includes/locale/class-wpml-locale-resolver.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-polylang-locale-resolver.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-locale-resolver-manager.php';
 require_once WCCR_PLUGIN_DIR . 'includes/locale/class-plugin-locale-switcher.php';
+require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-settings-limits.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-settings-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-cart-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-email-log-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-stats-repository.php';
+require_once WCCR_PLUGIN_DIR . 'includes/snapshot/class-line-snapshot.php';
+require_once WCCR_PLUGIN_DIR . 'includes/snapshot/class-order-snapshot-builder.php';
+require_once WCCR_PLUGIN_DIR . 'includes/purchase/class-partial-purchase-rule.php';
+require_once WCCR_PLUGIN_DIR . 'includes/purchase/class-purchase-checker.php';
+require_once WCCR_PLUGIN_DIR . 'includes/email/class-unsubscribe.php';
+require_once WCCR_PLUGIN_DIR . 'includes/privacy/class-privacy.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-cart-capture-service.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-abandoned-cart-detector.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-pending-order-detector.php';
@@ -54,16 +64,30 @@ require_once WCCR_PLUGIN_DIR . 'includes/domain/class-recovery-service.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-audit-logger.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-cleanup-service.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-stats-service.php';
+require_once WCCR_PLUGIN_DIR . 'includes/scheduling/class-recovery-scheduler.php';
 require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-classic-checkout-capture-adapter.php';
 require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-blocks-checkout-capture-adapter.php';
 require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-checkout-capture-coordinator.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-admin-menu.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-settings-page.php';
+require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-notice.php';
+require_once WCCR_PLUGIN_DIR . 'includes/admin/class-documentation.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-abandoned-carts-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-stats-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-plugin.php';
 
 register_activation_hook(__FILE__, array('WCCR_Installer', 'activate'));
+register_deactivation_hook(__FILE__, array('WCCR_Installer', 'deactivate'));
+
+add_action(
+	'before_woocommerce_init',
+	static function (): void {
+		if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('cart_checkout_blocks', __FILE__, true);
+		}
+	}
+);
 
 add_action(
 	'plugins_loaded',
@@ -76,7 +100,7 @@ add_action(
 		add_action(
 			'init',
 			static function (): void {
-				load_plugin_textdomain('vfwoo_woocommerce-cart-recovery', false, dirname(plugin_basename(__FILE__)) . '/languages');
+				load_plugin_textdomain('woocommerce-cart-recovery', false, dirname(plugin_basename(__FILE__)) . '/languages');
 				WCCR_Plugin::instance()->init();
 			}
 		);

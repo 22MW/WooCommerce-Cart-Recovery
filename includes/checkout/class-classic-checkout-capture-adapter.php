@@ -15,8 +15,36 @@ final class WCCR_Classic_Checkout_Capture_Adapter
 	 */
 	public function register_hooks(): void
 	{
-		add_action('woocommerce_checkout_update_order_review', array($this, 'capture_checkout_email'));
-		add_action('woocommerce_store_api_checkout_update_order_from_request', array($this, 'capture_blocks_order_request'), 10, 2);
+		// Only the classic form prints this hook (shortcode, Elementor widget...), whatever page holds it.
+		add_action('woocommerce_after_checkout_form', WCCR_Safe_Hooks::wrap(array($this, 'enqueue_capture_script')));
+		add_action('woocommerce_checkout_update_order_review', WCCR_Safe_Hooks::wrap(array($this, 'capture_checkout_email')));
+		// Server-side capture of cart changes once the email is known (logged-in users or after the first capture).
+		add_action('woocommerce_cart_updated', WCCR_Safe_Hooks::wrap(array($this, 'capture_cart')));
+		add_action('woocommerce_store_api_checkout_update_order_from_request', WCCR_Safe_Hooks::wrap(array($this, 'capture_blocks_order_request')), 10, 2);
+	}
+
+	/**
+	 * Enqueue the email-only script while the classic checkout form is being printed (it goes in the footer).
+	 */
+	public function enqueue_capture_script(): void
+	{
+		self::enqueue_script('classic-email-capture.js');
+	}
+
+	/**
+	 * Enqueue a capture script with the data it needs. Both scripts share the handle, so a page never gets two.
+	 */
+	public static function enqueue_script(string $file): void
+	{
+		wp_enqueue_script('wccr-checkout-capture', WCCR_PLUGIN_URL . 'assets/js/' . $file, array(), WCCR_VERSION, true);
+		wp_localize_script(
+			'wccr-checkout-capture',
+			'WCCRCheckoutCapture',
+			array(
+				'ajaxUrl' => admin_url('admin-ajax.php'),
+				'nonce'   => wp_create_nonce('wccr_capture_checkout_contact'),
+			)
+		);
 	}
 
 	/**

@@ -19,7 +19,8 @@ final class WCCR_Github_Updater
 	}
 
 	/**
-	 * Fetch the latest release from GitHub (cached 1 hour).
+	 * Fetch the latest release from GitHub. Answers and failures are both cached 1 hour, so a
+	 * GitHub outage or rate limit never slows down the admin again and again.
 	 *
 	 * @return array<string,mixed>|null
 	 */
@@ -27,13 +28,13 @@ final class WCCR_Github_Updater
 	{
 		$cached = get_transient(self::CACHE_KEY);
 		if (is_array($cached)) {
-			return $cached;
+			return $cached ?: null; // An empty array is a cached failure.
 		}
 
 		$response = wp_remote_get(
 			'https://api.github.com/repos/' . self::REPO . '/releases/latest',
 			array(
-				'timeout' => 10,
+				'timeout' => 5,
 				'headers' => array(
 					'Accept'     => 'application/vnd.github+json',
 					'User-Agent' => 'WooCommerce-Cart-Recovery',
@@ -41,17 +42,13 @@ final class WCCR_Github_Updater
 			)
 		);
 
-		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
-			return null;
+		$data = null;
+		if (! is_wp_error($response) && 200 === wp_remote_retrieve_response_code($response)) {
+			$data = json_decode(wp_remote_retrieve_body($response), true);
 		}
 
-		$data = json_decode(wp_remote_retrieve_body($response), true);
-		if (! is_array($data)) {
-			return null;
-		}
-
-		set_transient(self::CACHE_KEY, $data, HOUR_IN_SECONDS);
-		return $data;
+		set_transient(self::CACHE_KEY, is_array($data) ? $data : array(), HOUR_IN_SECONDS);
+		return is_array($data) && $data ? $data : null;
 	}
 
 	/**
@@ -65,8 +62,8 @@ final class WCCR_Github_Updater
 	}
 
 	/**
-	 * Return the download URL for the release ZIP.
-	 * Prefers the named asset, falls back to the tag ZIP.
+	 * Return the download URL for the release ZIP, or '' when the release has no built ZIP.
+	 * The source ZIP of the tag is never used: it carries tests and development files.
 	 *
 	 * @param array<string,mixed> $release
 	 */
@@ -80,12 +77,7 @@ final class WCCR_Github_Updater
 			}
 		}
 
-		$tag = (string) ($release['tag_name'] ?? '');
-		if ($tag === '') {
-			return '';
-		}
-
-		return 'https://github.com/' . self::REPO . '/archive/refs/tags/' . $tag . '.zip';
+		return '';
 	}
 
 	/**
@@ -100,19 +92,21 @@ final class WCCR_Github_Updater
 			return $transient;
 		}
 
+		// Without the plugin installed under its own folder there is nothing to ask GitHub.
+		$plugin_slug = self::SLUG . '/' . self::SLUG . '.php';
+		if (empty($transient->checked[$plugin_slug])) {
+			return $transient;
+		}
+
 		$release = $this->get_latest_release();
 		if (! $release) {
 			return $transient;
 		}
 
 		$remote_version = $this->get_remote_version($release);
-		$plugin_slug    = self::SLUG . '/' . self::SLUG . '.php';
+		$package        = $this->get_package_url($release);
 
-		if (empty($remote_version) || empty($transient->checked[$plugin_slug])) {
-			return $transient;
-		}
-
-		if (version_compare($remote_version, $transient->checked[$plugin_slug], '<=')) {
+		if (empty($remote_version) || '' === $package || version_compare($remote_version, $transient->checked[$plugin_slug], '<=')) {
 			return $transient;
 		}
 
@@ -121,7 +115,7 @@ final class WCCR_Github_Updater
 			'plugin'      => $plugin_slug,
 			'new_version' => $remote_version,
 			'url'         => 'https://github.com/' . self::REPO,
-			'package'     => $this->get_package_url($release),
+			'package'     => $package,
 		);
 
 		return $transient;

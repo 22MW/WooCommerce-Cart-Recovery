@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
  * Switch the plugin locale and reload its translations.
  */
 final class WCCR_Plugin_Locale_Switcher {
-	private const TEXT_DOMAIN = 'vfwoo_woocommerce-cart-recovery';
+	private const TEXT_DOMAIN = 'woocommerce-cart-recovery';
 	/**
 	 * Track whether each plugin locale switch also changed the WordPress locale.
 	 *

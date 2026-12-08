@@ -4,6 +4,137 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## [0.2.7] - 2026-12-08
+
+Review fixes on top of 0.2.6. Tested with WordPress 7.1 and WooCommerce 11.3.
+
+### Fixed
+
+- An empty or `0` **Delete data after** field deleted every case and log that night. It now means 90 days (1 to 6 become 7), abandonment time, delays and coupon expiry have a minimum of 1, and the `wccr_abandon_after_minutes` filter cannot go below 1 minute. The cleanup does nothing below one day.
+- A failure inside the plugin during cart, checkout, payment, email links or coupon removal no longer breaks the request: it is logged under the `wccr` source in the WooCommerce logs.
+- The plugin's order marks are written without saving the order, so its modification date and the "order updated" hooks are left alone.
+- A recovered case is no longer processed again by each of the paid-order hooks.
+- Deleting from the carts list redirected after the admin page had started printing.
+- With a stopped cron, the pending emails of a case went out almost together: after a late email, the next one keeps the configured distance.
+- A failed unsubscribe request now shows an error page (status 500, also on one-click) instead of looking successful.
+- Archived revenue added the cart total instead of the amount paid.
+- Sorting the carts list by email ordered the encrypted values. It now sorts the 100 most recent cases by the readable email.
+- Admin styles: the custom select rule was ignored because of a stray brace, and the error notice had no background colour.
+- Uninstall also removes the archived statistics, the updater cache and two internal flags.
+- Classic checkout (shortcode or Elementor widget) on a page other than the one configured in WooCommerce did not load the script that saves the email, so a guest who typed it and left was not captured. The script now follows the printed form (since 0.2.5).
+- Admin notices ended up inside the documentation panel; they now show under the plugin header. The "deleted" notice no longer comes back when the page is reloaded.
+
+### Changed
+
+- **Text domain is now `woocommerce-cart-recovery`** (was `vfwoo_woocommerce-cart-recovery`). Language files are renamed; custom translations made for the old domain (Loco Translate, WPML, `wp-content/languages`) are no longer picked up.
+- Coupons of a closed or recovered case go to the trash if unused; used coupons are left untouched. The plugin no longer deletes them permanently.
+- The daily cleanup works in batches of 200 rows with a time limit (new filter `wccr_cleanup_time_limit`); what is left waits for the next day.
+- Database version 0.2.2: new index on `updated_at_gmt`. Migrations run only in wp-admin, cron or WP-CLI, one at a time.
+- The GitHub updater remembers failures for one hour, waits 5 seconds at most and offers an update only when the release has the built ZIP.
+- Scheduled actions are checked at most once an hour, never on AJAX requests.
+- Plugin URI points to the GitHub repository; `.gitignore` is left out of the release ZIP.
+
+## [0.2.6] - 2026-11-27
+
+Fixes and adjustments tested on a staging store on top of 0.2.5. Not released yet.
+
+### Added
+
+- Settings tab notice with an **Activate 30 days** button for the native WooCommerce cleanup of pending, failed and cancelled orders (`woocommerce_trash_*_orders`). Shown while any of the three periods is empty; fills only the empty ones after a confirmation; no button when `EMPTY_TRASH_DAYS` is 0. WooCommerce does the cleanup, not the plugin, and nothing is activated on install or update.
+
+### Fixed
+
+- Email 2 (and retries / the partial-purchase final reminder) was not scheduled: the next `wccr_send_step` is created from inside the running one, and Action Scheduler rejected it as a duplicate (`unique = true` counts in-progress actions). It is now scheduled with `unique = false`; `cancel_send()` still keeps at most one pending action per case. Before, the next email went out 1 h–1 h 15 min late, when the detector repaired the case.
+- The periodic unpaid-order sync found no orders at all: its `date_created` range (`<=to&>=from`) is not a format WooCommerce understands. It is now a numeric range. It only imports orders created since this code was first run (new option `wccr_sync_orders_since`, stored once, kept across deactivation, removed on uninstall), so older unpaid orders get no emails. The manual import and the failed-order hook are unchanged.
+- A paid order placed earlier the same day no longer counts as a later purchase when importing an unpaid order.
+- Reviewed pending/failed orders no longer fill the unpaid-order sync quota (50 per run, oldest first; manual import 200). Each reviewed order gets the meta `_wccr_reviewed = 1` and the periodic sync only asks for orders without it (HPOS and posts storage). Orders still too recent, or whose recovery row could not be stored, are not marked. The manual import leaves out imported and blocked orders, goes from newest to oldest, takes never reviewed orders first and uses the remaining quota to review older ones again. The mark does not save the order or change its modification date.
+- Recovered cases (`mark_recovered()`, `mark_recovered_order()`, `mark_session_recovered()`) now clear `next_email_at_gmt` and set `sequence_done = 1`.
+- A cart whose email was first given in the checkout request itself kept receiving reminders after the purchase: the case started a second after the order and both purchase checks only looked at later orders. Orders up to 2 minutes before the case now count (`WCCR_Purchase_Checker::ORDER_MATCH_WINDOW`).
+
+### Changed
+
+- The plugin **never deletes a WooCommerce order** (nor trashes it, cancels it or changes its status). Before, deleting a recovery item (admin, single or bulk) and the daily cleanup deleted the linked pending/failed order when the plugin had marked it as its own. Now, whenever a recovery row linked to an order is deleted (admin single and bulk delete, daily cleanup of old rows, rows without email and duplicates, and the privacy eraser), the order only gets the meta `_wccr_import_blocked = 1` (WooCommerce order API, HPOS compatible), so neither the periodic sync, the manual import nor the failed-order hook import it again. The "Recovery item and linked unpaid order deleted." notice is gone.
+- Lighter Action Scheduler queue:
+  - Pending plugin actions are **deleted** instead of cancelled (on purchase, unsubscribe, case closed and plugin deactivation).
+  - Every detector run (every 15 min) first deletes all finished plugin actions (email and recurring). They are not deleted at the moment they complete: Action Scheduler reads a recurring action's status afterwards, and deleting an email action on completion made a concurrent manual "Run" of the same action end in a fatal error.
+  - `wccr_action_retention_days` now defaults to `0` (was 7). The email log and audit log tables keep the history.
+- Recurring actions start staggered: detector at +1 min, unpaid-order sync at +8 min, daily cleanup at 03:00 site time.
+- Unsubscribe link asks for confirmation: a click (GET) only shows a question with a button; the unsubscribe happens on the button (POST) or on the standard one-click POST (`List-Unsubscribe=One-Click`). The page is shown in the case language.
+- Emails now also send `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058), so Gmail and other clients show their own unsubscribe button.
+- The first daily cleanup runs at the next 03:00 site time (today if still ahead), not always tomorrow.
+- Admin save messages ("Saving…", "Saved", "Error saving") are now English source strings and translated.
+- `readme.txt` Stable tag set to 0.2.6.
+
+### Translations
+
+- `.pot` regenerated. Spanish (`es_ES`), Catalan (`ca_ES`), German (`de_DE`) and English (`en_US`) complete.
+
+## [0.2.5] - 2026-11-26
+
+v2 phases 2–6 (rebuild). Not released yet: pending QA in Local (`tests/qa-checklist.md`).
+
+### Phase 2 · Exact scheduling (no more pile-up of scheduled actions)
+
+- Each recovery email is now one single Action Scheduler action (`wccr_send_step`) at its exact time; at most one pending action per case.
+- Recurring jobs reduced to: detector every 15 min, unpaid-order sync every 15 min, daily cleanup. The every-minute queue (`wccr_process_recovery_queue`) is removed on upgrade.
+- Detector repairs cases without a scheduled action (imports, upgrades, lost actions). Cases abandoned more than 30 days ago are never started (`wccr_max_case_age_days`).
+- Finished plugin actions are purged after 7 days (`wccr_action_retention_days`).
+- Per-case lock prevents double sends between "Run now" and scheduled actions.
+- Fixed: the queue no longer stalls after 200 finished carts (finished cases are flagged `sequence_done`).
+- Admin shows "Next email" and the closing reason; notice recommending a real server cron.
+
+### Phase 3 · Purchase check and partial purchase
+
+- Paid orders (processing, completed, on-hold) close the buyer's open cases immediately; one `wc_get_orders()` safety check runs before each email.
+- Full purchase → recovered (or closed as `purchased` if the cart was never abandoned).
+- Partial purchase → only remaining lines are kept; one final reminder without coupon after 24 h, or the case is closed if the remainder is under 10 (`wccr_partial_min_remaining`).
+- Different products or earlier orders do not stop the sequence.
+
+### Phase 4 · Per-line snapshot and exact restore
+
+- Cart lines are saved as portable snapshots: product, variation, chosen attributes, quantity, safe `cart_item_data` (bookings, add-ons) and line value. WooCommerce internals, objects and stale `_booking_id` are dropped. Legacy payloads are upgraded on read.
+- Imported/linked orders keep chosen attributes of "any" variations.
+- Restore passes variation attributes and extra data to `add_to_cart()`, never empties the current cart, skips lines already in the cart, does not duplicate on a second click, and lists unavailable products with links.
+
+### Phase 5 · Light capture
+
+- Checkout Blocks: no plugin JavaScript; capture via `woocommerce_store_api_cart_update_customer_from_request` (old script available with `wccr_blocks_js_fallback`).
+- Classic checkout: tiny script that sends the email once on change.
+- Server-side capture on cart updates once the email is known; writes only when email/name/lines/total change.
+- Public AJAX endpoint rate limited (10/min per session, `wccr_capture_rate_limit`).
+
+### Phase 6 · Emails, unsubscribe and privacy
+
+- Unsubscribe link in every email (`{unsubscribe_link}` placeholder, footer link and `List-Unsubscribe` header). Unsubscribed emails are never captured, imported or emailed again.
+- Coupon is deleted if the send fails; failed sends retry after 15 min, 1 h and 6 h, then the case is closed (`send_failed`).
+- Coupons are revoked when a case is closed.
+- WordPress privacy exporter/eraser and suggested privacy policy text.
+
+### Developer
+
+- New unit tests for line snapshots and the partial-purchase rule (16 tests).
+
+## [0.2.0] - 2026-11-26
+
+v2 phase 1: clean base.
+
+### Changed
+
+- Installer and migrations now run only on activation or when the stored `wccr_db_version` is older than the code (`WCCR_Installer::DB_VERSION`). Storefront requests no longer run `dbDelta`, `SHOW TABLES`, the legacy status fix or the PII migration.
+- Recurring actions are re-checked only on `admin_init` instead of on every request.
+- Legacy one-off fixes (recovered→clicked status fix, plaintext PII encryption) moved to the versioned `0.2.0` migration; PII migration now loops in bounded batches until done.
+
+### Added
+
+- `register_deactivation_hook()` that unschedules all plugin actions.
+- HPOS (`custom_order_tables`) and Cart/Checkout Blocks compatibility declarations.
+- PHPUnit dev tooling (`composer.json`, `phpunit.xml.dist`, `tests/unit/`).
+- Uninstall now also deletes `wccr_db_version` and `wccr_first_activated_at`.
+
+### Build
+
+- Release ZIP now excludes `_dev/`, `tests/`, Composer/PHPUnit files, `.env*` and `.DS_Store`.
+
 ## [0.1.48] - 2026-04-09
 
 ### Changed

@@ -18,17 +18,27 @@ final class WCCR_Abandoned_Carts_Page
 	) {}
 
 	/**
+	 * Handle the delete forms. Runs on the page `load-` hook, before wp-admin prints anything,
+	 * so the redirect after deleting can still be sent.
+	 */
+	public function handle_requests(): void
+	{
+		$this->maybe_handle_delete();
+		$this->maybe_handle_bulk_delete();
+	}
+
+	/**
 	 * Render the unified recovery dashboard.
 	 */
 	public function render(): void
 	{
 		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'vfwoo_woocommerce-cart-recovery'));
+			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
 
 ?>
 		<div class="wrap wccr-admin">
-			<h1><?php esc_html_e('Cart Recovery', 'vfwoo_woocommerce-cart-recovery'); ?></h1>
+			<h1><?php esc_html_e('Cart Recovery', 'woocommerce-cart-recovery'); ?></h1>
 			<?php $this->render_content(); ?>
 		</div>
 	<?php
@@ -40,11 +50,8 @@ final class WCCR_Abandoned_Carts_Page
 	public function render_content(): void
 	{
 		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'vfwoo_woocommerce-cart-recovery'));
+			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
-
-		$this->maybe_handle_delete();
-		$this->maybe_handle_bulk_delete();
 
 		$sort     = $this->get_current_sort();
 		$view     = $this->get_current_view();
@@ -92,7 +99,7 @@ final class WCCR_Abandoned_Carts_Page
 			if (! $cart) {
 				continue;
 			}
-			$this->delete_plugin_owned_order(absint($cart['linked_order_id'] ?? 0));
+			WCCR_Pending_Order_Detector::block_reimport(absint($cart['linked_order_id'] ?? 0));
 			$this->stats_repository->archive_cart_metrics($cart, $this->email_log_repository->count_sent_for_cart($cart_id));
 			$this->email_log_repository->delete_for_cart($cart_id);
 			$this->cart_repository->delete_by_id($cart_id);
@@ -128,13 +135,13 @@ final class WCCR_Abandoned_Carts_Page
 			return;
 		}
 
-		$deleted_order = $this->delete_plugin_owned_order(absint($cart['linked_order_id'] ?? 0));
+		WCCR_Pending_Order_Detector::block_reimport(absint($cart['linked_order_id'] ?? 0));
 		$this->stats_repository->archive_cart_metrics($cart, $this->email_log_repository->count_sent_for_cart($cart_id));
 		$this->email_log_repository->delete_for_cart($cart_id);
 		$this->cart_repository->delete_by_id($cart_id);
 		$this->audit_logger->log('cart_deleted', 'cart', $cart_id);
 
-		wp_safe_redirect($this->get_dashboard_url(array('wccr_deleted' => $deleted_order ? 'order' : 'item')));
+		wp_safe_redirect($this->get_dashboard_url(array('wccr_deleted' => 'item')));
 		exit;
 	}
 
@@ -155,14 +162,10 @@ final class WCCR_Abandoned_Carts_Page
 					$bulk_count = absint($_GET['wccr_deleted_count'] ?? 0);
 					echo esc_html(
 						/* translators: %d: number of deleted items */
-						sprintf(_n('%d item deleted.', '%d items deleted.', $bulk_count, 'vfwoo_woocommerce-cart-recovery'), $bulk_count)
+						sprintf(_n('%d item deleted.', '%d items deleted.', $bulk_count, 'woocommerce-cart-recovery'), $bulk_count)
 					);
 				} else {
-					echo esc_html(
-						'order' === $deleted
-							? __('Recovery item and linked unpaid order deleted.', 'vfwoo_woocommerce-cart-recovery')
-							: __('Recovery item deleted.', 'vfwoo_woocommerce-cart-recovery')
-					);
+					echo esc_html__('Recovery item deleted.', 'woocommerce-cart-recovery');
 				}
 				?>
 			</p>
@@ -173,26 +176,26 @@ final class WCCR_Abandoned_Carts_Page
 	/**
 	 * Render the bulk actions bar.
 	 *
-	 * Phase 1 (normal): "Bulk Delete" button + warning text.
-	 * Phase 2 (bulk mode, revealed by JS): buttons visible, Bulk Delete hidden.
+	 * Phase 1 (normal): "Bulk delete" button + warning text.
+	 * Phase 2 (bulk mode, revealed by JS): buttons visible, Bulk delete hidden.
 	 */
 	private function render_bulk_bar(): void
 	{
 	?>
 		<div class="wccr-bulk-bar wccr-toolbar">
 			<button type="button" id="wccr-bulk-mode-btn" class="button">
-				<?php esc_html_e('Bulk Delete', 'vfwoo_woocommerce-cart-recovery'); ?>
+				<?php esc_html_e('Bulk delete', 'woocommerce-cart-recovery'); ?>
 			</button>
 			<div id="wccr-bulk-controls" hidden>
 				<button type="button" id="wccr-select-all" class="button button-secondary">
-					<?php esc_html_e('Select all', 'vfwoo_woocommerce-cart-recovery'); ?>
+					<?php esc_html_e('Select all', 'woocommerce-cart-recovery'); ?>
 				</button>
 				<button type="submit" name="wccr_bulk_action" value="delete" id="wccr-bulk-delete-btn" class="button button-link-delete" hidden>
-					<?php esc_html_e('Delete selected', 'vfwoo_woocommerce-cart-recovery'); ?>
+					<?php esc_html_e('Delete selected', 'woocommerce-cart-recovery'); ?>
 				</button>
 			</div>
 			<p class="description wccr-bulk-description">
-				<?php esc_html_e('Recovery emails will not be sent to deleted carts.', 'vfwoo_woocommerce-cart-recovery'); ?>
+				<?php esc_html_e('Recovery emails will not be sent to deleted carts.', 'woocommerce-cart-recovery'); ?>
 			</p>
 		</div>
 	<?php
@@ -207,12 +210,12 @@ final class WCCR_Abandoned_Carts_Page
 	{
 	?>
 		<div class="wccr-stats-grid">
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['abandoned']); ?></strong><span><?php esc_html_e('Abandoned carts', 'vfwoo_woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['clicked']); ?></strong><span><?php esc_html_e('Recovery clicks', 'vfwoo_woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['recovered']); ?></strong><span><?php esc_html_e('Recovered carts', 'vfwoo_woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['recovery_rate']); ?>%</strong><span><?php esc_html_e('Recovery rate', 'vfwoo_woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo wp_kses_post(wc_price((float) $stats['revenue'])); ?></strong><span><?php esc_html_e('Recovered revenue', 'vfwoo_woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['emails_sent']); ?></strong><span><?php esc_html_e('Emails sent', 'vfwoo_woocommerce-cart-recovery'); ?></span></div>
+			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['abandoned']); ?></strong><span><?php esc_html_e('Abandoned carts', 'woocommerce-cart-recovery'); ?></span></div>
+			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['clicked']); ?></strong><span><?php esc_html_e('Recovery clicks', 'woocommerce-cart-recovery'); ?></span></div>
+			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['recovered']); ?></strong><span><?php esc_html_e('Recovered carts', 'woocommerce-cart-recovery'); ?></span></div>
+			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['recovery_rate']); ?>%</strong><span><?php esc_html_e('Recovery rate', 'woocommerce-cart-recovery'); ?></span></div>
+			<div class="wccr-card"><strong><?php echo wp_kses_post(wc_price((float) $stats['revenue'])); ?></strong><span><?php esc_html_e('Recovered revenue', 'woocommerce-cart-recovery'); ?></span></div>
+			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['emails_sent']); ?></strong><span><?php esc_html_e('Emails sent', 'woocommerce-cart-recovery'); ?></span></div>
 		</div>
 	<?php
 	}
@@ -226,16 +229,16 @@ final class WCCR_Abandoned_Carts_Page
 		<div class="wccr-dashboard-actions">
 			<form method="post" class="wccr-run-now-form">
 				<?php wp_nonce_field('wccr_run_now', 'wccr_run_now_nonce'); ?>
-				<p class="description"><?php esc_html_e('Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+				<p class="description"><?php esc_html_e('Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately.', 'woocommerce-cart-recovery'); ?></p>
 				<div class="wccr-run-now-form__actions">
-					<?php submit_button(__('Run now', 'vfwoo_woocommerce-cart-recovery'), 'secondary', 'wccr_run_now', false); ?>
+					<?php submit_button(__('Run now', 'woocommerce-cart-recovery'), 'secondary', 'wccr_run_now', false); ?>
 				</div>
 			</form>
 			<form method="post" class="wccr-run-now-form">
 				<?php wp_nonce_field('wccr_import_unpaid_orders', 'wccr_import_unpaid_nonce'); ?>
-				<p class="description"><?php esc_html_e('Imports existing pending and failed WooCommerce orders that match the recovery rules.', 'vfwoo_woocommerce-cart-recovery'); ?></p>
+				<p class="description"><?php esc_html_e('Imports existing pending and failed WooCommerce orders that match the recovery rules.', 'woocommerce-cart-recovery'); ?></p>
 				<div class="wccr-run-now-form__actions">
-					<?php submit_button(__('Import unpaid orders', 'vfwoo_woocommerce-cart-recovery'), 'secondary', 'wccr_import_unpaid', false); ?>
+					<?php submit_button(__('Import unpaid orders', 'woocommerce-cart-recovery'), 'secondary', 'wccr_import_unpaid', false); ?>
 				</div>
 			</form>
 		</div>
@@ -250,19 +253,19 @@ final class WCCR_Abandoned_Carts_Page
 	?>
 		<form method="get" class="wccr-toolbar">
 			<input type="hidden" name="page" value="wccr-cart-recovery">
-			<label for="wccr-sort"><?php esc_html_e('Sort by', 'vfwoo_woocommerce-cart-recovery'); ?></label>
+			<label for="wccr-sort"><?php esc_html_e('Sort by', 'woocommerce-cart-recovery'); ?></label>
 			<select id="wccr-sort" name="sort">
 				<?php foreach ($this->get_sort_options() as $value => $label) : ?>
 					<option value="<?php echo esc_attr($value); ?>" <?php selected($sort, $value); ?>><?php echo esc_html($label); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<label for="wccr-view"><?php esc_html_e('Vista', 'vfwoo_woocommerce-cart-recovery'); ?></label>
+			<label for="wccr-view"><?php esc_html_e('View', 'woocommerce-cart-recovery'); ?></label>
 			<select id="wccr-view" name="view">
 				<?php foreach ($this->get_view_options() as $value => $label) : ?>
 					<option value="<?php echo esc_attr($value); ?>" <?php selected($view, $value); ?>><?php echo esc_html($label); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<?php submit_button(__('Apply', 'vfwoo_woocommerce-cart-recovery'), 'secondary', '', false); ?>
+			<?php submit_button(__('Apply', 'woocommerce-cart-recovery'), 'secondary', '', false); ?>
 		</form>
 	<?php
 	}
@@ -294,7 +297,7 @@ final class WCCR_Abandoned_Carts_Page
 	{
 	?>
 		<article class="wccr-recovery-item">
-			<label class="wccr-switch wccr-cart-switch" aria-label="<?php esc_attr_e('Select item', 'vfwoo_woocommerce-cart-recovery'); ?>" hidden>
+			<label class="wccr-switch wccr-cart-switch" aria-label="<?php esc_attr_e('Select item', 'woocommerce-cart-recovery'); ?>" hidden>
 				<input type="checkbox" class="wccr-cart-checkbox" name="wccr_cart_ids[]" value="<?php echo esc_attr(absint($cart['id'])); ?>" form="wccr-bulk-form">
 				<span class="wccr-switch-slider"></span>
 			</label>
@@ -316,7 +319,7 @@ final class WCCR_Abandoned_Carts_Page
 	private function render_card_header(array $cart): void
 	{
 		$title  = $this->get_card_title($cart);
-		$email  = ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'vfwoo_woocommerce-cart-recovery');
+		$email  = ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'woocommerce-cart-recovery');
 		$total  = $this->format_cart_total_label($cart);
 		$status = (string) $cart['status'];
 	?>
@@ -351,13 +354,15 @@ final class WCCR_Abandoned_Carts_Page
 	{
 		$meta = array_filter(
 			array(
-				$this->build_meta_item(__('Source', 'vfwoo_woocommerce-cart-recovery'), $this->get_source_label($cart)),
-				$this->build_meta_item(__('Linked order', 'vfwoo_woocommerce-cart-recovery'), $this->get_order_link_html(absint($cart['linked_order_id'] ?? 0))),
-				$this->build_meta_item(__('Order', 'vfwoo_woocommerce-cart-recovery'), $this->get_order_link_html(absint($cart['recovered_order_id'] ?? 0))),
-				$this->build_meta_item(__('Last error', 'vfwoo_woocommerce-cart-recovery'), $this->get_last_error_label($cart)),
-				$this->build_meta_item(__('Abandoned cart created', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['abandoned_at_gmt'] ?? ''))),
-				'order' === ($cart['primary_source'] ?? '') ? $this->build_meta_item(__('Order date', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['created_at_gmt'] ?? ''))) : null,
-				$this->build_meta_item(__('Last update', 'vfwoo_woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['updated_at_gmt'] ?? ''))),
+				$this->build_meta_item(__('Source', 'woocommerce-cart-recovery'), $this->get_source_label($cart)),
+				$this->build_meta_item(__('Linked order', 'woocommerce-cart-recovery'), $this->get_order_link_html(absint($cart['linked_order_id'] ?? 0))),
+				$this->build_meta_item(__('Order', 'woocommerce-cart-recovery'), $this->get_order_link_html(absint($cart['recovered_order_id'] ?? 0))),
+				$this->build_meta_item(__('Last error', 'woocommerce-cart-recovery'), $this->get_last_error_label($cart)),
+				$this->build_meta_item(__('Abandoned cart created', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['abandoned_at_gmt'] ?? ''))),
+				'order' === ($cart['primary_source'] ?? '') ? $this->build_meta_item(__('Order date', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['created_at_gmt'] ?? ''))) : null,
+				$this->build_meta_item(__('Last update', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['updated_at_gmt'] ?? ''))),
+				! empty($cart['next_email_at_gmt']) ? $this->build_meta_item(__('Next email', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) $cart['next_email_at_gmt'])) : null,
+				'' !== (string) ($cart['closed_reason'] ?? '') ? $this->build_meta_item(__('Closed because', 'woocommerce-cart-recovery'), $this->get_closed_reason_label((string) $cart['closed_reason'])) : null,
 			)
 		);
 
@@ -395,7 +400,7 @@ final class WCCR_Abandoned_Carts_Page
 			<form method="post" class="wccr-delete-form">
 				<?php wp_nonce_field('wccr_delete_cart_' . absint($cart['id']), 'wccr_delete_nonce'); ?>
 				<input type="hidden" name="wccr_delete_cart_id" value="<?php echo esc_attr(absint($cart['id'])); ?>">
-				<button type="submit" class="button button-link-delete"><?php esc_html_e('Delete', 'vfwoo_woocommerce-cart-recovery'); ?></button>
+				<button type="submit" class="button button-link-delete"><?php esc_html_e('Delete', 'woocommerce-cart-recovery'); ?></button>
 			</form>
 		</div>
 	<?php
@@ -411,7 +416,7 @@ final class WCCR_Abandoned_Carts_Page
 	?>
 		<div class="wccr-email-steps-toggle">
 			<button type="button" class="button button-secondary wccr-email-toggle" data-target="wccr-email-steps-<?php echo esc_attr(absint($cart['id'])); ?>" aria-expanded="false">
-				<?php esc_html_e('View email details', 'vfwoo_woocommerce-cart-recovery'); ?>
+				<?php esc_html_e('View email details', 'woocommerce-cart-recovery'); ?>
 			</button>
 		</div>
 	<?php
@@ -445,7 +450,7 @@ final class WCCR_Abandoned_Carts_Page
 		$items = $this->get_email_step_items($cart, $step, $log);
 	?>
 		<div class="wccr-email-step-card">
-			<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'vfwoo_woocommerce-cart-recovery'), $step)); ?></div>
+			<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?></div>
 			<?php if (! empty($items)) : ?>
 				<div class="wccr-email-step-card__meta">
 					<?php foreach (array_values($items) as $index => $item) : ?>
@@ -482,12 +487,12 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_sort_options(): array
 	{
 		return array(
-			'recent'    => __('Most recent', 'vfwoo_woocommerce-cart-recovery'),
-			'oldest'    => __('Oldest first', 'vfwoo_woocommerce-cart-recovery'),
-			'abandoned' => __('Abandoned date', 'vfwoo_woocommerce-cart-recovery'),
-			'email'     => __('Email A-Z', 'vfwoo_woocommerce-cart-recovery'),
-			'status'    => __('Status', 'vfwoo_woocommerce-cart-recovery'),
-			'purchased' => __('Purchased first', 'vfwoo_woocommerce-cart-recovery'),
+			'recent'    => __('Most recent', 'woocommerce-cart-recovery'),
+			'oldest'    => __('Oldest first', 'woocommerce-cart-recovery'),
+			'abandoned' => __('Abandoned date', 'woocommerce-cart-recovery'),
+			'email'     => __('Email A-Z', 'woocommerce-cart-recovery'),
+			'status'    => __('Status', 'woocommerce-cart-recovery'),
+			'purchased' => __('Purchased first', 'woocommerce-cart-recovery'),
 		);
 	}
 
@@ -499,8 +504,8 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_view_options(): array
 	{
 		return array(
-			'grid' => __('Tarjetas', 'vfwoo_woocommerce-cart-recovery'),
-			'list' => __('Lista', 'vfwoo_woocommerce-cart-recovery'),
+			'grid' => __('Cards', 'woocommerce-cart-recovery'),
+			'list' => __('List', 'woocommerce-cart-recovery'),
 		);
 	}
 
@@ -573,7 +578,23 @@ final class WCCR_Abandoned_Carts_Page
 			return $name;
 		}
 
-		return ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'vfwoo_woocommerce-cart-recovery');
+		return ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'woocommerce-cart-recovery');
+	}
+
+	/**
+	 * Return a translated reason for closed cases.
+	 */
+	private function get_closed_reason_label(string $reason): string
+	{
+		$labels = array(
+			'purchased'        => __('Bought before abandoning', 'woocommerce-cart-recovery'),
+			'partial_purchase' => __('Bought part of the cart', 'woocommerce-cart-recovery'),
+			'unsubscribed'     => __('Customer unsubscribed', 'woocommerce-cart-recovery'),
+			'send_failed'      => __('Email could not be sent (3 attempts)', 'woocommerce-cart-recovery'),
+			'not_recoverable'  => __('Cart cannot be recovered', 'woocommerce-cart-recovery'),
+		);
+
+		return $labels[$reason] ?? $reason;
 	}
 
 	/**
@@ -582,10 +603,11 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_status_label(string $status): string
 	{
 		$labels = array(
-			'active'    => __('Active', 'vfwoo_woocommerce-cart-recovery'),
-			'abandoned' => __('Abandoned', 'vfwoo_woocommerce-cart-recovery'),
-			'clicked'   => __('Clicked', 'vfwoo_woocommerce-cart-recovery'),
-			'recovered' => __('Recovered', 'vfwoo_woocommerce-cart-recovery'),
+			'active'    => __('Active', 'woocommerce-cart-recovery'),
+			'abandoned' => __('Abandoned', 'woocommerce-cart-recovery'),
+			'clicked'   => __('Clicked', 'woocommerce-cart-recovery'),
+			'recovered' => __('Recovered', 'woocommerce-cart-recovery'),
+			'closed'    => __('Closed', 'woocommerce-cart-recovery'),
 		);
 
 		return $labels[$status] ?? $status;
@@ -600,8 +622,8 @@ final class WCCR_Abandoned_Carts_Page
 	{
 		$source = (string) ($cart['primary_source'] ?? 'cart');
 		$labels = array(
-			'cart'  => __('Cart', 'vfwoo_woocommerce-cart-recovery'),
-			'order' => __('Order', 'vfwoo_woocommerce-cart-recovery'),
+			'cart'  => __('Cart', 'woocommerce-cart-recovery'),
+			'order' => __('Order', 'woocommerce-cart-recovery'),
 		);
 
 		return $labels[$source] ?? $source;
@@ -617,10 +639,10 @@ final class WCCR_Abandoned_Carts_Page
 		$source = (string) ($cart['primary_source'] ?? 'cart');
 
 		if ('order' === $source) {
-			return __('Imported', 'vfwoo_woocommerce-cart-recovery');
+			return __('Imported', 'woocommerce-cart-recovery');
 		}
 
-		return __('Captured', 'vfwoo_woocommerce-cart-recovery');
+		return __('Captured', 'woocommerce-cart-recovery');
 	}
 
 	/**
@@ -668,7 +690,7 @@ final class WCCR_Abandoned_Carts_Page
 		return sprintf(
 			'<button type="button" class="button button-secondary wccr-copy-url" data-url="%s">%s</button>',
 			esc_attr($recovery_url),
-			esc_html__('Copy URL', 'vfwoo_woocommerce-cart-recovery')
+			esc_html__('Copy URL', 'woocommerce-cart-recovery')
 		);
 	}
 
@@ -680,17 +702,17 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_step_clicked_label(array $cart, int $step, array $log): string
 	{
 		if (! empty($log['clicked_at_gmt'])) {
-			return __('Yes', 'vfwoo_woocommerce-cart-recovery');
+			return __('Yes', 'woocommerce-cart-recovery');
 		}
 
 		$clicked_step = absint($cart['clicked_step'] ?? 0);
 		if ($clicked_step < 1) {
-			return __('No', 'vfwoo_woocommerce-cart-recovery');
+			return __('No', 'woocommerce-cart-recovery');
 		}
 
 		return $clicked_step === $step
-			? __('Yes', 'vfwoo_woocommerce-cart-recovery')
-			: __('No', 'vfwoo_woocommerce-cart-recovery');
+			? __('Yes', 'woocommerce-cart-recovery')
+			: __('No', 'woocommerce-cart-recovery');
 	}
 
 	/**
@@ -706,14 +728,14 @@ final class WCCR_Abandoned_Carts_Page
 		$is_sent = ! empty($log);
 
 		$items[] = array(
-			'label' => __('Sent', 'vfwoo_woocommerce-cart-recovery'),
-			'value' => $is_sent ? __('Yes', 'vfwoo_woocommerce-cart-recovery') : __('No', 'vfwoo_woocommerce-cart-recovery'),
+			'label' => __('Sent', 'woocommerce-cart-recovery'),
+			'value' => $is_sent ? __('Yes', 'woocommerce-cart-recovery') : __('No', 'woocommerce-cart-recovery'),
 		);
 
 		$sent_at = $this->email_eligibility_service->format_gmt_for_display((string) ($log['sent_at_gmt'] ?? ''));
 		if ('-' !== $sent_at) {
 			$items[] = array(
-				'label' => __('Sent at', 'vfwoo_woocommerce-cart-recovery'),
+				'label' => __('Sent at', 'woocommerce-cart-recovery'),
 				'value' => $sent_at,
 			);
 		}
@@ -721,18 +743,18 @@ final class WCCR_Abandoned_Carts_Page
 		$coupon_code = (string) ($log['coupon_code'] ?? '');
 		if ('' !== $coupon_code) {
 			$items[] = array(
-				'label' => __('Coupon', 'vfwoo_woocommerce-cart-recovery'),
+				'label' => __('Coupon', 'woocommerce-cart-recovery'),
 				'value' => $coupon_code,
 			);
 		}
 
 		$items[] = array(
-			'label' => __('Clicked', 'vfwoo_woocommerce-cart-recovery'),
+			'label' => __('Clicked', 'woocommerce-cart-recovery'),
 			'value' => $this->get_step_clicked_label($cart, $step, $log),
 		);
 
 		$items[] = array(
-			'label' => __('Resolved', 'vfwoo_woocommerce-cart-recovery'),
+			'label' => __('Resolved', 'woocommerce-cart-recovery'),
 			'value' => $this->get_step_resolved_label($cart, $step),
 			'value_class' => $this->is_resolved_step($cart, $step) ? 'wccr-email-step-card__value wccr-status-badge wccr-status-badge--recovered' : 'wccr-email-step-card__value',
 		);
@@ -759,7 +781,7 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_step_resolved_label(array $cart, int $step): string
 	{
 		if (! $this->is_resolved_step($cart, $step)) {
-			return __('No', 'vfwoo_woocommerce-cart-recovery');
+			return __('No', 'woocommerce-cart-recovery');
 		}
 
 		$total    = isset($cart['recovered_total']) && '' !== (string) $cart['recovered_total']
@@ -770,7 +792,7 @@ final class WCCR_Abandoned_Carts_Page
 
 		return sprintf(
 			/* translators: %s: recovered amount. */
-			__('Yes (%s)', 'vfwoo_woocommerce-cart-recovery'),
+			__('Yes (%s)', 'woocommerce-cart-recovery'),
 			$formatted
 		);
 	}
@@ -798,23 +820,5 @@ final class WCCR_Abandoned_Carts_Page
 		);
 
 		return trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(html_entity_decode($formatted, ENT_QUOTES, 'UTF-8'))));
-	}
-
-	/**
-	 * Delete a linked WooCommerce order only if it belongs to this plugin and is still unpaid.
-	 */
-	private function delete_plugin_owned_order(int $order_id): bool
-	{
-		$order = $order_id ? wc_get_order($order_id) : null;
-		if (! $order || ! in_array($order->get_status(), array('pending', 'failed'), true)) {
-			return false;
-		}
-
-		if (1 !== absint($order->get_meta('_wccr_managed_unpaid_order', true))) {
-			return false;
-		}
-
-		$order->delete(true);
-		return true;
 	}
 }

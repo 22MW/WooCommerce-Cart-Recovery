@@ -44,16 +44,22 @@ Captura desde hooks nativos de WooCommerce:
 
 - `woocommerce_cart_updated`
 - `woocommerce_checkout_update_order_review`
+- `woocommerce_after_checkout_form`: carga un script mínimo (`classic-email-capture.js`) que envía el email una vez, cuando cambia el campo `billing_email`.
+
+El script se carga cuando el formulario clásico se imprime, esté en la página de checkout configurada en WooCommerce o no (shortcode, widget de Elementor u otro maquetador). Un checkout de terceros que no lance `woocommerce_after_checkout_form` no cargaría el script.
+
+El envío va por AJAX (`wccr_capture_checkout_contact`), con nonce y un límite de 10 peticiones por minuto y sesión (filtro `wccr_capture_rate_limit`).
 
 Con esto el plugin puede guardar email, nombre, contenido y total cuando el cliente ya interactúa con el checkout o el carrito.
 
 ### Checkout Blocks
 
-Captura desde hooks y eventos del Store API:
+Sin JavaScript propio. WooCommerce ya envía el email al Store API, y el plugin lo recoge en el servidor con:
 
 - `woocommerce_store_api_cart_update_customer_from_request`
 - `woocommerce_store_api_checkout_update_order_from_request`
-- AJAX propio para capturar email/nombre cuanto antes en Blocks
+
+Si un tema rompe ese flujo, el filtro `wccr_blocks_js_fallback` activa un script de respaldo (`blocks-checkout-capture.js`) en el checkout de bloques.
 
 Además enlaza pedidos creados desde Blocks usando:
 
@@ -204,7 +210,7 @@ Además, el plugin incluye catálogos para:
 - `es_ES`
 - `en_US`
 - `de_DE`
-- `ca_ES`
+- `ca`
 
 ## Cómo marca una compra recuperada
 
@@ -265,6 +271,7 @@ El plugin sigue un enfoque WordPress/WooCommerce:
   - estado, origen, pedido enlazado y detalle por email
   - detalle de emails plegable por carrito
   - acciones manuales para ejecutar cola/importación
+  - los avisos (por ejemplo, «carrito borrado») salen bajo la cabecera del plugin, no dentro del panel de documentación, y no reaparecen al recargar la página
 
 - `Settings`
   - tiempos

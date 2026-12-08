@@ -94,52 +94,6 @@ final class WCCR_Cart_Repository
 	}
 
 	/**
-	 * Mark stale active carts as abandoned.
-	 */
-	public function mark_abandoned_older_than(int $minutes): int
-	{
-		global $wpdb;
-
-		$threshold = gmdate('Y-m-d H:i:s', time() - ($minutes * MINUTE_IN_SECONDS));
-		$now_gmt   = gmdate('Y-m-d H:i:s');
-
-		return (int) $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$this->table} SET status = 'abandoned', abandoned_at_gmt = %s, updated_at_gmt = %s WHERE status = 'active' AND email IS NOT NULL AND email != '' AND last_activity_gmt < %s",
-				$now_gmt,
-				$now_gmt,
-				$threshold
-			)
-		);
-	}
-
-	/**
-	 * Return abandoned carts ready for a concrete step.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	public function get_abandoned_ready_for_step(int $step, int $delay_minutes): array
-	{
-		global $wpdb;
-
-		$threshold = gmdate('Y-m-d H:i:s', time() - ($delay_minutes * MINUTE_IN_SECONDS));
-
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT c.* FROM {$this->table} c
-				LEFT JOIN {$wpdb->prefix}wccr_email_log l ON l.cart_id = c.id AND l.step = %d AND l.status = 'sent'
-				WHERE c.status IN ('abandoned', 'clicked') AND c.abandoned_at_gmt IS NOT NULL AND c.abandoned_at_gmt <= %s AND c.email IS NOT NULL AND c.email != '' AND l.id IS NULL
-				ORDER BY c.id ASC LIMIT 100",
-				$step,
-				$threshold
-			),
-			ARRAY_A
-		);
-
-		return $this->hydrate_rows_from_linked_orders($rows);
-	}
-
-	/**
 	 * Find a cart row by ID.
 	 *
 	 * @return array<string, mixed>|null
@@ -180,6 +134,8 @@ final class WCCR_Cart_Repository
 			array(
 				'status'           => 'recovered',
 				'recovered_at_gmt' => gmdate('Y-m-d H:i:s'),
+				'next_email_at_gmt' => null, // [TF 2026-11-27] caso recuperado: sin próxima hora
+				'sequence_done'     => 1,
 				'updated_at_gmt'   => gmdate('Y-m-d H:i:s'),
 			),
 			array('id' => $id)
@@ -194,6 +150,8 @@ final class WCCR_Cart_Repository
 		$data = array(
 			'status'             => 'recovered',
 			'recovered_at_gmt'   => gmdate('Y-m-d H:i:s'),
+			'next_email_at_gmt'  => null, // [TF 2026-11-27] caso recuperado: sin próxima hora
+			'sequence_done'      => 1,
 			'recovered_order_id' => $order_id,
 			'updated_at_gmt'     => gmdate('Y-m-d H:i:s'),
 		);
@@ -250,6 +208,8 @@ final class WCCR_Cart_Repository
 			array(
 				'status'             => 'recovered',
 				'recovered_at_gmt'   => gmdate('Y-m-d H:i:s'),
+				'next_email_at_gmt'  => null, // [TF 2026-11-27] caso recuperado: sin próxima hora
+				'sequence_done'      => 1,
 				'recovered_order_id' => $order_id,
 				'updated_at_gmt'     => gmdate('Y-m-d H:i:s'),
 			),
@@ -283,43 +243,42 @@ final class WCCR_Cart_Repository
 	}
 
 	/**
-	 * Delete rows older than the retention threshold.
-	 */
-	public function delete_old_rows(int $days): int
-	{
-		global $wpdb;
-
-		$threshold = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
-		return (int) $wpdb->query($wpdb->prepare("DELETE FROM {$this->table} WHERE updated_at_gmt < %s", $threshold));
-	}
-
-	/**
-	 * Return recovery rows older than the retention threshold.
+	 * Return one batch of recovery rows older than the retention threshold.
+	 *
+	 * Only the columns the cleanup needs, without decrypting or loading the linked order.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function get_rows_older_than(int $days): array
+	public function get_rows_older_than(int $days, int $limit): array
 	{
 		global $wpdb;
 
 		$threshold = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
 		$rows      = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$this->table} WHERE updated_at_gmt < %s ORDER BY id ASC",
-				$threshold
+				"SELECT id, status, clicked_at_gmt, cart_total, recovered_total, linked_order_id FROM {$this->table} WHERE updated_at_gmt < %s ORDER BY updated_at_gmt ASC, id ASC LIMIT %d",
+				$threshold,
+				$limit
 			),
 			ARRAY_A
 		);
 
-		return $this->hydrate_rows_from_linked_orders($rows);
+		return is_array($rows) ? $rows : array();
 	}
 
 	/**
 	 * Delete rows with missing email.
+	 *
+	 * Linked WooCommerce orders are never deleted: they are only flagged so the unpaid order sync does not import them again.
 	 */
 	public function delete_rows_without_email(): int
 	{
 		global $wpdb;
+
+		$order_ids = $wpdb->get_col("SELECT linked_order_id FROM {$this->table} WHERE (email IS NULL OR email = '') AND linked_order_id > 0");
+		foreach ((array) $order_ids as $order_id) {
+			WCCR_Pending_Order_Detector::block_reimport(absint($order_id));
+		}
 
 		return (int) $wpdb->query("DELETE FROM {$this->table} WHERE email IS NULL OR email = ''");
 	}
@@ -337,33 +296,20 @@ final class WCCR_Cart_Repository
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$this->table} WHERE status IN ('abandoned','clicked','recovered') ORDER BY {$order_by} LIMIT %d",
+				"SELECT * FROM {$this->table} WHERE status IN ('abandoned','clicked','recovered','closed') ORDER BY {$order_by} LIMIT %d",
 				$limit
 			),
 			ARRAY_A
 		);
 
-		return $this->hydrate_rows_from_linked_orders($rows);
-	}
+		$rows = $this->hydrate_rows_from_linked_orders($rows);
 
-	/**
-	 * Return abandoned carts for queue processing.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	public function get_abandoned_carts(int $limit = 200): array
-	{
-		global $wpdb;
+		// The stored email is encrypted, so SQL cannot order by it: sort the listed cases once readable.
+		if ('email' === $sort) {
+			usort($rows, static fn(array $a, array $b): int => strcasecmp((string) ($a['email'] ?? ''), (string) ($b['email'] ?? '')));
+		}
 
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM {$this->table} WHERE status IN ('abandoned', 'clicked') AND email IS NOT NULL AND email != '' ORDER BY abandoned_at_gmt ASC LIMIT %d",
-				$limit
-			),
-			ARRAY_A
-		);
-
-		return $this->hydrate_rows_from_linked_orders($rows);
+		return $rows;
 	}
 
 	/**
@@ -404,7 +350,7 @@ final class WCCR_Cart_Repository
 		global $wpdb;
 
 		$rows = $wpdb->get_results(
-			"SELECT id, email_hash, cart_hash, status, recovered_order_id, updated_at_gmt
+			"SELECT id, email_hash, cart_hash, status, recovered_order_id, linked_order_id, updated_at_gmt
 			FROM {$this->table}
 			WHERE status IN ('abandoned','clicked','recovered')
 			AND email_hash != ''
@@ -423,6 +369,234 @@ final class WCCR_Cart_Repository
 		}
 
 		return $deleted;
+	}
+
+	/**
+	 * Return IDs of active carts idle for longer than the threshold.
+	 *
+	 * @return int[]
+	 */
+	public function get_ids_to_abandon(int $minutes, int $limit = 500): array
+	{
+		global $wpdb;
+
+		$threshold = gmdate('Y-m-d H:i:s', time() - ($minutes * MINUTE_IN_SECONDS));
+		$ids       = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT id FROM {$this->table} WHERE status = 'active' AND email IS NOT NULL AND email != '' AND last_activity_gmt < %s ORDER BY id ASC LIMIT %d",
+				$threshold,
+				$limit
+			)
+		);
+
+		return array_map('absint', is_array($ids) ? $ids : array());
+	}
+
+	/**
+	 * Mark the given active carts as abandoned now.
+	 *
+	 * @param int[] $ids Cart IDs.
+	 */
+	public function mark_ids_abandoned(array $ids): int
+	{
+		global $wpdb;
+
+		$ids = array_values(array_filter(array_map('absint', $ids)));
+		if (empty($ids)) {
+			return 0;
+		}
+
+		$now          = gmdate('Y-m-d H:i:s');
+		$placeholders = implode(',', array_fill(0, count($ids), '%d'));
+
+		return (int) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$this->table} SET status = 'abandoned', abandoned_at_gmt = %s, updated_at_gmt = %s, sequence_done = 0, next_email_at_gmt = NULL WHERE status = 'active' AND id IN ({$placeholders})",
+				array_merge(array($now, $now), $ids)
+			)
+		);
+	}
+
+	/**
+	 * Return open cases that have no email scheduled yet (or whose action looks lost).
+	 *
+	 * @return int[]
+	 */
+	public function get_ids_needing_schedule(int $limit = 200): array
+	{
+		global $wpdb;
+
+		$stale = gmdate('Y-m-d H:i:s', time() - HOUR_IN_SECONDS);
+		$ids   = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT id FROM {$this->table} WHERE status IN ('abandoned','clicked') AND sequence_done = 0 AND (next_email_at_gmt IS NULL OR next_email_at_gmt < %s) ORDER BY id ASC LIMIT %d",
+				$stale,
+				$limit
+			)
+		);
+
+		return array_map('absint', is_array($ids) ? $ids : array());
+	}
+
+	/**
+	 * Return open cases whose next email is already due.
+	 *
+	 * @return int[]
+	 */
+	public function get_due_ids(int $limit = 50): array
+	{
+		global $wpdb;
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT id FROM {$this->table} WHERE status IN ('abandoned','clicked') AND sequence_done = 0 AND next_email_at_gmt IS NOT NULL AND next_email_at_gmt <= %s ORDER BY next_email_at_gmt ASC LIMIT %d",
+				gmdate('Y-m-d H:i:s'),
+				$limit
+			)
+		);
+
+		return array_map('absint', is_array($ids) ? $ids : array());
+	}
+
+	/**
+	 * Store when the next email of a case is due (null = nothing scheduled).
+	 */
+	public function set_next_email_at(int $id, ?int $timestamp): void
+	{
+		$this->update_status(
+			array('next_email_at_gmt' => $timestamp ? gmdate('Y-m-d H:i:s', $timestamp) : null),
+			array('id' => $id)
+		);
+	}
+
+	/**
+	 * Mark that a case has no more emails to send.
+	 */
+	public function mark_sequence_done(int $id): void
+	{
+		$this->update_status(
+			array(
+				'sequence_done'     => 1,
+				'next_email_at_gmt' => null,
+				'updated_at_gmt'    => gmdate('Y-m-d H:i:s'),
+			),
+			array('id' => $id)
+		);
+	}
+
+	/**
+	 * Close a case for good with a reason (partial_purchase, unsubscribed, send_failed, not_recoverable).
+	 */
+	public function close_case(int $id, string $reason): void
+	{
+		$this->update_status(
+			array(
+				'status'            => 'closed',
+				'closed_reason'     => sanitize_key($reason),
+				'sequence_done'     => 1,
+				'final_reminder'    => 0,
+				'next_email_at_gmt' => null,
+				'updated_at_gmt'    => gmdate('Y-m-d H:i:s'),
+			),
+			array('id' => $id)
+		);
+
+		do_action('wccr_case_closed', $id, $reason);
+	}
+
+	/**
+	 * Keep only the lines still pending after a partial purchase and flag one final reminder.
+	 *
+	 * @param array<int, array<string, mixed>> $lines Remaining lines.
+	 */
+	public function set_pending_lines_for_final_reminder(int $id, array $lines, float $remaining_total): void
+	{
+		$this->update_status(
+			array(
+				'pending_lines'  => (string) wp_json_encode(array_values($lines)),
+				'cart_total'     => $remaining_total,
+				'final_reminder' => 1,
+				'sequence_done'  => 0,
+				'updated_at_gmt' => gmdate('Y-m-d H:i:s'),
+			),
+			array('id' => $id)
+		);
+	}
+
+	/**
+	 * Return open cases (active, abandoned or clicked) of one customer.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function find_open_cases_for_customer(string $email, int $user_id): array
+	{
+		global $wpdb;
+
+		$email_hash = self::compute_email_hash($email);
+		if ('' === $email_hash && ! $user_id) {
+			return array();
+		}
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$this->table} WHERE status IN ('active','abandoned','clicked') AND ((email_hash != '' AND email_hash = %s) OR (%d > 0 AND user_id = %d)) ORDER BY id ASC LIMIT 20",
+				$email_hash,
+				$user_id,
+				$user_id
+			),
+			ARRAY_A
+		);
+
+		return $this->hydrate_rows_from_linked_orders(is_array($rows) ? $rows : array());
+	}
+
+	/**
+	 * Close every open case of one email hash (unsubscribe).
+	 */
+	public function close_open_cases_by_email_hash(string $email_hash, string $reason): int
+	{
+		global $wpdb;
+
+		if ('' === $email_hash) {
+			return 0;
+		}
+
+		$ids = $wpdb->get_col(
+			$wpdb->prepare("SELECT id FROM {$this->table} WHERE email_hash = %s AND status IN ('active','abandoned','clicked')", $email_hash)
+		);
+
+		foreach ((array) $ids as $id) {
+			$this->close_case(absint($id), $reason);
+		}
+
+		return count((array) $ids);
+	}
+
+	/**
+	 * Return all rows (any status) for one email hash, for privacy export/erase.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function find_all_by_email(string $email): array
+	{
+		global $wpdb;
+
+		$email_hash = self::compute_email_hash($email);
+		if ('' === $email_hash) {
+			return array();
+		}
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare("SELECT * FROM {$this->table} WHERE email_hash = %s ORDER BY id ASC LIMIT 500", $email_hash),
+			ARRAY_A
+		);
+
+		$rows = is_array($rows) ? $rows : array();
+		foreach ($rows as $index => $row) {
+			$rows[$index] = $this->decrypt_row($row);
+		}
+
+		return $rows;
 	}
 
 	/**
@@ -534,8 +708,8 @@ final class WCCR_Cart_Repository
 			'recent'    => 'id DESC',
 			'oldest'    => 'id ASC',
 			'abandoned' => 'abandoned_at_gmt DESC, id DESC',
-			'email'     => 'email ASC, id DESC',
-			'status'    => "FIELD(status, 'abandoned', 'clicked', 'recovered') ASC, id DESC",
+			'email'     => 'id DESC', // Sorted in PHP, see list_recovery_items().
+			'status'    => "FIELD(status, 'abandoned', 'clicked', 'recovered', 'closed') ASC, id DESC",
 			'purchased' => 'recovered_order_id DESC, id DESC',
 		);
 
@@ -593,6 +767,7 @@ final class WCCR_Cart_Repository
 
 		$deleted = 0;
 		foreach ($items as $item) {
+			WCCR_Pending_Order_Detector::block_reimport(absint($item['linked_order_id'] ?? 0));
 			$this->delete_by_id(absint($item['id']));
 			++$deleted;
 		}
@@ -971,6 +1146,35 @@ final class WCCR_Cart_Repository
 	 */
 	private function hydrate_row_from_linked_order(array $row): array
 	{
+		return $this->apply_pending_lines($this->hydrate_row_from_order_only($row));
+	}
+
+	/**
+	 * After a partial purchase only the still-pending lines are used for emails and restore.
+	 *
+	 * @param array<string, mixed> $row Recovery row.
+	 * @return array<string, mixed>
+	 */
+	private function apply_pending_lines(array $row): array
+	{
+		$pending = isset($row['pending_lines']) ? json_decode((string) $row['pending_lines'], true) : null;
+		if (! is_array($pending) || empty($pending)) {
+			return $row;
+		}
+
+		$row['cart_payload'] = (string) wp_json_encode($pending);
+		$row['cart_total']   = WCCR_Line_Snapshot::total($pending);
+		return $row;
+	}
+
+	/**
+	 * Replace row data with linked order data when available.
+	 *
+	 * @param array<string, mixed> $row Recovery row.
+	 * @return array<string, mixed>
+	 */
+	private function hydrate_row_from_order_only(array $row): array
+	{
 		$order_id = absint($row['linked_order_id'] ?? 0);
 		if (! $order_id) {
 			return $row;
@@ -1008,18 +1212,7 @@ final class WCCR_Cart_Repository
 	 */
 	private function get_order_payload(WC_Order $order): array
 	{
-		$items = array();
-
-		foreach ($order->get_items() as $item) {
-			$items[] = array(
-				'product_id'   => absint($item->get_product_id()),
-				'variation_id' => absint($item->get_variation_id()),
-				'quantity'     => absint($item->get_quantity()),
-				'cart_item'    => array(),
-			);
-		}
-
-		return $items;
+		return WCCR_Order_Snapshot_Builder::from_order($order);
 	}
 
 	/**
@@ -1110,9 +1303,11 @@ final class WCCR_Cart_Repository
 	/**
 	 * Encrypt PII in existing plaintext rows.
 	 *
-	 * Called during plugin activation to migrate legacy data.
+	 * Called by the versioned installer to migrate legacy data.
+	 *
+	 * @return int Number of rows encrypted in this batch (0 when nothing is left).
 	 */
-	public static function migrate_encrypt_pii(): void
+	public static function migrate_encrypt_pii(): int
 	{
 		global $wpdb;
 
@@ -1123,9 +1318,10 @@ final class WCCR_Cart_Repository
 		);
 
 		if (empty($rows)) {
-			return;
+			return 0;
 		}
 
+		$updated = 0;
 		foreach ($rows as $row) {
 			$plain_email = (string) $row['email'];
 			if (str_starts_with($plain_email, 'enc:')) {
@@ -1143,6 +1339,9 @@ final class WCCR_Cart_Repository
 			}
 
 			$wpdb->update($table, $update, array('id' => absint($row['id'])));
+			$updated++;
 		}
+
+		return $updated;
 	}
 }

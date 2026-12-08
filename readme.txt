@@ -2,9 +2,9 @@
 Contributors: 22mw
 Tags: woocommerce, abandoned cart, cart recovery, coupons
 Requires at least: 6.7
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.1.34
+Stable tag: 0.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ Features:
 * Tracks sent, clicked and resolved recovery steps.
 * Imports eligible pending and failed WooCommerce orders into the recovery flow.
 * Supports multilingual email subjects and bodies by locale.
-* Includes translation catalogs for `es_ES`, `en_US`, `de_DE` and `ca_ES`.
+* Includes translation catalogs for `es_ES`, `en_US`, `de_DE` and `ca`.
 * Lets you exclude products and taxonomy terms from recovery, including their WPML/Polylang translations.
 * Uses WooCommerce Action Scheduler for recurring recovery jobs.
 
@@ -54,6 +54,29 @@ Yes. If WPML or Polylang is active, the plugin shows separate email tabs by loca
 Yes. You can exclude individual products and taxonomy terms from Settings. Exclusions also expand to translated products and terms when WPML or Polylang is active.
 
 == Changelog ==
+
+= 0.2.7 =
+* Fixed: on a classic checkout (shortcode or Elementor widget) placed on a page other than the one set in WooCommerce, the script that saves the guest's email was not loaded, so the cart was not captured. It now loads with the printed checkout form.
+* Fixed: admin notices (for example "deleted") no longer appear inside the documentation panel, and the "deleted" notice no longer returns when the page is reloaded.
+* Fixed: an empty or 0 "Delete data after" field no longer deletes every case and log; it now means 90 days. Delays, abandonment time and coupon expiry have a minimum of 1.
+* Fixed: a failure inside the plugin during cart, checkout, payment, email links or coupon removal no longer breaks the request; it is logged under the `wccr` source in WooCommerce logs.
+* Fixed: a failed unsubscribe request now shows an error page instead of looking successful; the carts list no longer redirects after the page has started printing; archived revenue uses the amount paid.
+* Changed: the text domain is now `woocommerce-cart-recovery`. Custom translations made for the old domain are no longer picked up.
+* Changed: coupons of a closed or recovered case go to the trash if unused; the daily cleanup works in batches; the GitHub updater remembers failures for one hour.
+* Tested with WordPress 7.1 and WooCommerce 11.3.
+
+= 0.2.6 =
+* Fixed: the second reminder email was not scheduled on time.
+* Fixed: the automatic check of unpaid orders found none. It now picks up orders created from this update on; older ones are only imported with the manual button.
+* Fixed: already reviewed unpaid orders no longer prevent newer ones from being checked.
+* Fixed: an earlier purchase made the same day no longer stops an unpaid order from being imported.
+* The plugin never deletes, trashes, cancels or changes WooCommerce orders. Deleting a recovery item only flags its linked order so it is not imported again.
+* Finished and cancelled plugin actions are deleted right away; scheduled tasks start staggered.
+* Unsubscribe link now asks for confirmation and is shown in the customer's language.
+* Recovered carts no longer keep a next email date.
+* Emails include the one-click unsubscribe header (List-Unsubscribe-Post).
+* New: a settings notice can set the empty WooCommerce retention periods for pending, failed and cancelled orders to 30 days (WooCommerce then moves them to the trash). Nothing is activated on its own.
+* Spanish, Catalan, German and English translations completed.
 
 = 0.1.28 =
 * Updated translation catalogs.

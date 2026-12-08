@@ -1,532 +1,325 @@
-# WooCommerce Cart Recovery — Documentación Completa
+# WooCommerce Cart Recovery · Documentación (v0.2.7)
 
-**Versión:** 0.1.45  
-**Autor:** 22MW  
-**Licencia:** GPL-2.0-or-later  
-**Requiere WordPress:** 6.7+  
-**Requiere PHP:** 8.1+  
-**Requiere WooCommerce:** 9.0+
+Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
+
+Versión documentada: 0.2.7 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
 
 ---
 
-## Índice
+## Parte 1 · Cómo funciona
 
-1. [Qué hace](#qué-hace)
-2. [Qué no hace](#qué-no-hace)
-3. [Requisitos mínimos](#requisitos-mínimos)
-4. [Instalación](#instalación)
-5. [Configuración](#configuración)
-6. [Casos de uso rápidos](#casos-de-uso-rápidos)
-7. [Hooks y filtros](#hooks-y-filtros)
-8. [Compatibilidad](#compatibilidad)
-9. [FAQ](#faq)
-10. [Soporte](#soporte)
-11. [Changelog](#changelog)
+### 1.1 En una frase
 
----
+El plugin guarda el carrito de quien escribe su email en el checkout y no compra, le manda hasta 3 recordatorios con un enlace que le devuelve el carrito (con cupón opcional), y se detiene solo si el cliente compra.
 
-## Qué hace
+### 1.2 El recorrido de un carrito
 
-WooCommerce Cart Recovery captura carritos abandonados y pedidos impagados, y envía hasta 3 emails de recuperación secuenciales con enlaces firmados, cupones nativos de WooCommerce y plantillas con soporte multidivisa y multiidioma.
+1. **Captura.** El cliente añade productos y escribe su email en el checkout (o ya está logueado). El plugin guarda una copia ligera: email, nombre, idioma, y por cada línea el producto, la variación elegida, la cantidad y los datos extra (reservas, addons).
+2. **Abandono.** Si pasa el tiempo configurado sin actividad, el carrito pasa a **Abandoned**. Cada 15 minutos corre un detector que hace ese cambio.
+3. **Programación.** Al quedar abandonado, el plugin programa **una sola tarea** de WooCommerce para el siguiente email, a su hora exacta. Tras enviarlo, programa el siguiente. Nunca hay más de una pendiente por carrito.
+4. **Antes de cada envío**, el plugin comprueba si el cliente ya compró (ver 1.5).
+5. **Email.** Se crea el cupón (si el paso lo tiene), se genera el enlace firmado y se envía. Al pie lleva siempre un enlace para no recibir más.
+6. **Clic.** El enlace restaura el carrito (con talla, color y extras), aplica el cupón y lleva al checkout con el email ya relleno.
+7. **Fin.** El carrito acaba **Recovered** (compró), **Closed** (otro motivo) o simplemente sin más emails que enviar.
 
-**Flujo completo:**
+### 1.3 Estados de un carrito
 
-1. El cliente añade productos al carrito e introduce su email (checkout o Blocks).
-2. El plugin captura el carrito y lo guarda como `active`.
-3. Si el cliente no completa la compra en el tiempo configurado, el carrito pasa a `abandoned`.
-4. Se envían hasta 3 emails de recuperación con delays independientes por configuración.
-5. Cada email puede incluir un cupón de descuento generado automáticamente.
-6. El cliente hace clic en el enlace del email → el carrito se restaura exactamente como estaba.
-7. Si el cliente completa la compra, el carrito pasa a `recovered` y todos los enlaces e cupones se invalidan.
+| Estado | Qué significa |
+|---|---|
+| Active | Carrito capturado, el cliente sigue activo. Aún no se envía nada. |
+| Abandoned | Pasó el tiempo de abandono. Recibe la secuencia de emails. |
+| Clicked | El cliente pulsó un enlace de recuperación pero aún no ha comprado. Los siguientes emails siguen saliendo. |
+| Recovered | Compró (con o sin el enlace). Sus cupones sin usar van a la papelera. |
+| Closed | Cerrado sin recuperar. La ficha indica el motivo (ver tabla). |
 
-**Funciones incluidas:**
+**Motivos de cierre (Closed):**
 
-- Captura desde checkout clásico y WooCommerce Checkout Blocks.
-- Detección de abandono configurable (minutos de espera).
-- Importación de pedidos `pending` y `failed` de WooCommerce como carritos recuperables.
-- Generación de cupones nativos de WooCommerce por step (porcentaje, fijo o sin descuento).
-- Fecha de expiración del cupón configurable.
-- Enlace de recuperación firmado con token y expiración independiente.
-- Restauración del carrito al hacer clic: el cliente llega al checkout con el carrito completo.
-- Pre-relleno del campo `billing_email` en el checkout al recuperar.
-- Registro de qué step de email obtuvo el clic.
-- Marcado automático como recuperado al completar el pedido.
-- Revocación de todos los cupones generados al recuperar.
-- Exclusión de productos por ID o taxonomía (categorías, tags, etc.).
-- Compatibilidad con WPML y Polylang: expansión automática de exclusiones a traducciones.
-- Dashboard de estadísticas: abandonados, clicks, recuperados, ingresos recuperados, emails enviados.
-- Limpieza automática de datos antiguos configurable (días de retención).
-- Actualizaciones automáticas desde GitHub.
-- Soporte para WooCommerce Bookings (el booking ID efímero se regenera en la recuperación).
+| Motivo | Cuándo ocurre |
+|---|---|
+| Bought before abandoning | Compró antes de que el carrito se marcara como abandonado. |
+| Bought part of the cart | Compró una parte y ya se mandó el recordatorio final, o lo que falta vale poco. |
+| Customer unsubscribed | Pulsó el enlace de baja. |
+| Email could not be sent | Falló el envío 3 veces seguidas. |
+| Cart cannot be recovered | Reservado para carritos que no se pueden reconstruir. |
 
----
+### 1.4 Los 3 emails
 
-## Qué no hace
+- Cada email tiene su **retraso, cupón, asunto y texto**, y se puede activar o desactivar por separado.
+- El retraso se cuenta **desde el momento del abandono**, no desde el email anterior. Con los valores por defecto: email 1 a los 60 min, email 2 a las 24 h (1440 min) y email 3 a las 48 h (2880 min).
+- Si un email sale **tarde** (por ejemplo, porque las tareas programadas estuvieron paradas), el siguiente respeta la separación entre los dos retrasos contada desde ese envío, para que no lleguen seguidos. Se considera tarde a partir de 15 minutos (o de la mitad de la separación, si es más corta).
+- Si un email con descuento tiene un **importe mínimo** y el carrito no lo alcanza, **ese email no se envía** y la secuencia termina para ese carrito.
+- Cada idioma tiene su propia versión del texto (WPML o Polylang). El cliente recibe el email en el idioma con el que navegaba.
 
-- **No captura carritos sin email.** Si el cliente no ha introducido su email en el checkout, no se registra nada.
-- **No envía emails a clientes que han completado la compra.** Una vez `recovered`, el flujo se detiene. Tampoco se importan pedidos `pending` o `failed` de clientes que ya tienen una compra posterior en estado completado, en proceso o en espera.
-- **No gestiona SMS ni notificaciones push.** Solo email.
-- **No es compatible con WooCommerce Subscriptions** de forma nativa (no probado).
-- **No duplica carritos.** Si el cliente vuelve a añadir productos antes de que expire el intento activo, se actualiza la misma fila. En la importación de pedidos impagados, solo se crea una fila activa por email de cliente: si el mismo cliente tiene varios pedidos `failed` o `pending`, únicamente se importa el más antiguo elegible.
-- **No envía emails si el step está desactivado** o si el tipo de descuento está configurado pero no se puede generar el cupón.
-- **No modifica precios ni añade impuestos** durante la recuperación.
+### 1.5 Si el cliente compra
 
----
+El plugin mira los pedidos pagados (**Processing, Completed y On hold**). Los pedidos Pending, Failed y Cancelled nunca cuentan. Se identifica al cliente por usuario si está logueado y por email si es invitado.
 
-## Requisitos mínimos
+Hay dos controles: en cuanto un pedido pasa a pagado se cierran los carritos de ese cliente, y además se hace una consulta antes de cada email por si el pedido entró por otra vía (por ejemplo, creado a mano en el admin).
 
-| Requisito       | Versión mínima |
-| --------------- | -------------- |
-| WordPress       | 6.7            |
-| PHP             | 8.1            |
-| WooCommerce     | 9.0            |
-| MySQL / MariaDB | 5.7 / 10.3     |
+| Qué compró | Qué hace el plugin |
+|---|---|
+| **Todo** el carrito (mismo producto y variación, cantidad igual o mayor) | Carrito **Recovered**, sin más emails, cupones sin usar a la papelera. |
+| **Una parte** | Se descarta lo comprado. Si lo que queda vale **10 o más**, a las **24 h** sale **1 email final sin cupón** con lo que falta y el carrito se cierra. Si vale menos, se cierra sin email. |
+| **Otros productos** distintos | No cuenta: la secuencia sigue. |
+| Algo comprado **antes** del carrito | No cuenta. |
 
-**Opcionales (con compatibilidad explícita):**
+Un invitado que compra con **otro email** no se puede detectar. Es un límite conocido.
 
-- WPML
-- Polylang
-- WooCommerce Bookings
+### 1.6 La recuperación del carrito
 
----
+- El enlace va **firmado y caduca** (mismo plazo que el cupón). Un enlace manipulado o caducado no hace nada.
+- **No vacía** el carrito que el cliente ya tenga: suma lo que falta y no duplica si pulsa dos veces.
+- Cada línea vuelve con su **variación** (talla, color…) y sus **datos extra** (fecha de reserva, addons).
+- Si una línea no se puede añadir (producto borrado, sin stock, hueco de reserva ocupado), el resto se recupera y sale un **aviso con enlaces** a esos productos. El plugin nunca presenta como recuperado un carrito que no lo está.
+- Las reservas se crean de nuevo con la misma fecha; si ya no está libre, se trata como no disponible.
 
-## Instalación
+### 1.7 Pedidos impagados (pending y failed)
 
-### Desde el panel de WordPress
+- El plugin también trabaja con pedidos **Pending** y **Failed** de WooCommerce, a los que trata como carritos abandonados.
+- **Automático:** cada 15 minutos importa los que se crearon **después de instalar o actualizar a esta versión** (fecha guardada una sola vez; desactivar y reactivar no la mueve) y tienen más tiempo que el configurado como «abandonado».
+- **Manual:** el botón **Import unpaid orders** también revisa el histórico anterior (esos clientes pueden recibir emails: es una acción explícita). Un pedido que pasa a *Failed* se captura aunque sea antiguo.
+- Cada pedido revisado queda marcado con el dato interno `_wccr_reviewed`. Ninguna marca del plugin en un pedido (`_wccr_*`: revisado, importado, bloqueado, enlazado o compra comprobada) guarda el pedido: no cambia su estado, sus datos ni su fecha de modificación, ni avisa a otros plugins de un «pedido actualizado». La sincronización automática solo pide los no marcados, 50 por ronda del más antiguo al más nuevo. Un pedido demasiado reciente, o cuyo caso no se pudo guardar, no se marca. Un pedido omitido (por ejemplo, porque ese email ya tiene un caso abierto) no se vuelve a mirar solo; si pasa a *Failed* se intenta capturar igualmente.
+- **Import unpaid orders** (200 por pulsación, del más nuevo al más antiguo) deja fuera los ya importados y los bloqueados, empieza por los nunca revisados y, si le sobra cupo, repasa los revisados (útil tras cambiar las exclusiones).
+- Reglas: como mucho **1 caso por email**, se saltan los clientes que ya tienen una compra posterior pagada y los que contienen productos excluidos.
+- **El plugin nunca borra un pedido de WooCommerce**, ni lo manda a la papelera, ni lo cancela, ni le cambia el estado. Al borrar un carrito (botón **Delete**, **Bulk delete**, limpieza diaria o *Borrar datos personales*) se borra solo el caso del plugin; el pedido sigue en WooCommerce tal cual.
+- Al pedido de ese caso se le añade el dato interno `_wccr_import_blocked` para que ni la sincronización automática ni **Import unpaid orders** lo vuelvan a traer.
+- Para quitar los pedidos viejos sin pagar está la limpieza propia de WooCommerce; los ajustes del plugin permiten activarla (ver 2.5, **Activate 30 days**).
 
-1. Descargar el ZIP de la última release desde GitHub.
-2. Ir a **Plugins → Añadir nuevo → Subir plugin**.
-3. Seleccionar el ZIP y hacer clic en **Instalar ahora**.
-4. Activar el plugin.
-5. Al activar, el plugin crea automáticamente su tabla en la base de datos y programa las tareas recurrentes con WooCommerce Action Scheduler.
+### 1.8 Qué se guarda y qué privacidad tiene
 
-### Manual (FTP / SSH)
-
-1. Descomprimir el ZIP.
-2. Subir la carpeta `woocommerce-cart-recovery/` a `wp-content/plugins/`.
-3. Activar desde **Plugins → Plugins instalados**.
-
-### Actualizaciones automáticas
-
-El plugin incluye un actualizador propio via GitHub. Cuando hay una nueva versión disponible aparece la notificación estándar de WordPress en **Plugins → Plugins instalados**. Las actualizaciones se instalan igual que cualquier plugin del repositorio oficial.
+- Se guardan email, nombre, idioma, líneas del carrito y fechas. **Email y contenido del carrito van cifrados** en la base de datos.
+- No hay seguimiento externo ni se envían datos a terceros.
+- Se borran solos a los **90 días** (configurable).
+- Los clientes pueden pedir **exportar o borrar** sus datos desde las herramientas de privacidad de WordPress, y el plugin sugiere un texto para la política de privacidad.
+- La clave de cifrado deriva de las *salts* del `wp-config.php`. **Si se cambian las salts, los datos guardados dejan de poder leerse.**
+- **Baja:** el enlace del pie no da de baja con solo abrirlo (los antivirus de correo abren enlaces solos). Muestra una pregunta con un botón, en el idioma del cliente; la baja se hace al pulsar el botón o con la baja de un clic estándar de los gestores de correo (`List-Unsubscribe=One-Click`). Si la baja falla, se muestra una página que pide intentarlo otra vez y se responde con estado 500 (también en la baja de un clic); el fallo queda en el registro `wccr`.
 
 ---
 
-## Configuración
+## Parte 2 · Referencia de opciones
 
-Ir a **WooCommerce → Cart Recovery** en el menú lateral del admin.
+Ruta: **WooCommerce > Cart Recovery**. Dos pestañas: **Carts** (carritos y estadísticas) y **Settings** (ajustes).
 
-### Ajustes generales
+### 2.1 Ajustes generales
 
-| Campo                           | Descripción                                                                    | Valor por defecto |
-| ------------------------------- | ------------------------------------------------------------------------------ | ----------------- |
-| Minutos de espera para abandono | Tiempo desde la última actividad hasta marcar el carrito como abandonado       | 60                |
-| Días de retención de datos      | Los carritos más antiguos que este valor se eliminan en la limpieza automática | 90                |
-| Días de expiración del cupón    | Días de validez del cupón generado contados desde el envío del email           | 7                 |
-| Nombre del remitente            | Nombre que aparece en el campo "De:" del email                                 | Nombre del sitio  |
-| Productos excluidos             | Productos que, si están en el carrito, excluyen ese carrito del flujo          | —                 |
-| Términos excluidos              | Categorías, tags u otras taxonomías que excluyen el carrito                    | —                 |
+| Opción | Qué hace | Por defecto | Notas |
+|---|---|---|---|
+| **Mark cart as abandoned after (minutes)** | Minutos sin actividad para considerar abandonado un carrito. | 60 | Equivalencias: 2 h = 120 · 10 h = 600 · 1 día = 1440 · 10 días = 14400 · 30 días = 43200. También se usa como antigüedad mínima para importar pedidos impagados. |
+| **Delete data after (days)** | Días tras los que se borran carritos y registros antiguos. | 90 | Se ejecuta una vez al día, en tandas de 200 carritos y como mucho unos 20 segundos; lo que no quepa se borra al día siguiente. Los carritos con emails pendientes antiguos de más de este plazo se pierden. |
+| **Coupon expiry (days)** | Días de validez del cupón **y** del enlace de recuperación. | 7 | Pasado ese plazo, el enlace deja de funcionar. |
 
-### Emails (Steps 1, 2 y 3)
+**Mínimos:** 1 minuto para el abandono y para cada **Delay**, y 1 día para **Coupon expiry**: un campo vacío o por debajo se guarda con el mínimo. En **Delete data after**, vacío, no numérico o 0 son **90 días** y de 1 a 6 se guardan como **7**. Lo mismo se aplica a un valor así guardado por una versión anterior. **Discount amount** no baja de 0 y, en porcentaje, no pasa de 100.
 
-Cada step tiene configuración independiente:
+### 2.2 Exclusiones
 
-| Campo                    | Descripción                                                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Activado / Desactivado   | Switch para habilitar o deshabilitar el step                                                                                                       |
-| Minutos de espera        | Tiempo después del abandono para enviar este email                                                                                                 |
-| Tipo de descuento        | `Ninguno`, `Porcentaje` o `Fijo`                                                                                                                   |
-| Importe del descuento    | Valor del descuento (ignorado si tipo es `Ninguno`)                                                                                                |
-| Total mínimo del carrito | No enviar si el carrito es menor a este importe                                                                                                    |
-| Asunto                   | Asunto del email. Soporta variables                                                                                                                |
-| Cuerpo                   | Cuerpo del email. Soporta variables. El resto del email (tabla de productos, botón CTA, cupón si aplica) se añade automáticamente por la plantilla |
+Sirven para que ciertos productos nunca entren en el flujo.
 
-**Variables disponibles en asunto y cuerpo:**
+| Opción | Qué hace |
+|---|---|
+| **Excluded products** | Si un carrito o pedido impagado contiene alguno de estos productos, no se captura, no se importa y no recibe emails. |
+| **Excluded taxonomy terms** | Lo mismo, pero por categorías, etiquetas o cualquier término de producto. |
 
-| Variable          | Descripción                                           |
-| ----------------- | ----------------------------------------------------- |
-| `{customer_name}` | Nombre del cliente                                    |
-| `{site_name}`     | Nombre del sitio                                      |
-| `{cart_total}`    | Total del carrito                                     |
-| `{coupon_code}`   | Código del cupón generado (vacío si no hay descuento) |
-| `{coupon_label}`  | Etiqueta del descuento (ej. "10% off")                |
-| `{recovery_link}` | URL de recuperación                                   |
+- Se eligen con un buscador que va completando; cada elección queda como una etiqueta que se puede quitar.
+- Con **WPML o Polylang**, al elegir un producto o término se excluyen **también sus traducciones**.
+- Los cambios se guardan solos al añadir o quitar etiquetas.
 
-### Configuración por idioma (Multiidioma)
+### 2.3 Los tres emails (tarjetas «Email 1», «Email 2», «Email 3»)
 
-Si el sitio usa WPML o Polylang, cada step muestra pestañas por idioma. El asunto y cuerpo se pueden personalizar por idioma de forma independiente.
+| Opción | Qué hace | Por defecto |
+|---|---|---|
+| **Interruptor Enabled** | Activa o desactiva ese paso. Un paso desactivado no se envía. | Activado |
+| **Delay (minutes)** | Minutos tras el **abandono** en los que sale el email. | 60 · 1440 · 2880 |
+| **Discount type** | **None** (sin cupón), **Percentage** (porcentaje) o **Fixed cart discount** (importe fijo sobre el carrito). | None |
+| **Discount amount** | Importe del descuento (porcentaje o cantidad fija). | 0 |
+| **Minimum cart total** | Si el paso tiene descuento y el carrito vale menos, **no se envía ese email**. Sin descuento, no se aplica. | 0 |
 
-### Importar pedidos impagados
+**Cupones:** son de **un solo uso**, caducan según *Coupon expiry (days)*. Si el cliente compra, si se cierra el caso o si el envío falla, los que **no se han usado** van a la **papelera** (WordPress la vacía sola pasado un tiempo); un cupón ya usado en un pedido no se toca. El código tiene la forma `CartRecover-10P-XXXXXXXXXXXX` (P = porcentaje).
 
-Desde los ajustes hay un botón para importar manualmente los pedidos `pending` y `failed` existentes y añadirlos al flujo de recovery.
+### 2.4 Textos por idioma (pestañas de idioma)
 
-La sincronización automática (tarea recurrente) solo procesa pedidos creados **después** de activar el plugin. El botón manual cubre el histórico completo. En ambos casos se omiten pedidos cuyo cliente ya tiene una compra posterior completada, y se importa como máximo un pedido por email de cliente.
+Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto).
 
-Los carritos importados desde pedidos muestran en el panel dos fechas diferenciadas:
+**Variables disponibles:**
 
-- **Carrito abandonado creado** — fecha en que el carrito entró en el flujo de recovery (momento de la importación). Es el punto de partida para los delays de email.
-- **Fecha del pedido** — fecha original del pedido en WooCommerce (puede ser de años atrás). Solo informativa, no afecta al envío de emails.
+| Variable | Se sustituye por |
+|---|---|
+| `{customer_name}` | Nombre del cliente |
+| `{site_name}` | Nombre de la tienda |
+| `{recovery_link}` | Enlace que devuelve el carrito |
+| `{coupon_code}` | Código del cupón |
+| `{coupon_label}` | Texto del descuento, por ejemplo «10 % off» |
+| `{cart_total}` | Total del carrito |
+| `{unsubscribe_link}` | Enlace de baja (el pie con el enlace se añade siempre; esta variable es para colocarlo a mano en el texto) |
 
----
+- El botón **Reset to translated defaults** restaura los textos de ese idioma.
+- El email incluye **automáticamente** la tabla de productos (con imagen, variación, cantidad y total), el cupón si lo hay, el botón «Recover your cart» y el pie con el enlace de baja.
+- Si el asunto o el texto quedan vacíos tras sustituir las variables, el email no se envía y se registra el error.
 
-## Casos de uso rápidos
+### 2.5 Botones del panel
 
-### Caso 1: Recordatorio simple sin descuento
+| Botón | Dónde | Qué hace |
+|---|---|---|
+| **Run now** | Carts | Lanza a mano el detector, la sincronización de pedidos y los emails que ya tocan. Útil para pruebas. |
+| **Import unpaid orders** | Carts | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
+| **Activate 30 days** | Settings, en un aviso | Ver 2.5.1. |
+| **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. La lista muestra como máximo 100 casos; por email son los 100 más recientes, de la A a la Z. |
+| **Bulk delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
+| **Delete** | Carts, en cada ficha | Borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
+| **View / Hide email details** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
+| **Copy URL** | Carts, en cada paso | Copia el enlace de recuperación de ese email, para probarlo o enviarlo a mano. |
 
-- Step 1: 60 min, sin descuento, asunto "Olvidaste algo en tu carrito".
-- Step 2 y 3: desactivados.
+#### 2.5.1 Limpieza de pedidos viejos (WooCommerce)
 
-### Caso 2: Secuencia de 3 emails con descuento progresivo
+El aviso sale solo mientras esté vacío alguno de los plazos de *WooCommerce > Ajustes > Cuentas y privacidad* para pedidos **pendientes**, **fallidos** o **cancelados**. Con los tres puestos no aparece.
 
-- Step 1: 60 min, sin descuento — recordatorio neutro.
-- Step 2: 1440 min (24h), 5% de descuento — incentivo suave.
-- Step 3: 2880 min (48h), 10% de descuento — último intento.
+- **Activate 30 days** pide confirmación y pone 30 días **solo en los plazos vacíos**; los que ya tengan valor no se tocan. Nada se activa solo, ni al instalar ni al actualizar.
+- La limpieza la hace WooCommerce, una vez al día: manda a la papelera los pedidos en esos estados **creados** hace más del plazo, también los antiguos y los que no pasaron por el plugin. Un pedido cancelado a mano entra aunque antes se hubiera pagado. No afecta a pedidos en proceso, en espera, completados ni reembolsados.
+- La papelera se vacía sola pasados `EMPTY_TRASH_DAYS` días (30 por defecto): entonces el borrado es definitivo. Necesita que corran las tareas programadas (3.4).
+- Si `EMPTY_TRASH_DAYS` es 0 no hay botón: el aviso lo explica (la limpieza podría borrar definitivamente).
+- Para cambiar o quitar los plazos, el aviso enlaza a los ajustes de WooCommerce.
 
-### Caso 3: Solo clientes con carrito mínimo de 50€
+**Línea de plazos.** En *Settings* hay además una línea siempre visible con los tres plazos actuales, con el número y la unidad reales (días, semanas, meses o años) o **no period** si está vacío, y el enlace **Change** a los ajustes de WooCommerce. Solo lee; sigue visible cuando el aviso ya no aparece. En español: «Limpieza de pedidos de WooCommerce: Pendientes 30 días · fallidos 30 días · cancelados 30 días · Cambiar».
 
-- En cada step: `Total mínimo del carrito = 50`.
-- Carritos por debajo de ese importe no recibirán emails.
+### 2.6 La ficha de cada carrito
 
-### Caso 4: Excluir productos de una categoría concreta
+Muestra email y nombre, estado, origen (carrito o pedido), total, fecha de abandono, última actualización, **Next email** (hora del siguiente envío), motivo de cierre, pedido vinculado y el último error de envío.
 
-- En **Términos excluidos**, buscar y añadir la categoría.
-- Cualquier carrito que contenga un producto de esa categoría quedará fuera del flujo.
+### 2.7 Estadísticas
 
-### Caso 5: Sitio multiidioma con WPML
+Abandoned carts · Recovery clicks · Recovered carts · Recovery rate · Recovered revenue (lo realmente pagado, con descuentos) · Emails sent.
 
-- Configurar asunto y cuerpo por idioma en cada step.
-- El plugin selecciona automáticamente el texto en el idioma del cliente al enviar.
+### 2.8 Roles y permisos
 
----
+| Quién | Qué puede hacer |
+|---|---|
+| **Administrador / Gestor de la tienda** (permiso `manage_woocommerce`) | Ver carritos, cambiar ajustes, lanzar tareas, importar y borrar. |
+| **Otros roles** (editor, cliente, suscriptor…) | No ven el menú ni pueden usar el panel. |
+| **Cliente de la tienda** | Recibe los emails, usa el enlace de recuperación y el de baja, y puede pedir exportar o borrar sus datos. |
+| **Desarrollador** | Ajusta el comportamiento con los filtros de la parte 3.5, sin tocar el plugin. |
 
-## Hooks y filtros
+### 2.9 Requisitos
 
-### Filtros (apply_filters)
+WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Probado con WordPress 7.1 y WooCommerce 11.3. Compatible con HPOS y con el checkout de bloques. Multidioma con WPML o Polylang (opcional).
 
-#### `wccr_abandon_after_minutes`
+### 2.10 Documentación en el panel
 
-Modifica el tiempo de espera (en minutos) antes de marcar un carrito como abandonado.
+El botón **Read documentation** (en las dos pestañas) abre un panel lateral con los Markdown de la carpeta `docs/` del plugin (`includes/admin/class-documentation.php`).
 
-```php
-add_filter( 'wccr_abandon_after_minutes', function( $minutes ) {
-    return 90; // 1.5 horas
-} );
-```
-
----
-
-#### `wccr_cleanup_days`
-
-Modifica los días de retención antes de limpiar datos antiguos.
-
-```php
-add_filter( 'wccr_cleanup_days', function( $days ) {
-    return 180;
-} );
-```
-
----
-
-#### `wccr_email_eligibility`
-
-Permite bloquear el envío de un email a un carrito concreto. Devolver `false` cancela el envío.
-
-```php
-/**
- * @param bool  $eligible  Si el carrito es elegible para el envío.
- * @param array $cart      Datos del carrito.
- * @param array $settings  Configuración del plugin.
- */
-add_filter( 'wccr_email_eligibility', function( $eligible, $cart, $settings ) {
-    // Bloquear si el dominio es interno
-    if ( str_ends_with( $cart['email'] ?? '', '@miempresa.com' ) ) {
-        return false;
-    }
-    return $eligible;
-}, 10, 3 );
-```
+- **Idioma** según el del usuario en el admin: español y catalán leen `docs/`; el resto, `docs/en_US/` (y `docs/` si falta el archivo inglés).
+- **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*) y `preguntas.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
+- **Markdown admitido:** títulos `#` a `####`, párrafos, listas de un nivel (`-`, `*`, `1.`), tablas con fila `|---|`, `**negrita**`, `` `código` `` y enlaces (`otro.md`, `otro.md#titulo`, `#titulo`, `http(s)`). Lo demás, HTML incluido, se muestra como texto.
 
 ---
 
-#### `wccr_email_subject`
+## Parte 3 · Soporte
 
-Modifica el asunto del email antes de enviarlo.
+### 3.1 Antes de nada: ¿el plugin está funcionando?
 
-```php
-/**
- * @param string $subject       Asunto procesado.
- * @param array  $cart          Datos del carrito.
- * @param array  $step_settings Configuración del step.
- */
-add_filter( 'wccr_email_subject', function( $subject, $cart, $step_settings ) {
-    return '[OFERTA] ' . $subject;
-}, 10, 3 );
-```
+En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones programadas*), filtra por **`wccr`**:
 
----
+- Debe haber **3 acciones repetidas** (detectar abandonos, sincronizar pedidos, limpieza) y, por cada carrito con emails pendientes, **una** `wccr_send_step`.
+- Las tres repetidas no coinciden: el detector arranca al minuto de activar, la sincronización 7 minutos después y la limpieza a las 03:00 (hora de la web).
+- Las acciones del plugin **no se acumulan**: lo que se anula se borra (no queda «cancelado») y el detector borra en cada pasada (cada 15 min) todas las terminadas. Como mucho verás las terminadas de los últimos 15 minutos. El historial de envíos está en la ficha del carrito.
+- Si hay muchas acciones repetidas o ninguna, ver los casos de abajo.
 
-#### `wccr_email_content`
+### 3.2 Problemas frecuentes
 
-Modifica el HTML completo del email antes de enviarlo.
+| Síntoma | Causa probable | Qué hacer |
+|---|---|---|
+| **No se captura ningún carrito** | El cliente no escribió el email, el producto está excluido o el cliente se dio de baja. | Probar con otro email y un producto sin exclusiones. En el checkout de bloques, activar el script de respaldo con el filtro `wccr_blocks_js_fallback`. En un checkout clásico de terceros, el script de captura se carga con el hook `woocommerce_after_checkout_form`: si el maquetador no lo lanza, no se captura el email de un invitado. |
+| **Los carritos no pasan a «Abandoned»** | Falta tiempo o el cron de WordPress no corre (poco tráfico). | Pulsar **Run now**. Configurar un cron real (3.4). |
+| **Los emails salen tarde o no salen** | Las tareas de WooCommerce solo corren con visitas. | Cron real (3.4). Mirar en *Acciones programadas* si hay tareas **Pendientes** con fecha pasada. |
+| **El email nunca llega al cliente** | Problema del correo de la web (SPF, DKIM, SMTP). | Mirar el registro de emails. Probar con un plugin SMTP. En la ficha, **View email details** indica el error del envío. |
+| **Un paso no se envía** | Está desactivado, o tiene descuento y el carrito no llega al *Minimum cart total*. | Revisar la tarjeta de ese email. |
+| **Al pulsar el enlace no pasa nada** | Enlace caducado o manipulado, o carrito ya recuperado. | Reenviar con **Copy URL** desde una ficha vigente. |
+| **Vuelve el producto sin talla ni color** | Carrito guardado con una versión antigua (0.1.x). | Solo afecta a carritos viejos. Los nuevos guardan la variación. |
+| **Sale un aviso de producto no disponible** | El producto se borró, se agotó o el hueco de la reserva está ocupado. | Es normal; el cliente puede volver a elegirlo con el enlace del aviso. |
+| **Llegó un email a un cliente que ya había comprado** | Compró con otro email, o el pedido está en un estado que no cuenta (Pending, Failed). | Comprobar el estado del pedido. Con otro email, el plugin no lo puede detectar. |
+| **No salen emails de carritos antiguos** | Tras actualizar, los carritos abandonados hace más de 30 días se ignoran a propósito. | Es lo esperado. Se puede cambiar con el filtro `wccr_max_case_age_days`. |
+| **Muchas acciones `wccr` pendientes o repetidas** | Quedan restos de una versión anterior. | Actualizar a 0.2.x; al hacerlo se eliminan las tareas antiguas. |
+| **Datos ilegibles tras mover la web** | Cambiaron las *salts* del `wp-config.php`. | Restaurar las salts originales. Los datos cifrados con otras salts no se pueden recuperar. |
 
-```php
-/**
- * @param string $content       HTML del email.
- * @param array  $cart          Datos del carrito.
- * @param array  $step_settings Configuración del step.
- */
-add_filter( 'wccr_email_content', function( $content, $cart, $step_settings ) {
-    return $content . '<p>Texto adicional al pie.</p>';
-}, 10, 3 );
-```
+### 3.3 Qué pedir al cliente cuando abre una incidencia
 
----
+1. Versión del plugin, de WooCommerce, de WordPress y de PHP.
+2. Si el checkout es **clásico o de bloques**.
+3. Captura de **Acciones programadas** filtrando por `wccr`.
+4. Captura de la **ficha del carrito** afectado (con *View email details* desplegado).
+5. Si hay un error: las últimas líneas de `wp-content/debug.log` (con `WP_DEBUG_LOG` activado) y el registro `wccr` en *WooCommerce > Estado > Registros*. Un fallo del plugin en el carrito, el checkout, el pago, los enlaces de los emails o la retirada de cupones no corta la página: se anota ahí. La excepción es la baja de emails, que sí muestra un error para que el cliente lo intente de nuevo.
+6. Si usa **WPML/Polylang**, **reservas** u otros plugins que cambien el carrito o el checkout.
+7. ¿Se puede reproducir con un email y un producto nuevos?
 
-#### `wccr_email_headers`
+Nunca se piden contraseñas ni claves. Para revisar una incidencia basta con acceso de lectura al panel.
 
-Modifica las cabeceras del email (por defecto solo `Content-Type: text/html`).
+### 3.4 Cron real del servidor (recomendado)
 
-```php
-/**
- * @param array $headers       Cabeceras actuales.
- * @param array $cart          Datos del carrito.
- * @param int   $step          Número de step (1, 2 o 3).
- */
-add_filter( 'wccr_email_headers', function( $headers, $cart, $step ) {
-    $headers[] = 'Cc: copia@miempresa.com';
-    return $headers;
-}, 10, 3 );
-```
+Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para un horario exacto:
 
----
+1. En `wp-config.php`: `define('DISABLE_WP_CRON', true);`
+2. En el servidor, una tarea cada 5 minutos que lance las acciones programadas, por ejemplo con WP-CLI: `wp action-scheduler run`.
 
-#### `wccr_coupon_args`
+(Un cambio de servidor: se hace de uno en uno y comprobando que cada comando funciona antes de seguir.)
 
-Modifica los argumentos del cupón de WooCommerce antes de crearlo.
+### 3.5 Para desarrolladores: filtros y acciones
 
-```php
-/**
- * @param WC_Coupon $coupon        Objeto cupón.
- * @param array     $cart          Datos del carrito.
- * @param array     $step_settings Configuración del step.
- */
-add_filter( 'wccr_coupon_args', function( $coupon, $cart, $step_settings ) {
-    $coupon->set_minimum_amount( 30 ); // mínimo de compra para aplicar el cupón
-    return $coupon;
-}, 10, 3 );
-```
+**Filtros**
 
----
+| Filtro | Qué cambia | Por defecto |
+|---|---|---|
+| `wccr_abandon_after_minutes` | Minutos para abandonar | Ajuste |
+| `wccr_cleanup_days` | Días de retención | Ajuste |
+| `wccr_cleanup_time_limit` | Segundos que dedica cada limpieza a borrar carritos antiguos | 20 |
+| `wccr_partial_min_remaining` | Importe mínimo restante para mandar el recordatorio final | 10 |
+| `wccr_final_reminder_delay` | Espera del recordatorio final | 24 h |
+| `wccr_max_case_age_days` | Antigüedad máxima para empezar a enviar | 30 |
+| `wccr_action_retention_days` | Días que se conservan las acciones terminadas | 0 (se borran al momento) |
+| `wccr_capture_rate_limit` | Peticiones de captura por minuto y sesión | 10 |
+| `wccr_blocks_js_fallback` | `true` carga el script de captura en el checkout de bloques | `false` |
+| `wccr_detect_interval` / `wccr_sync_unpaid_interval` | Segundos entre ejecuciones del detector y de la sincronización | 900 |
+| `wccr_email_headers`, `wccr_email_subject`, `wccr_email_content` | Cabeceras, asunto y contenido del email | — |
+| `wccr_email_eligibility` | Decide si un email puede salir | — |
+| `wccr_coupon_args` | Propiedades del cupón antes de guardarlo | — |
+| `wccr_recovery_url` | URL de recuperación | — |
 
-#### `wccr_recovery_url`
+**Acciones:** `wccr_cart_marked_abandoned`, `wccr_carts_abandoned`, `wccr_before_recovery_email_send`, `wccr_after_recovery_email_send`, `wccr_cart_recovery_clicked`, `wccr_cart_recovered`, `wccr_cart_partially_purchased`, `wccr_case_closed`, `wccr_email_unsubscribed`, `wccr_coupon_generated`, `wccr_cleanup_completed`.
 
-Modifica la URL de recuperación generada.
+### 3.6 Actualizar desde 0.1.48
 
-```php
-/**
- * @param string $url      URL generada.
- * @param int    $cart_id  ID del carrito.
- * @param string $coupon   Código del cupón (puede estar vacío).
- * @param int    $step     Step que genera la URL.
- */
-add_filter( 'wccr_recovery_url', function( $url, $cart_id, $coupon, $step ) {
-    return $url; // modificar si se necesita un dominio o path personalizado
-}, 10, 4 );
-```
+- Los cambios en la base de datos se aplican en la primera visita al escritorio, en la primera tarea programada (cron) o con WP-CLI, nunca en una visita a la tienda y de una sola petición a la vez.
+- Las tareas antiguas (la cola de cada minuto) se eliminan.
+- Los carritos existentes siguen visibles; los que llevan más de 30 días abandonados no reciben emails.
+- Se recomienda copia de seguridad de la base de datos antes de actualizar.
 
----
+### 3.7 Límites conocidos
 
-### Acciones (do_action)
-
-#### `wccr_cart_marked_abandoned`
-
-Se dispara cuando un carrito pasa a estado `abandoned`.
-
-```php
-/**
- * @param int $count Número de carritos marcados en esta ejecución.
- */
-add_action( 'wccr_cart_marked_abandoned', function( $count ) {
-    // Notificar, registrar en log externo, etc.
-} );
-```
+- Un invitado que compra con **otro email** no se detecta.
+- Las reservas se reconstruyen con la misma fecha, pero **solo está probado con WooCommerce Bookings**; otros plugins de reservas necesitan pruebas.
+- Solo se compara por producto y variación; los descuentos y precios de la compra no se comparan.
+- Hasta 3 emails por carrito, más el recordatorio final tras una compra parcial.
+- **Import unpaid orders** repasa como mucho 200 pedidos ya revisados: si hay más, los más antiguos no se repasan.
 
 ---
 
-#### `wccr_cart_recovery_clicked`
+## Anexo · Capturas de pantalla
 
-Se dispara cuando un cliente hace clic en el enlace de recuperación.
+**Nota importante:** este documento va **sin capturas reales**. El plugin necesita una tienda WordPress en marcha para fotografiarse, y no se pudo montar una desde donde se ha escrito esto. En lugar de insertar imágenes inventadas, esta es la lista exacta de las que hacen falta y dónde van. Se pueden hacer en 15 minutos en un Local con datos de prueba, o dar la dirección del Local para que se capturen desde allí.
 
-```php
-/**
- * @param int $cart_id ID del carrito recuperado.
- */
-add_action( 'wccr_cart_recovery_clicked', function( $cart_id ) {
-    // Registrar el evento en analytics, CRM, etc.
-} );
-```
+Guardar en `docs/img/` con estos nombres:
 
----
-
-#### `wccr_cart_recovered`
-
-Se dispara cuando un carrito queda marcado como recuperado (pedido completado).
-
-```php
-/**
- * @param int $cart_id  ID del carrito.
- * @param int $order_id ID del pedido de WooCommerce.
- */
-add_action( 'wccr_cart_recovered', function( $cart_id, $order_id ) {
-    // Integración con CRM, informes externos, etc.
-}, 10, 2 );
-```
-
----
-
-#### `wccr_coupon_generated`
-
-Se dispara al generar un cupón para un carrito.
-
-```php
-/**
- * @param string $code          Código del cupón generado.
- * @param array  $cart          Datos del carrito.
- * @param array  $step_settings Configuración del step.
- */
-add_action( 'wccr_coupon_generated', function( $code, $cart, $step_settings ) {
-    // Registrar en CRM o sistema externo.
-}, 10, 3 );
-```
-
----
-
-#### `wccr_before_recovery_email_send`
-
-Se dispara justo antes de enviar el email de recuperación.
-
-```php
-/**
- * @param array  $cart    Datos del carrito.
- * @param int    $step    Número de step.
- * @param string $subject Asunto del email.
- */
-add_action( 'wccr_before_recovery_email_send', function( $cart, $step, $subject ) {
-    // Log, throttling personalizado, etc.
-}, 10, 3 );
-```
-
----
-
-#### `wccr_after_recovery_email_send`
-
-Se dispara justo después de enviar el email correctamente.
-
-```php
-/**
- * @param array  $cart    Datos del carrito.
- * @param int    $step    Número de step.
- * @param string $subject Asunto del email.
- */
-add_action( 'wccr_after_recovery_email_send', function( $cart, $step, $subject ) {
-    // Incrementar contador externo, notificar, etc.
-}, 10, 3 );
-```
-
----
-
-#### `wccr_cleanup_completed`
-
-Se dispara al finalizar la limpieza automática de datos.
-
-```php
-/**
- * @param int $days Días de retención usados en la limpieza.
- */
-add_action( 'wccr_cleanup_completed', function( $days ) {
-    // Registrar en log, notificar al administrador, etc.
-} );
-```
-
----
-
-## Compatibilidad
-
-### WPML / Polylang
-
-- Los textos de email se configuran por idioma en los ajustes del plugin.
-- Las exclusiones por producto o término se expanden automáticamente a todas las traducciones.
-- El plugin detecta el idioma del cliente al enviar y selecciona el texto correcto.
-
-### WooCommerce Checkout Blocks
-
-- Captura completamente soportada para el checkout basado en Blocks.
-- El email se captura en cuanto el cliente interactúa con el campo de email en Blocks.
-
-### WooCommerce Bookings
-
-- Al capturar el carrito se elimina el `_booking_id` efímero del payload.
-- Al restaurar el carrito, WooCommerce Bookings crea un booking nuevo automáticamente.
-- Los bookings en estado `in-cart` propios del plugin de Bookings no interfieren con el flujo de recovery.
-
----
-
-## FAQ
-
-**¿El plugin captura carritos de clientes no registrados?**  
-Sí, siempre que el cliente haya introducido su email en el checkout (aunque no haya completado la compra). No captura carritos sin email.
-
-**¿Se envían emails a clientes que ya compraron?**  
-No. En cuanto se detecta la conversión, el carrito pasa a `recovered` y el flujo se detiene. Los enlaces de recuperación ya enviados quedan invalidados.
-
-**¿Qué pasa si el cliente hace clic en el email pero no compra?**  
-El carrito pasa a estado `clicked`. Los emails de steps posteriores siguen enviándose ya que el carrito no está recuperado.
-
-**¿Se puede usar sin descuentos?**  
-Sí. El tipo de descuento por defecto es `Ninguno`. Si no hay descuento configurado, no se genera cupón y el email no muestra ninguna sección de descuento.
-
-**¿El cupón generado expira?**  
-Sí. La expiración se calcula desde el momento del envío del email, usando el valor configurado en "Días de expiración del cupón". El enlace de recuperación tiene su propia expiración independiente.
-
-**¿Qué ocurre si el cliente abre el email de recuperación desde un navegador/dispositivo diferente?**  
-El plugin fuerza la escritura de la sesión en base de datos y establece la cookie de sesión antes de redirigir. Esto permite que el carrito se restaure correctamente incluso en modo incógnito o en otro dispositivo.
-
-**¿Se puede instalar en una tienda con muchos pedidos sin problemas de rendimiento?**  
-Las tareas recurrentes usan WooCommerce Action Scheduler, que gestiona la cola de forma asíncrona. La limpieza automática evita la acumulación indefinida de datos. No se realizan queries pesadas en el frontoffice.
-
-**¿Qué base de datos crea el plugin?**  
-Una tabla: `{prefijo}wccr_carts`. Contiene todos los carritos capturados y sus estados.
-
-**¿Se puede desinstalar limpiamente?**  
-Al desactivar y eliminar el plugin, la tabla y las opciones del plugin se pueden limpiar. Revisar el comportamiento de desinstalación en `class-installer.php`.
-
-**¿Hay un log de emails enviados?**  
-Sí, el plugin mantiene un registro interno de qué emails se enviaron por carrito y paso, lo que evita el doble envío y permite mostrar estadísticas en el dashboard.
-
-**¿Funciona con caché de página?**  
-La captura del carrito y la restauración se realizan en contexto de usuario autenticado o con parámetros de URL firmados. No se almacena ningún dato sensible en caché de página.
-
-**¿Qué pasa si el cliente tiene el email del step 1 y hace clic, pero luego no compra? ¿Recibe el step 2?**  
-Sí. El plugin incluye los carritos en estado `clicked` en la cola de emails para los steps siguientes.
-
----
-
-## Soporte
-
-Para soporte, reportar bugs o solicitar funcionalidades:
-
-- **GitHub Issues:** Abrir un issue en el repositorio del plugin.
-- **Email:** Indicar en el issue de GitHub si prefieres contacto por email.
-
-Al reportar un bug incluir:
-
-1. Versión del plugin, WordPress, WooCommerce y PHP.
-2. Descripción del problema y pasos para reproducirlo.
-3. Logs de error relevantes (activar `WP_DEBUG_LOG` si es necesario).
-4. Si aplica: captura de pantalla o URL de la instalación de prueba.
-
----
-
-## Changelog
-
-Ver [CHANGELOG.md](./CHANGELOG.md) para el historial completo de cambios.
+| Archivo | Qué mostrar | Va en |
+|---|---|---|
+| `01-menu.png` | El menú *WooCommerce > Cart Recovery* | Parte 2 |
+| `02-lista-carritos.png` | Pestaña Carts con estadísticas y varias fichas (Abandoned, Clicked, Recovered, Closed) | 2.6, 2.7 |
+| `03-ficha-carrito.png` | Una ficha con «Next email» y los emails desplegados | 2.6 |
+| `04-ajustes-generales.png` | Los 3 campos generales | 2.1 |
+| `05-exclusiones.png` | Buscador de exclusiones con etiquetas | 2.2 |
+| `06-tarjetas-emails.png` | Las 3 tarjetas de email | 2.3 |
+| `07-textos-idioma.png` | Pestañas de idioma con asunto, texto y variables | 2.4 |
+| `08-botones-run-import.png` | Botones Run now e Import unpaid orders y su aviso de resultado | 2.5 |
+| `09-bulk-delete.png` | Modo de borrado múltiple | 2.5 |
+| `10-email-recibido.png` | Un email real con tabla de productos, cupón, botón y pie de baja | 1.2 |
+| `11-checkout-recuperado.png` | Checkout tras pulsar el enlace, con variaciones y cupón | 1.6 |
+| `12-aviso-no-disponible.png` | Aviso de producto no disponible con enlaces | 1.6 |
+| `13-acciones-wccr.png` | *Acciones programadas* filtrado por `wccr` | 3.1 |
+| `14-pagina-baja.png` | La página de confirmación de baja | 1.2 |
+| `15-privacidad.png` | *Exportar datos personales* con «Cart Recovery» | 1.8 |

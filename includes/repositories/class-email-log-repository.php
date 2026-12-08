@@ -37,6 +37,39 @@ final class WCCR_Email_Log_Repository
 	}
 
 	/**
+	 * Count failed attempts for one cart step (used to cap retries).
+	 */
+	public function count_failed_for_step(int $cart_id, int $step): int
+	{
+		global $wpdb;
+
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$this->table} WHERE cart_id = %d AND step = %d AND status = 'failed'",
+				$cart_id,
+				$step
+			)
+		);
+	}
+
+	/**
+	 * Return all log rows of one cart (privacy export).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function get_logs_for_cart(int $cart_id): array
+	{
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare("SELECT step, status, subject_snapshot, coupon_code, sent_at_gmt, clicked_at_gmt, created_at_gmt FROM {$this->table} WHERE cart_id = %d ORDER BY id ASC", $cart_id),
+			ARRAY_A
+		);
+
+		return is_array($rows) ? $rows : array();
+	}
+
+	/**
 	 * Insert a failed send log row.
 	 */
 	public function insert_failed(int $cart_id, int $step, string $locale, string $subject, string $error_message): void
@@ -98,6 +131,23 @@ final class WCCR_Email_Log_Repository
 		);
 
 		return array_map('absint', is_array($steps) ? $steps : array());
+	}
+
+	/**
+	 * Timestamp of the last email sent for a cart, or 0.
+	 */
+	public function get_last_sent_at_for_cart(int $cart_id): int
+	{
+		global $wpdb;
+
+		$sent_at = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT MAX(sent_at_gmt) FROM {$this->table} WHERE cart_id = %d AND status = 'sent'",
+				$cart_id
+			)
+		);
+
+		return is_string($sent_at) && '' !== $sent_at ? (int) strtotime($sent_at . ' UTC') : 0;
 	}
 
 	/**

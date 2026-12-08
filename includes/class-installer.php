@@ -4,12 +4,112 @@ defined('ABSPATH') || exit;
 final class WCCR_Installer
 {
 	/**
+	 * Database schema/data version. Bump it whenever tables or migrations change.
+	 */
+	public const DB_VERSION = '0.2.2';
+
+	private const UPGRADE_LOCK = 'wccr_db_upgrade';
+
+	/**
 	 * Run activation tasks: create tables and schedule recurring actions.
 	 */
 	public static function activate(): void
 	{
+		self::install();
+	}
+
+	/**
+	 * Run deactivation tasks: remove every scheduled plugin action.
+	 */
+	public static function deactivate(): void
+	{
+		WCCR_Action_Scheduler::unschedule_all_actions();
+	}
+
+	/**
+	 * Install or upgrade only when the stored DB version is older than the code.
+	 *
+	 * Reads one autoloaded option, so it adds no query to normal page loads. Tables and data
+	 * are only migrated from wp-admin, cron or WP-CLI (never on a shop request), one request
+	 * at a time.
+	 */
+	public static function maybe_upgrade(): void
+	{
+		// Not tied to DB_VERSION: stored on the first request after the code is deployed.
+		self::order_sync_cutoff();
+
+		if (! self::needs_upgrade((string) get_option('wccr_db_version', '0')) || ! self::is_background_or_admin_request()) {
+			return;
+		}
+
+		if (! class_exists('WP_Upgrader')) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
+
+		// WordPress core lock (atomic, unlike add_option); it expires if a migration dies halfway.
+		if (! WP_Upgrader::create_lock(self::UPGRADE_LOCK, 10 * MINUTE_IN_SECONDS)) {
+			return;
+		}
+
+		try {
+			// Another request may have finished the migration while this one was waiting.
+			wp_cache_delete('alloptions', 'options');
+			if (self::needs_upgrade((string) get_option('wccr_db_version', '0'))) {
+				self::install();
+			}
+		} finally {
+			WP_Upgrader::release_lock(self::UPGRADE_LOCK);
+		}
+	}
+
+	/**
+	 * Whether this request may run a migration: wp-admin (not AJAX, which the shop also uses),
+	 * cron or WP-CLI.
+	 */
+	private static function is_background_or_admin_request(): bool
+	{
+		if (wp_doing_cron() || (defined('WP_CLI') && WP_CLI)) {
+			return true;
+		}
+
+		return is_admin() && ! wp_doing_ajax();
+	}
+
+	/**
+	 * Timestamp from which the periodic unpaid order sync imports orders.
+	 *
+	 * Stored only once (first activation, or first request after updating) and never moved, so
+	 * orders created before it never get recovery emails from the periodic sync.
+	 */
+	public static function order_sync_cutoff(): int
+	{
+		$cutoff = (int) get_option('wccr_sync_orders_since', 0);
+		if ($cutoff > 0) {
+			return $cutoff;
+		}
+
+		$cutoff = time();
+		add_option('wccr_sync_orders_since', $cutoff, '', true);
+		return $cutoff;
+	}
+
+	/**
+	 * Return whether a stored DB version requires running the installer.
+	 */
+	public static function needs_upgrade(string $stored_version): bool
+	{
+		return version_compare($stored_version, self::DB_VERSION, '<');
+	}
+
+	/**
+	 * Create tables, run migrations, schedule actions and store the DB version.
+	 */
+	private static function install(): void
+	{
 		self::create_tables();
+		self::run_migrations();
 		WCCR_Action_Scheduler::ensure_recurring_actions();
+		update_option('wccr_db_version', self::DB_VERSION, true);
 	}
 
 	/**
@@ -63,13 +163,21 @@ final class WCCR_Installer
 				recovered_at_gmt DATETIME NULL,
 				recovered_order_id BIGINT UNSIGNED NULL,
 				recovered_total DECIMAL(18,4) NULL,
+				next_email_at_gmt DATETIME NULL,
+				sequence_done TINYINT(1) NOT NULL DEFAULT 0,
+				final_reminder TINYINT(1) NOT NULL DEFAULT 0,
+				closed_reason VARCHAR(30) NOT NULL DEFAULT '',
+				pending_lines LONGTEXT NULL,
 				created_at_gmt DATETIME NOT NULL,
 				updated_at_gmt DATETIME NOT NULL,
 				PRIMARY KEY (id),
 				KEY session_key (session_key),
 				KEY status_activity (status, last_activity_gmt),
+				KEY queue_state (status, sequence_done, next_email_at_gmt),
+				KEY user_id (user_id),
 				KEY email_hash (email_hash),
-				KEY linked_order_id (linked_order_id)
+				KEY linked_order_id (linked_order_id),
+				KEY updated_at_gmt (updated_at_gmt)
 			) {$charset_collate};"
 		);
 
@@ -112,11 +220,7 @@ final class WCCR_Installer
 
 		add_option('wccr_settings', WCCR_Settings_Repository::default_settings());
 		add_option('wccr_first_activated_at', gmdate('Y-m-d H:i:s'));
-		$wpdb->query($wpdb->prepare("UPDATE {$carts_table} SET status = %s, recovered_at_gmt = NULL WHERE status = %s AND (recovered_order_id IS NULL OR recovered_order_id = 0)", 'clicked', 'recovered'));
-
-		WCCR_Cart_Repository::migrate_encrypt_pii();
-
-		self::run_migrations();
+		self::order_sync_cutoff();
 	}
 
 	/**
@@ -129,6 +233,33 @@ final class WCCR_Installer
 		if (version_compare($current, '0.1.47', '<')) {
 			self::migrate_0147_fix_abandoned_at();
 			update_option('wccr_db_version', '0.1.47');
+		}
+
+		if (version_compare($current, '0.2.0', '<')) {
+			self::migrate_0200_one_off_fixes();
+		}
+
+		if (version_compare($current, '0.2.1', '<')) {
+			// Drop the old every-minute recurring actions; install() re-creates the new schedule.
+			WCCR_Action_Scheduler::unschedule_all_actions();
+		}
+	}
+
+	/**
+	 * One-off data fixes that used to run on every request before v0.2.0.
+	 */
+	private static function migrate_0200_one_off_fixes(): void
+	{
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'wccr_abandoned_carts';
+		$wpdb->query($wpdb->prepare("UPDATE {$table} SET status = %s, recovered_at_gmt = NULL WHERE status = %s AND (recovered_order_id IS NULL OR recovered_order_id = 0)", 'clicked', 'recovered'));
+
+		// Encrypt legacy plaintext PII in batches until nothing is left (bounded loop).
+		for ($i = 0; $i < 200; $i++) {
+			if (0 === WCCR_Cart_Repository::migrate_encrypt_pii()) {
+				break;
+			}
 		}
 	}
 
