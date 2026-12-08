@@ -8,6 +8,33 @@
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
 
+## Actualización 2026-12-08 · Arreglos de la revisión (H1, H2/P35, H4), sin commit
+
+- **H1:** `get_tracked_cases()` devuelve `null` si `get_results()` da `null` o `$wpdb->last_error` no está vacío; `WCCR_WC_Cart_Cleanup_Service` hace `break` (no borra nada en esa pasada) en clientes y en sesiones. Las otras consultas del flujo ya fallaban cerradas (lista vacía / `get_last_active` 0).
+- **H2 / P35:** los plazos de pedidos ya no se autoguardan ni viajan con el guardado general (`maybe_save()` y `ajax_save_settings()` no los escriben). Botón «Save periods» con formulario propio (`WCCR_Order_Cleanup_Settings::render_form()` tras el formulario general, `maybe_save_periods()` en `admin_init`, nonce `wccr_save_order_periods`); `admin.js` ignora cambios de campos con `form` distinto del general. Sin confirmación (P29).
+- **H4:** los tests de P30 ejecutan la clase real en un proceso hijo (`tests/fixtures/installer-real-settings.php`); el stub de `WCCR_Settings_Repository` solo se define si la real no está cargada.
+- Cadenas nuevas: «Save periods», «Order cleanup periods saved.» (.pot y 4 .po; `.mo` los compila el usuario). Tests 217/217.
+- Probado en Local (navegador): cambiar un plazo no lanza guardado; un cambio de otro ajuste sí guarda y deja el plazo como estaba; el botón guarda y muestra el aviso; opciones restauradas (30 días ×3). Sin probar: envío sin JS en navegador, rol sin `manage_woocommerce`, caída real de la BD.
+
+## Actualización 2026-12-08 · Plan 0.2.8, bloques 2 y 3 (P24 + P25) y ajuste visual, sin commit
+
+- **P24:** nueva `WCCR_Order_Cleanup_Settings` (`includes/admin/class-order-cleanup-settings.php`): tarjeta con los tres plazos (número + unidad) que lee/escribe las mismas opciones de WooCommerce (`WCCR_Order_Cleanup_Notice::OPTIONS`, ahora pública), saneadas con `wc_parse_relative_date_option()` (vacío/0 = `''`), `autoload=false`, solo los estados presentes en la petición. Guardado en `maybe_save()` y `ajax_save_settings()`; `admin.js` no cambia (envía el formulario entero). Sustituye a la línea resumen (P28): `render_summary()` y `get_period_label()` eliminados. Con `EMPTY_TRASH_DAYS=0` solo avisa (P29). El aviso con «Activar 30 días» se mantiene.
+- **P25:** `WCCR_WC_Carts_Repository` (SQL: usermeta, `woocommerce_sessions`, casos seguidos) y `WCCR_WC_Cart_Cleanup_Service`; tarea diaria `wccr_cleanup_wc_carts` (03:30) en `recurring_hooks()` y `uninstall.php`. Ajustes `wc_cart_cleanup_enabled` / `wc_cart_cleanup_days` en `wccr_settings` (`WCCR_Settings_Limits`: mínimo 7, vacío/0 = 30). Detalle en `DOCUMENTATION.md` 2.1.1.
+- **P30:** por defecto apagado (clave ausente en los ajustes guardados) y encendido solo en primera instalación: `WCCR_Installer::store_initial_settings()` usa `add_option('wccr_settings', new_install_settings())`; `add_option` solo escribe si no existe y todas las versiones anteriores crean esa opción al activarse.
+- **Ajuste visual:** `.wccr-pagination__info` pasa de `span` a `p` y hereda los 18px del framework (`.wccr-admin p`); medido en Local: 18px.
+- Cadenas nuevas (.pot y 4 .po; `.mo` los compila el usuario): 16 nuevas, 10 obsoletas retiradas (resumen de plazos). Tests 211/211.
+- Probado en Local (transacciones con rollback; opciones restauradas idénticas): guardado de los tres plazos por las dos vías, SQL real de P25 (clientes y sesiones, exclusiones, relectura), instalación nueva vs. actualización, programación de la tarea. Sin probar: red multisitio, volumen grande (EXPLAIN solo con las filas de Local), la tarea ejecutada por Action Scheduler a las 03:30 real, y los `.mo`.
+- Si WooCommerce manda a la papelera el pedido vinculado a un caso: el caso no cambia (verificado en Local con rollback). Sin arreglar (fuera de estos bloques).
+
+## Actualización 2026-12-08 · Plan 0.2.8, bloque 1 (P22 + P26 + P27), sin commit
+
+- El escritorio lista también los carritos `active` con la etiqueta «Waiting» («En espera»); sin contador propio, no suman a estadísticas; al ordenar por estado van al final.
+- La lista pagina (20 por página, `WCCR_Abandoned_Carts_Page::PER_PAGE`): `list_recovery_items($sort, $limit, $offset)` y `count_recovery_items()`. Orden por email: se lee toda la lista, se ordena en PHP y se corta.
+- Framework (`assets/css/admin.css`): `.wccr-status-badge--active` y componente `.wccr-pagination`.
+- Framework: componente `.wccr-field-pair` (label arriba; número de 88px y desplegable en la misma línea, se apilan si no caben), aprobado por el usuario el 2026-12-08 y usado en la tarjeta de plazos de pedidos (cada plazo es un `div`, no `p`). 218/218 tests.
+- Cadenas nuevas (.pot y 4 .po): «Waiting» (sustituye a «Active», sin uso), «Pages», «Page %1$d of %2$d (%3$d items)», «Previous», «Next». Los `.mo` los compila el usuario.
+- Tests 155/155 (`RecoveryListTest`). Probado en Local con filas `active` temporales (transacción con rollback): tarjeta y detalle de emails sin error, paginación y orden correctos. Versión sin cambiar.
+
 ## Actualización 2026-12-08 · Versión 0.2.7 publicada (release `v0.2.7` en GitHub)
 
 - Compatibilidad comprobada en el Local con WordPress 7.1.5 y WooCommerce 11.3.1: BD de Woo al día (`woocommerce_db_version` 11.3.1, sin candado `wc_installing`), tests 146/146, Plugin Check estático sin hallazgos nuevos propios de estas versiones, escritorio del plugin carga sin errores y `debug.log` sin avisos del plugin.

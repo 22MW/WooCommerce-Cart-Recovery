@@ -59,8 +59,74 @@ function wccr_test_reset(): void
 		'blocks_checkout'  => false,
 		'scripts'          => array(),
 		'localized'        => array(),
+		'settings'         => array(),
+		'audit'            => array(),
+		'user_meta'        => array(),
+		'blog_id'          => 1,
+		'multisite'        => false,
 	);
+	// Fake database: records every prepared query and returns what a test sets in 'wpdb'.
+	$GLOBALS['wpdb'] = new WCCR_Test_Wpdb();
 }
+
+/**
+ * Minimal $wpdb: prepare() substitutes %d, %s and %i like the real one (without the placeholder
+ * escaping), and every query is recorded in $queries. Tests set `rows` (results of get_results,
+ * a list of rows or a callable receiving the SQL), `var` (get_var) and `affected` (query).
+ */
+final class WCCR_Test_Wpdb
+{
+	public string $prefix     = 'wp_';
+	public string $usermeta   = 'wp_usermeta';
+	public string $users      = 'wp_users';
+	public string $options    = 'wp_options';
+	/** @var string[] */
+	public array $queries     = array();
+	/** @var array|callable|null Null makes get_results() fail like the real one (with last_error set by the test). */
+	public $rows              = array();
+	public $var               = 0;
+	public int $affected      = 0;
+	public string $last_error = '';
+
+	public function prepare(string $sql, ...$args): string
+	{
+		if (1 === count($args) && is_array($args[0])) {
+			$args = $args[0];
+		}
+		$i = 0;
+		return (string) preg_replace_callback('/%[dsi]/', function (array $m) use (&$i, $args): string {
+			$value = $args[$i++] ?? '';
+			return match ($m[0]) {
+				'%d'    => (string) (int) $value,
+				'%i'    => '`' . $value . '`',
+				default => "'" . addslashes((string) $value) . "'",
+			};
+		}, $sql);
+	}
+
+	public function get_results(string $sql, $output = OBJECT): ?array
+	{
+		$this->queries[] = $sql;
+		return is_callable($this->rows) ? ($this->rows)($sql) : $this->rows;
+	}
+
+	public function get_var(string $sql)
+	{
+		$this->queries[] = $sql;
+		return is_callable($this->var) ? ($this->var)($sql) : $this->var;
+	}
+
+	public function query(string $sql): int
+	{
+		$this->queries[] = $sql;
+		return $this->affected;
+	}
+}
+
+const OBJECT      = 'OBJECT';
+const ARRAY_A     = 'ARRAY_A';
+const WC_SESSION_CACHE_GROUP = 'wc_session_id';
+
 wccr_test_reset();
 
 /** Thrown by the wp_die() stub so tests can read the page that would be shown. */
@@ -188,6 +254,16 @@ function sanitize_title(string $title): string
 function home_url(string $path = ''): string
 {
 	return 'https://shop.test' . $path;
+}
+
+function get_current_user_id(): int
+{
+	return 0;
+}
+
+function sanitize_key($key): string
+{
+	return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key));
 }
 
 function add_query_arg(array $args, string $url): string
@@ -379,12 +455,53 @@ function add_settings_error(string $setting, string $code, string $message, stri
 	$GLOBALS['wccr_test']['settings_errors'][] = array($code, $message, $type);
 }
 
-// Same result as WooCommerce's function for the stored shapes used here.
+// Same result as WooCommerce's function: number to absint or '', unknown unit to days.
 function wc_parse_relative_date_option($raw_value): array
 {
 	$value           = array_merge(array('number' => '', 'unit' => 'days'), (array) $raw_value);
 	$value['number'] = ! empty($value['number']) ? absint($value['number']) : '';
+	if (! in_array($value['unit'], array('days', 'weeks', 'months', 'years'), true)) {
+		$value['unit'] = 'days';
+	}
 	return $value;
+}
+
+function selected($selected, $current = true, bool $display = true): string
+{
+	$result = (string) $selected === (string) $current ? " selected='selected'" : '';
+	if ($display) {
+		echo $result;
+	}
+	return $result;
+}
+
+function checked($checked, $current = true, bool $display = true): string
+{
+	$result = (string) $checked === (string) $current ? " checked='checked'" : '';
+	if ($display) {
+		echo $result;
+	}
+	return $result;
+}
+
+function is_multisite(): bool
+{
+	return $GLOBALS['wccr_test']['multisite'];
+}
+
+function get_current_blog_id(): int
+{
+	return $GLOBALS['wccr_test']['blog_id'];
+}
+
+/** User meta by [user_id][key]; deleting returns false when the meta does not exist. */
+function delete_user_meta(int $user_id, string $key): bool
+{
+	if (! isset($GLOBALS['wccr_test']['user_meta'][$user_id][$key])) {
+		return false;
+	}
+	unset($GLOBALS['wccr_test']['user_meta'][$user_id][$key]);
+	return true;
 }
 
 function wc_get_order_status_name(string $status): string
@@ -687,6 +804,8 @@ final class WCCR_Plugin_Locale_Switcher
 		$GLOBALS['wccr_test']['locale'] = $locale;
 		return true;
 	}
+
+	public static function restore_previous_locale(): void {}
 }
 
 final class WCCR_Cart_Repository
@@ -826,17 +945,37 @@ final class WCCR_Stats_Repository
 	}
 }
 
+// A test that needs the real class (see tests/fixtures/installer-real-settings.php) loads it before
+// this file; every other test gets this stand-in, which does not need WordPress.
+if (! class_exists('WCCR_Settings_Repository', false)) {
 final class WCCR_Settings_Repository
 {
 	/** @return array<string, mixed> */
 	public function get(): array
 	{
-		return array('cleanup_days' => 90, 'abandon_after_minutes' => 60);
+		return array_merge(array('cleanup_days' => 90, 'abandon_after_minutes' => 60), $GLOBALS['wccr_test']['settings']);
 	}
+
+	/** Same shape as the real defaults for the keys the tests care about (the real class needs WordPress). */
+	public static function default_settings(): array
+	{
+		return array('cleanup_days' => 90, 'wc_cart_cleanup_enabled' => 0, 'wc_cart_cleanup_days' => 30);
+	}
+
+	public static function new_install_settings(): array
+	{
+		return array_merge(self::default_settings(), array('wc_cart_cleanup_enabled' => 1));
+	}
+}
 }
 
 final class WCCR_Audit_Logger
 {
+	public function log(string $action, string $object_type, int $object_id, array $extra = array()): void
+	{
+		$GLOBALS['wccr_test']['audit'][] = array($action, $object_type, $object_id, $extra);
+	}
+
 	public function delete_older_than(int $days): int
 	{
 		return 0;

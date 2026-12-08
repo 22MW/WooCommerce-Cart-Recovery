@@ -258,8 +258,8 @@ msgid "Cart cannot be recovered"
 msgstr "El carrito no se puede recuperar"
 
 #: includes/admin/class-abandoned-carts-page.php:599
-msgid "Active"
-msgstr "Activo"
+msgid "Waiting"
+msgstr "En espera"
 
 #: includes/admin/class-abandoned-carts-page.php:600
 msgid "Abandoned"
@@ -501,61 +501,6 @@ msgstr "Activar 30 días"
 #: includes/admin/class-order-cleanup-notice.php:98
 msgid "Change the periods in WooCommerce"
 msgstr "Cambiar los plazos en WooCommerce"
-
-#. translators: %s: retention period of pending orders, e.g. "30 days"
-#: includes/admin/class-order-cleanup-notice.php:117
-msgid "Pending %s"
-msgstr "Pendientes %s"
-
-#. translators: %s: retention period of failed orders, e.g. "30 days"
-#: includes/admin/class-order-cleanup-notice.php:119
-msgid "failed %s"
-msgstr "fallidos %s"
-
-#. translators: %s: retention period of cancelled orders, e.g. "30 days"
-#: includes/admin/class-order-cleanup-notice.php:121
-msgid "cancelled %s"
-msgstr "cancelados %s"
-
-#: includes/admin/class-order-cleanup-notice.php:131
-msgid "WooCommerce order cleanup:"
-msgstr "Limpieza de pedidos de WooCommerce:"
-
-#: includes/admin/class-order-cleanup-notice.php:133
-msgid "Change"
-msgstr "Cambiar"
-
-#: includes/admin/class-order-cleanup-notice.php:146
-msgid "no period"
-msgstr "sin plazo"
-
-#. translators: %d: number of weeks
-#: includes/admin/class-order-cleanup-notice.php:151
-msgid "%d week"
-msgid_plural "%d weeks"
-msgstr[0] "%d semana"
-msgstr[1] "%d semanas"
-
-#. translators: %d: number of months
-#: includes/admin/class-order-cleanup-notice.php:153
-msgid "%d month"
-msgid_plural "%d months"
-msgstr[0] "%d mes"
-msgstr[1] "%d meses"
-
-#. translators: %d: number of years
-#: includes/admin/class-order-cleanup-notice.php:155
-msgid "%d year"
-msgid_plural "%d years"
-msgstr[0] "%d año"
-msgstr[1] "%d años"
-
-#. translators: %d: number of days
-#: includes/admin/class-order-cleanup-notice.php:157
-msgid "%d day"
-msgid_plural "%d days"
-msgstr[0] "%d día"
-msgstr[1] "%d días"
 
 #: includes/admin/class-settings-page.php:42
 msgid "WooCommerce Cart Recovery settings."
@@ -896,3 +841,95 @@ msgstr "Has recibido este recordatorio porque empezaste un pedido en nuestra tie
 #: templates/emails/base-email.php:98
 msgid "Do not send me more reminders"
 msgstr "No quiero recibir más recordatorios"
+
+#: includes/admin/class-abandoned-carts-page.php
+msgid "Pages"
+msgstr "Páginas"
+
+#: includes/admin/class-abandoned-carts-page.php
+#. translators: 1: current page, 2: total pages, 3: total items
+#, php-format
+msgid "Page %1$d of %2$d (%3$d items)"
+msgstr "Página %1$d de %2$d (%3$d elementos)"
+
+#: includes/admin/class-abandoned-carts-page.php
+msgid "Previous"
+msgstr "Anterior"
+
+#: includes/admin/class-abandoned-carts-page.php
+msgid "Next"
+msgstr "Siguiente"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "WooCommerce order cleanup periods"
+msgstr "Plazos de limpieza de pedidos de WooCommerce"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off."
+msgstr "WooCommerce, no este plugin, manda a la papelera una vez al día los pedidos de cada estado creados hace más del plazo indicado. Incluye pedidos antiguos y pedidos que este plugin nunca gestionó. Deja un plazo vacío para desactivar esa limpieza."
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Pending orders"
+msgstr "Pedidos pendientes"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Failed orders"
+msgstr "Pedidos fallidos"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Cancelled orders"
+msgstr "Pedidos cancelados"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Day(s)"
+msgstr "Día(s)"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Week(s)"
+msgstr "Semana(s)"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Month(s)"
+msgstr "Mes(es)"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Year(s)"
+msgstr "Año(s)"
+
+#: includes/admin/class-order-cleanup-settings.php
+#. translators: %s: order status, e.g. "Pending orders"
+#, php-format
+msgid "Unit of the period for: %s"
+msgstr "Unidad del plazo de: %s"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass."
+msgstr "Son los mismos plazos que en WooCommerce > Ajustes > Cuentas y privacidad: cambiarlos aquí los cambia allí. Bajar un plazo puede mandar a la papelera muchos pedidos existentes en la siguiente pasada."
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently."
+msgstr "La papelera está desactivada en esta web (EMPTY_TRASH_DAYS es 0): WooCommerce borraría estos pedidos definitivamente."
+
+#: includes/admin/class-settings-page.php
+msgid "Delete WooCommerce carts without activity"
+msgstr "Borrar carritos de WooCommerce sin actividad"
+
+#: includes/admin/class-settings-page.php
+msgid "Delete after (days without activity)"
+msgstr "Borrar tras (días sin actividad)"
+
+#: includes/admin/class-settings-page.php
+msgid "Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days."
+msgstr "Una vez al día, vacía el carrito que WooCommerce guarda de los clientes con cuenta que no han estado activos en ese número de días, y borra las sesiones de invitado caducadas hace más de ese número de días. Nunca toca los carritos que sigue este plugin (en espera, abandonados o en la secuencia de emails), ni los pedidos ni los clientes. Los clientes sin fecha de última actividad se omiten. Mínimo 7 días."
+
+#: includes/admin/class-settings-page.php
+msgid "On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site."
+msgstr "En una red multisitio la última actividad de un cliente es común a todas las webs, y esta limpieza solo afecta a la web actual."
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Save periods"
+msgstr "Guardar plazos"
+
+#: includes/admin/class-order-cleanup-settings.php
+msgid "Order cleanup periods saved."
+msgstr "Plazos de limpieza de pedidos guardados."

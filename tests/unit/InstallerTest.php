@@ -70,4 +70,55 @@ final class InstallerTest extends TestCase
 	{
 		$this->assertFalse(WCCR_Installer::needs_upgrade('9.9.9'));
 	}
+
+	// P30: the WooCommerce carts cleanup starts on in a new installation and stays off in an update.
+	// These tests run the REAL WCCR_Settings_Repository and WCCR_Installer in a child process
+	// (tests/fixtures/installer-real-settings.php): the unit suite loads a stub of the repository.
+
+	/** @return array{stored:array<string,mixed>,has_key:bool,read:array{enabled:int,days:int}} */
+	private function run_real(string $scenario): array
+	{
+		$command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(dirname(__DIR__) . '/fixtures/installer-real-settings.php') . ' ' . escapeshellarg($scenario) . ' 2>&1';
+		$output  = (string) shell_exec($command);
+		$data    = json_decode($output, true);
+
+		$this->assertIsArray($data, 'The child process must print JSON, got: ' . $output);
+
+		return $data;
+	}
+
+	public function test_a_new_installation_starts_with_the_wc_carts_cleanup_on(): void
+	{
+		$result = $this->run_real('new');
+
+		$this->assertSame(1, $result['stored']['wc_cart_cleanup_enabled']);
+		$this->assertSame(30, $result['stored']['wc_cart_cleanup_days']);
+		$this->assertSame(array('enabled' => 1, 'days' => 30), $result['read']);
+	}
+
+	public function test_an_update_keeps_the_saved_settings_and_reads_the_cleanup_as_off(): void
+	{
+		$result = $this->run_real('update');
+
+		// Settings saved by 0.2.7 or earlier have no key for the new cleanup: nothing is added.
+		$this->assertSame(array('cleanup_days' => 120, 'abandon_after_minutes' => 30), $result['stored']);
+		$this->assertFalse($result['has_key']);
+		$this->assertSame(array('enabled' => 0, 'days' => 30), $result['read']);
+	}
+
+	public function test_activating_again_keeps_what_the_user_chose(): void
+	{
+		$result = $this->run_real('reactivate');
+
+		$this->assertSame(array('wc_cart_cleanup_enabled' => 0, 'wc_cart_cleanup_days' => 45), $result['stored']);
+		$this->assertSame(array('enabled' => 0, 'days' => 45), $result['read']);
+	}
+
+	public function test_install_stores_the_initial_settings(): void
+	{
+		$installer = (string) file_get_contents(dirname(__DIR__, 2) . '/includes/class-installer.php');
+
+		$this->assertStringContainsString("add_option('wccr_settings', WCCR_Settings_Repository::new_install_settings())", $installer);
+		$this->assertStringContainsString('self::store_initial_settings();', $installer);
+	}
 }

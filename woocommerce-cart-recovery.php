@@ -45,6 +45,7 @@ require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-settings-repository.
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-cart-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-email-log-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-stats-repository.php';
+require_once WCCR_PLUGIN_DIR . 'includes/repositories/class-wc-carts-repository.php';
 require_once WCCR_PLUGIN_DIR . 'includes/snapshot/class-line-snapshot.php';
 require_once WCCR_PLUGIN_DIR . 'includes/snapshot/class-order-snapshot-builder.php';
 require_once WCCR_PLUGIN_DIR . 'includes/purchase/class-partial-purchase-rule.php';
@@ -63,6 +64,7 @@ require_once WCCR_PLUGIN_DIR . 'includes/domain/class-email-scheduler.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-recovery-service.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-audit-logger.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-cleanup-service.php';
+require_once WCCR_PLUGIN_DIR . 'includes/domain/class-wc-cart-cleanup-service.php';
 require_once WCCR_PLUGIN_DIR . 'includes/domain/class-stats-service.php';
 require_once WCCR_PLUGIN_DIR . 'includes/scheduling/class-recovery-scheduler.php';
 require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-classic-checkout-capture-adapter.php';
@@ -71,6 +73,7 @@ require_once WCCR_PLUGIN_DIR . 'includes/checkout/class-checkout-capture-coordin
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-admin-menu.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-settings-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-notice.php';
+require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-settings.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-documentation.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-abandoned-carts-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-stats-page.php';

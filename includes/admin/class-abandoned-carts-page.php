@@ -6,6 +6,11 @@ defined('ABSPATH') || exit;
  */
 final class WCCR_Abandoned_Carts_Page
 {
+	/**
+	 * Cards per page in the dashboard list.
+	 */
+	public const PER_PAGE = 20;
+
 	public function __construct(
 		private WCCR_Cart_Repository $cart_repository,
 		private WCCR_Email_Log_Repository $email_log_repository,
@@ -55,7 +60,10 @@ final class WCCR_Abandoned_Carts_Page
 
 		$sort     = $this->get_current_sort();
 		$view     = $this->get_current_view();
-		$carts    = $this->cart_repository->list_recovery_items($sort);
+		$total    = $this->cart_repository->count_recovery_items();
+		$pages    = max(1, (int) ceil($total / self::PER_PAGE));
+		$paged    = min($this->get_current_page(), $pages);
+		$carts    = $this->cart_repository->list_recovery_items($sort, self::PER_PAGE, ($paged - 1) * self::PER_PAGE);
 		$settings = $this->settings_repository->get();
 		$stats    = $this->stats_service->get_stats();
 
@@ -69,6 +77,7 @@ final class WCCR_Abandoned_Carts_Page
 		</form>
 		<?php $this->render_toolbar($sort, $view); ?>
 		<?php $this->render_cards_grid($carts, $settings, $view); ?>
+		<?php $this->render_pagination($paged, $pages, $total); ?>
 	<?php
 	}
 
@@ -471,6 +480,38 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
+	 * Render the page navigation under the list (hidden with a single page).
+	 */
+	private function render_pagination(int $paged, int $pages, int $total): void
+	{
+		if ($pages < 2) {
+			return;
+		}
+
+	?>
+		<nav class="wccr-pagination" aria-label="<?php esc_attr_e('Pages', 'woocommerce-cart-recovery'); ?>">
+			<p class="wccr-pagination__info">
+				<?php echo esc_html(sprintf( /* translators: 1: current page, 2: total pages, 3: total items */ __('Page %1$d of %2$d (%3$d items)', 'woocommerce-cart-recovery'), $paged, $pages, $total)); ?>
+			</p>
+			<?php if ($paged > 1) : ?>
+				<a class="button button-secondary wccr-pagination__link" href="<?php echo esc_url($this->get_dashboard_url(array('paged' => $paged - 1))); ?>"><?php esc_html_e('Previous', 'woocommerce-cart-recovery'); ?></a>
+			<?php endif; ?>
+			<?php if ($paged < $pages) : ?>
+				<a class="button button-secondary wccr-pagination__link" href="<?php echo esc_url($this->get_dashboard_url(array('paged' => $paged + 1))); ?>"><?php esc_html_e('Next', 'woocommerce-cart-recovery'); ?></a>
+			<?php endif; ?>
+		</nav>
+	<?php
+	}
+
+	/**
+	 * Get the current page number from the request (1 or more).
+	 */
+	private function get_current_page(): int
+	{
+		return isset($_GET['paged']) ? max(1, absint(wp_unslash($_GET['paged']))) : 1;
+	}
+
+	/**
 	 * Get the current sort key from the request.
 	 */
 	private function get_current_sort(): string
@@ -603,7 +644,7 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_status_label(string $status): string
 	{
 		$labels = array(
-			'active'    => __('Active', 'woocommerce-cart-recovery'),
+			'active'    => __('Waiting', 'woocommerce-cart-recovery'),
 			'abandoned' => __('Abandoned', 'woocommerce-cart-recovery'),
 			'clicked'   => __('Clicked', 'woocommerce-cart-recovery'),
 			'recovered' => __('Recovered', 'woocommerce-cart-recovery'),

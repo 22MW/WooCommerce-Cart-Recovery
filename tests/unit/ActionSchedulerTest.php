@@ -71,12 +71,37 @@ final class ActionSchedulerTest extends TestCase
 		$this->assertSame((new DateTimeImmutable('today', $tz))->format('Y-m-d') . ' 03:00', $run->format('Y-m-d H:i'));
 	}
 
+	public function test_wc_carts_cleanup_runs_daily_at_half_past_three_site_time(): void
+	{
+		$GLOBALS['wccr_test']['timezone'] = 'Europe/Madrid';
+		$tz   = new DateTimeZone('Europe/Madrid');
+		$run  = (new DateTimeImmutable('@' . $this->first_run('wccr_cleanup_wc_carts')))->setTimezone($tz);
+		$data = (new DateTimeImmutable('@' . $this->first_run('wccr_cleanup_old_data')))->setTimezone($tz);
+
+		$this->assertSame('03:30:00', $run->format('H:i:s'));
+		$this->assertGreaterThan(time(), $run->getTimestamp());
+		$this->assertLessThanOrEqual(time() + DAY_IN_SECONDS, $run->getTimestamp());
+		// Never at the same time as the first cleanup.
+		$this->assertSame(30 * MINUTE_IN_SECONDS, ($run->getTimestamp() - $data->getTimestamp()) % DAY_IN_SECONDS);
+		$this->assertSame(DAY_IN_SECONDS, WCCR_Action_Scheduler::recurring_hooks()['wccr_cleanup_wc_carts']);
+	}
+
+	public function test_deactivating_and_uninstalling_remove_the_wc_carts_task(): void
+	{
+		WCCR_Action_Scheduler::unschedule_all_actions();
+		$this->assertContains('wccr_cleanup_wc_carts', array_column($GLOBALS['wccr_test']['as_queries'], 'hook'));
+
+		$uninstall = (string) file_get_contents(dirname(__DIR__, 2) . '/uninstall.php');
+		$this->assertSame(2, substr_count($uninstall, 'wccr_cleanup_wc_carts'), 'Both lists (WP-Cron and Action Scheduler) must clear it.');
+	}
+
 	public function test_recurring_actions_use_their_staggered_first_run(): void
 	{
 		WCCR_Action_Scheduler::ensure_recurring_actions();
 
 		$by_hook = array_column($GLOBALS['wccr_test']['as_recurring'], null, 'hook');
-		$this->assertCount(3, $by_hook);
+		$this->assertCount(4, $by_hook);
+		$this->assertArrayHasKey('wccr_cleanup_wc_carts', $by_hook);
 		$this->assertSame(7 * 60, $by_hook['wccr_sync_unpaid_orders']['timestamp'] - $by_hook['wccr_detect_abandoned_carts']['timestamp']);
 		$this->assertTrue($by_hook['wccr_detect_abandoned_carts']['unique']);
 	}

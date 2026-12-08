@@ -284,32 +284,61 @@ final class WCCR_Cart_Repository
 	}
 
 	/**
-	 * Return recent recovery items for admin listing.
+	 * Statuses shown in the admin list. "active" are captured carts not yet abandoned ("Waiting").
+	 */
+	public const LIST_STATUSES = array('abandoned', 'clicked', 'recovered', 'closed', 'active');
+
+	/**
+	 * Return one page of recovery items for the admin listing.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	public function list_recovery_items(string $sort = 'recent', int $limit = 100): array
+	public function list_recovery_items(string $sort = 'recent', int $limit = 20, int $offset = 0): array
 	{
 		global $wpdb;
 
+		$limit    = max(1, $limit);
+		$offset   = max(0, $offset);
 		$order_by = $this->get_list_order_by($sort);
+		$where    = $this->get_list_where();
+
+		// The stored email is encrypted, so SQL cannot order by it: read every listed case, sort once readable and slice.
+		if ('email' === $sort) {
+			$rows = $wpdb->get_results("SELECT * FROM {$this->table} WHERE {$where} ORDER BY {$order_by}", ARRAY_A);
+			$rows = $this->hydrate_rows_from_linked_orders((array) $rows);
+			usort($rows, static fn(array $a, array $b): int => strcasecmp((string) ($a['email'] ?? ''), (string) ($b['email'] ?? '')));
+
+			return array_slice($rows, $offset, $limit);
+		}
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$this->table} WHERE status IN ('abandoned','clicked','recovered','closed') ORDER BY {$order_by} LIMIT %d",
-				$limit
+				"SELECT * FROM {$this->table} WHERE {$where} ORDER BY {$order_by} LIMIT %d OFFSET %d",
+				$limit,
+				$offset
 			),
 			ARRAY_A
 		);
 
-		$rows = $this->hydrate_rows_from_linked_orders($rows);
+		return $this->hydrate_rows_from_linked_orders((array) $rows);
+	}
 
-		// The stored email is encrypted, so SQL cannot order by it: sort the listed cases once readable.
-		if ('email' === $sort) {
-			usort($rows, static fn(array $a, array $b): int => strcasecmp((string) ($a['email'] ?? ''), (string) ($b['email'] ?? '')));
-		}
+	/**
+	 * Count every item the admin listing can show (all pages).
+	 */
+	public function count_recovery_items(): int
+	{
+		global $wpdb;
 
-		return $rows;
+		return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$this->table} WHERE " . $this->get_list_where());
+	}
+
+	/**
+	 * SQL condition for the admin listing (fixed list, no user input).
+	 */
+	private function get_list_where(): string
+	{
+		return 'status IN (' . implode(',', array_map(static fn(string $status): string => "'" . $status . "'", self::LIST_STATUSES)) . ')';
 	}
 
 	/**
@@ -709,7 +738,7 @@ final class WCCR_Cart_Repository
 			'oldest'    => 'id ASC',
 			'abandoned' => 'abandoned_at_gmt DESC, id DESC',
 			'email'     => 'id DESC', // Sorted in PHP, see list_recovery_items().
-			'status'    => "FIELD(status, 'abandoned', 'clicked', 'recovered', 'closed') ASC, id DESC",
+			'status'    => "FIELD(status, 'abandoned', 'clicked', 'recovered', 'closed', 'active') ASC, id DESC", // Waiting last.
 			'purchased' => 'recovered_order_id DESC, id DESC',
 		);
 

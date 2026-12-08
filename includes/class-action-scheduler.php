@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Register and maintain plugin actions in WooCommerce Action Scheduler.
  *
- * v0.2.1: only two light recurring jobs remain (detector every 15 minutes, cleanup daily).
+ * v0.2.1: only light recurring jobs remain (detector, unpaid order sync, daily cleanups).
  * Every recovery email is its own single action (`wccr_send_step`) scheduled at its exact time.
  */
 final class WCCR_Action_Scheduler {
@@ -24,6 +24,7 @@ final class WCCR_Action_Scheduler {
 			'wccr_detect_abandoned_carts' => (int) apply_filters( 'wccr_detect_interval', 15 * MINUTE_IN_SECONDS ),
 			'wccr_sync_unpaid_orders'     => (int) apply_filters( 'wccr_sync_unpaid_interval', 15 * MINUTE_IN_SECONDS ),
 			'wccr_cleanup_old_data'       => DAY_IN_SECONDS,
+			'wccr_cleanup_wc_carts'       => DAY_IN_SECONDS,
 		);
 	}
 
@@ -199,17 +200,24 @@ final class WCCR_Action_Scheduler {
 
 	/**
 	 * [TF 2026-11-27] First run of each recurring action, staggered so they never coincide:
-	 * detector at +1 min, unpaid-order sync at +8 min, daily cleanup at 03:00 site time.
+	 * detector at +1 min, unpaid-order sync at +8 min, daily cleanup at 03:00 site time and the
+	 * daily WooCommerce carts cleanup at 03:30 (after the first, before WooCommerce's own session
+	 * cleanup).
 	 */
 	private static function first_run( string $hook ): int {
 		if ( 'wccr_sync_unpaid_orders' === $hook ) {
 			return time() + 8 * MINUTE_IN_SECONDS;
 		}
 
-		if ( 'wccr_cleanup_old_data' === $hook ) {
+		$daily_at = array(
+			'wccr_cleanup_old_data' => 'today 03:00',
+			'wccr_cleanup_wc_carts' => 'today 03:30',
+		);
+
+		if ( isset( $daily_at[ $hook ] ) ) {
 			try {
-				// Next 03:00 site time: today if it is still ahead, otherwise tomorrow.
-				$next = new DateTimeImmutable( 'today 03:00', wp_timezone() );
+				// Next run at that hour in site time: today if it is still ahead, otherwise tomorrow.
+				$next = new DateTimeImmutable( $daily_at[ $hook ], wp_timezone() );
 				if ( $next->getTimestamp() <= time() ) {
 					$next = $next->modify( '+1 day' );
 				}

@@ -4,9 +4,9 @@ Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las 
 
 ## 0.2.8 (decidida 2026-12-08)
 
-- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: pendiente de plan.
-- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: pendiente de plan.
-- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: pendiente de plan.
+- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: implementado en `wcrDev` (bloque 1, con P26 y P27; 155/155 tests), sin commit ni QA visual.
+- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: implementado en `wcrDev` (bloque 2; con P28 y P29), sin commit; falta QA manual y `.mo`.
+- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: implementado en `wcrDev` (bloque 3; con P30 a P33), sin commit; falta QA manual (tarea real a las 03:30), prueba en multisitio y `.mo`.
 
 ## Abiertos tras la 0.2.7 (2026-12-08)
 
@@ -14,6 +14,9 @@ Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las 
 - Plugin Check sobre el ZIP instalado y checks de runtime. Estado: pendiente.
 - Enlace de recuperación de invitado: comprobar que el checkout rellena el email. Estado: sin probar.
 - Envío en cadena si el cron se para (M8): el retraso cuenta desde el abandono. Estado: pendiente de decisión.
+- Caso seguido con su pedido vinculado en la papelera de WooCommerce: el caso no cambia y sigue la secuencia; al vaciarse la papelera queda solo la copia del plugin. Enlace de recuperación con el pedido en la papelera sin probar. Estado: pendiente de decisión (visto 2026-12-08).
+- Escritorio: tras borrar, la lista vuelve a la página 1; ordenar por email carga la lista entera en memoria. Estado: mejora menor.
+- `admin.css`: `}` suelta y `--vfwoo-rojo` inexistente. Estado: pendiente.
 
 ## Pendientes 0.2.6 (2026-11-27)
 

@@ -649,6 +649,11 @@
 		function handleFormChange( event ) {
 			var target = event.target;
 
+			// Fields that belong to another form (the order cleanup periods) are never autosaved.
+			if ( target && target.form && target.form !== form ) {
+				return;
+			}
+
 			// Update step card visual state when its switch changes.
 			if ( target && target.type === 'checkbox' && target.name && target.name.indexOf( '[enabled]' ) !== -1 ) {
 				updateStepCardState( target );

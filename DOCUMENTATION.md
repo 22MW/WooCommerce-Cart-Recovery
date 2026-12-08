@@ -26,7 +26,7 @@ El plugin guarda el carrito de quien escribe su email en el checkout y no compra
 
 | Estado | Qué significa |
 |---|---|
-| Active | Carrito capturado, el cliente sigue activo. Aún no se envía nada. |
+| Active (etiqueta «Waiting» / «En espera») | Carrito capturado, el cliente sigue activo. Aún no se envía nada. Se ve en la lista, no suma a las estadísticas y sale al final al ordenar por estado. |
 | Abandoned | Pasó el tiempo de abandono. Recibe la secuencia de emails. |
 | Clicked | El cliente pulsó un enlace de recuperación pero aún no ha comprado. Los siguientes emails siguen saliendo. |
 | Recovered | Compró (con o sin el enlace). Sus cupones sin usar van a la papelera. |
@@ -108,7 +108,24 @@ Ruta: **WooCommerce > Cart Recovery**. Dos pestañas: **Carts** (carritos y esta
 | **Delete data after (days)** | Días tras los que se borran carritos y registros antiguos. | 90 | Se ejecuta una vez al día, en tandas de 200 carritos y como mucho unos 20 segundos; lo que no quepa se borra al día siguiente. Los carritos con emails pendientes antiguos de más de este plazo se pierden. |
 | **Coupon expiry (days)** | Días de validez del cupón **y** del enlace de recuperación. | 7 | Pasado ese plazo, el enlace deja de funcionar. |
 
+| **WooCommerce order cleanup periods** | Plazo de cada limpieza de pedidos de WooCommerce: **pendientes**, **fallidos** y **cancelados**, cada uno con número y unidad (días, semanas, meses o años). | Los de WooCommerce | Se guarda **solo con su botón «Save periods»** (no con el guardado automático). Lee y guarda **las mismas opciones de WooCommerce** (`woocommerce_trash_pending_orders`, `woocommerce_trash_failed_orders`, `woocommerce_trash_cancelled_orders`), sin copia propia: cambiarlas aquí es cambiarlas en *WooCommerce > Ajustes > Cuentas y privacidad* y al revés. Vacío o 0 desactiva esa limpieza. Ver 2.5.1. |
+| **Delete WooCommerce carts without activity** | Interruptor y días. Una vez al día vacía los carritos que WooCommerce guarda por su cuenta. | Nueva instalación: activado, 30 días. Actualización: **desactivado**, 30 días | Ver 2.1.1. |
+
 **Mínimos:** 1 minuto para el abandono y para cada **Delay**, y 1 día para **Coupon expiry**: un campo vacío o por debajo se guarda con el mínimo. En **Delete data after**, vacío, no numérico o 0 son **90 días** y de 1 a 6 se guardan como **7**. Lo mismo se aplica a un valor así guardado por una versión anterior. **Discount amount** no baja de 0 y, en porcentaje, no pasa de 100.
+
+#### 2.1.1 Borrar carritos de WooCommerce sin actividad (P25)
+
+WooCommerce guarda por su cuenta dos tipos de carrito que no son los del plugin: el **carrito guardado** de cada cliente con cuenta (en `usermeta`, clave `_woocommerce_persistent_cart_{blog_id}`, que WooCommerce nunca borra) y las **sesiones** de `woocommerce_sessions`. Esta tarea (`wccr_cleanup_wc_carts`, Action Scheduler, una vez al día; primera ejecución a las 03:30 hora de la web, después de la limpieza de las 03:00) los limpia:
+
+- **Clientes con cuenta:** se vacía el carrito guardado si su última actividad (`wc_last_active`, que escribe WooCommerce) es anterior a X días. Antes de borrar se vuelve a leer esa fecha en la base de datos, por si el cliente ha vuelto. Un cliente **sin** `wc_last_active` no se toca.
+- **Sesiones:** solo se borran las caducadas **hace más de X días** (`session_expiry < ahora − X días`, condición repetida dentro del `DELETE`, para no borrar una sesión renovada entre la lectura y el borrado). Una clave numérica es la sesión de un cliente con cuenta y sigue la misma regla. WooCommerce ya borra las caducadas cada 12 horas, así que esta parte casi nunca encuentra nada; es una red de seguridad. El efecto real está en los carritos guardados.
+- **Nunca se tocan:** los carritos que sigue el plugin (casos `active`, `abandoned` o `clicked`, por `user_id`, `email_hash` del email de la cuenta o `session_key`; los recuperados y cerrados ya no se siguen), pedidos, clientes, `wc_last_active` ni otros datos del usuario. El plugin restaura desde su propia copia, no desde el carrito de WooCommerce.
+- **Mínimo 7 días**; vacío, 0 o texto son 30.
+- Trabaja en tandas de 200 con el límite de tiempo de `wccr_cleanup_time_limit` (20 s); lo que no quepa va a la pasada siguiente. Si no borra nada, no escribe nada; si borra, deja una entrada `wc_carts_cleanup` en el registro de auditoría con los recuentos (`users`, `sessions`, `days`), sin contenido.
+- Sin vista previa de «cuántos se borrarían».
+- Multisitio: solo actúa en la web donde corre; `wc_last_active` es común a toda la red. Sin probar en red.
+- **Por defecto (P30):** instalación nueva = activado (30); actualización = **desactivado**. Se distingue por la opción `wccr_settings`: todas las versiones anteriores la crean al activarse, así que solo una primera instalación no la tiene y `add_option()` escribe `wc_cart_cleanup_enabled = 1`. Una web que actualiza conserva sus ajustes guardados, que no traen esa clave, y lee el valor por defecto (0). Los ajustes son `wc_cart_cleanup_enabled` y `wc_cart_cleanup_days` en `wccr_settings`.
+- La tarea siempre está programada (registro en `check_recurring_actions`, baja en desactivar y en `uninstall.php`); si el ajuste está apagado, sale al instante. «Run now» no la lanza. Filtro `wccr_wc_cart_cleanup_enabled` para apagarla desde código; acción `wccr_wc_carts_cleanup_completed( $dias, $clientes, $sesiones )`.
 
 ### 2.2 Exclusiones
 
@@ -162,7 +179,7 @@ Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto
 | **Run now** | Carts | Lanza a mano el detector, la sincronización de pedidos y los emails que ya tocan. Útil para pruebas. |
 | **Import unpaid orders** | Carts | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
 | **Activate 30 days** | Settings, en un aviso | Ver 2.5.1. |
-| **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. La lista muestra como máximo 100 casos; por email son los 100 más recientes, de la A a la Z. |
+| **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. La lista se pagina de 20 en 20 (Previous / Next bajo la lista), con los carritos en espera incluidos; por email se ordena toda la lista antes de paginar. |
 | **Bulk delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
 | **Delete** | Carts, en cada ficha | Borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
 | **View / Hide email details** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
@@ -178,7 +195,7 @@ El aviso sale solo mientras esté vacío alguno de los plazos de *WooCommerce > 
 - Si `EMPTY_TRASH_DAYS` es 0 no hay botón: el aviso lo explica (la limpieza podría borrar definitivamente).
 - Para cambiar o quitar los plazos, el aviso enlaza a los ajustes de WooCommerce.
 
-**Línea de plazos.** En *Settings* hay además una línea siempre visible con los tres plazos actuales, con el número y la unidad reales (días, semanas, meses o años) o **no period** si está vacío, y el enlace **Change** a los ajustes de WooCommerce. Solo lee; sigue visible cuando el aviso ya no aparece. En español: «Limpieza de pedidos de WooCommerce: Pendientes 30 días · fallidos 30 días · cancelados 30 días · Cambiar».
+**Plazos editables (P24).** En *Settings* hay una tarjeta **WooCommerce order cleanup periods** con los tres plazos, cada uno con número y unidad. Sustituye a la antigua línea resumen. Se guarda solo con el botón **Save periods** de la tarjeta (P35), nunca con el guardado automático ni con el guardado general: los campos y el botón apuntan a su propio formulario (atributo `form`, impreso justo después del formulario general porque un formulario anidado se descarta), con su nonce `wccr_save_order_periods` y la capacidad `manage_woocommerce`; funciona con y sin JS (envío normal) y `admin.js` ignora los cambios de campos de otro formulario. Escribe en las mismas opciones de WooCommerce, en su formato (`array('number' => int|'', 'unit' => ...)`) y saneadas con `wc_parse_relative_date_option()`; solo se escriben los estados que llegan en la petición. Guardar no pide confirmación. Con `EMPTY_TRASH_DAYS` a 0 la tarjeta solo avisa de que WooCommerce borraría definitivamente; los campos siguen editables. Bajar un plazo puede mandar a la papelera, en la siguiente pasada diaria de WooCommerce, muchos pedidos existentes. El plugin sigue sin borrar ningún pedido. Si WooCommerce manda a la papelera el pedido vinculado a un caso, el caso no cambia: sigue con su estado, se lee del pedido en la papelera (que sigue existiendo) y, cuando WooCommerce vacía la papelera, queda solo con la copia del carrito que guarda el plugin.
 
 ### 2.6 La ficha de cada carrito
 
@@ -217,8 +234,8 @@ El botón **Read documentation** (en las dos pestañas) abre un panel lateral co
 
 En **WooCommerce > Estado > Acciones programadas** (o *Herramientas > Acciones programadas*), filtra por **`wccr`**:
 
-- Debe haber **3 acciones repetidas** (detectar abandonos, sincronizar pedidos, limpieza) y, por cada carrito con emails pendientes, **una** `wccr_send_step`.
-- Las tres repetidas no coinciden: el detector arranca al minuto de activar, la sincronización 7 minutos después y la limpieza a las 03:00 (hora de la web).
+- Debe haber **4 acciones repetidas** (detectar abandonos, sincronizar pedidos, limpieza y limpieza de carritos de WooCommerce `wccr_cleanup_wc_carts`) y, por cada carrito con emails pendientes, **una** `wccr_send_step`.
+- Las repetidas no coinciden: el detector arranca al minuto de activar, la sincronización 7 minutos después, la limpieza a las 03:00 y la de carritos de WooCommerce a las 03:30 (hora de la web). Después Action Scheduler programa cada una a las 24 h de la anterior ejecución.
 - Las acciones del plugin **no se acumulan**: lo que se anula se borra (no queda «cancelado») y el detector borra en cada pasada (cada 15 min) todas las terminadas. Como mucho verás las terminadas de los últimos 15 minutos. El historial de envíos está en la ficha del carrito.
 - Si hay muchas acciones repetidas o ninguna, ver los casos de abajo.
 
@@ -268,7 +285,8 @@ Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para
 |---|---|---|
 | `wccr_abandon_after_minutes` | Minutos para abandonar | Ajuste |
 | `wccr_cleanup_days` | Días de retención | Ajuste |
-| `wccr_cleanup_time_limit` | Segundos que dedica cada limpieza a borrar carritos antiguos | 20 |
+| `wccr_cleanup_time_limit` | Segundos que dedica cada limpieza a borrar carritos antiguos (también la de carritos de WooCommerce) | 20 |
+| `wccr_wc_cart_cleanup_enabled` | Apaga la limpieza de carritos de WooCommerce sin tocar el ajuste | Ajuste |
 | `wccr_partial_min_remaining` | Importe mínimo restante para mandar el recordatorio final | 10 |
 | `wccr_final_reminder_delay` | Espera del recordatorio final | 24 h |
 | `wccr_max_case_age_days` | Antigüedad máxima para empezar a enviar | 30 |
@@ -281,7 +299,7 @@ Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para
 | `wccr_coupon_args` | Propiedades del cupón antes de guardarlo | — |
 | `wccr_recovery_url` | URL de recuperación | — |
 
-**Acciones:** `wccr_cart_marked_abandoned`, `wccr_carts_abandoned`, `wccr_before_recovery_email_send`, `wccr_after_recovery_email_send`, `wccr_cart_recovery_clicked`, `wccr_cart_recovered`, `wccr_cart_partially_purchased`, `wccr_case_closed`, `wccr_email_unsubscribed`, `wccr_coupon_generated`, `wccr_cleanup_completed`.
+**Acciones:** `wccr_cart_marked_abandoned`, `wccr_carts_abandoned`, `wccr_before_recovery_email_send`, `wccr_after_recovery_email_send`, `wccr_cart_recovery_clicked`, `wccr_cart_recovered`, `wccr_cart_partially_purchased`, `wccr_case_closed`, `wccr_email_unsubscribed`, `wccr_coupon_generated`, `wccr_cleanup_completed`, `wccr_wc_carts_cleanup_completed`.
 
 ### 3.6 Actualizar desde 0.1.48
 

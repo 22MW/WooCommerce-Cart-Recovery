@@ -292,6 +292,23 @@
 	padding: 14px 18px;
 }
 
+.wccr-admin .wccr-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin: 18px 0 0;
+	padding: 14px 18px;
+	background: var(--vfwoo-white);
+	border-radius: 22px;
+}
+
+.wccr-admin .wccr-pagination__info {
+	margin: 0 auto 0 0;
+	color: var(--vfwoo-text);
+}
+
 .wccr-admin .wccr-settings-top-grid {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -325,6 +342,29 @@
 
 .wccr-admin .wccr-settings-top-grid input {
 	width: 80px;
+}
+
+/* Field pair: a number and its unit on one line; they stack when they do not fit. */
+.wccr-admin .wccr-field-pair {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 8px;
+}
+
+.wccr-admin .wccr-field-pair__label {
+	flex: 0 0 100%;
+}
+
+.wccr-admin .wccr-field-pair .wccr-field-pair__input {
+	flex: 0 0 88px;
+	width: 88px;
+	min-width: 0;
+}
+
+.wccr-admin .wccr-field-pair .wccr-field-pair__select {
+	flex: 1 1 140px;
+	min-width: 0;
 }
 
 .wccr-admin input[type="number"],
@@ -732,6 +772,11 @@
 	font-weight: 700;
 	background: rgba(127, 139, 236, 0.16);
 	color: var(--vfwoo-verde);
+}
+
+.wccr-admin .wccr-status-badge--active {
+	background: var(--vfwoo-bg);
+	color: var(--vfwoo-text);
 }
 
 .wccr-admin .wccr-status-badge--abandoned {

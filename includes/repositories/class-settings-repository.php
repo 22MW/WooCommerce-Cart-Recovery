@@ -26,11 +26,26 @@ final class WCCR_Settings_Repository
 			'abandon_after_minutes' => 60,
 			'cleanup_days'          => 90,
 			'coupon_expiry_days'    => 7,
+			// Off here: this is what a site that updates gets, because its saved settings lack the key.
+			'wc_cart_cleanup_enabled' => 0,
+			'wc_cart_cleanup_days'  => WCCR_Settings_Limits::DEFAULT_WC_CART_DAYS,
 			'from_name'             => get_bloginfo('name'),
 			'excluded_product_ids'  => array(),
 			'excluded_term_ids'     => array(),
 			'steps'                 => $default_steps,
 		);
+	}
+
+	/**
+	 * Settings saved when the plugin is installed for the first time. Same as the defaults, except
+	 * the WooCommerce carts cleanup, which starts on (30 days). A site that updates keeps its saved
+	 * settings, which do not have that key, so it gets the default (off).
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function new_install_settings(): array
+	{
+		return array_merge(self::default_settings(), array('wc_cart_cleanup_enabled' => 1));
 	}
 
 	/**

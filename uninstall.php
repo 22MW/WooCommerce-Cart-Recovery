@@ -19,9 +19,10 @@ wp_clear_scheduled_hook('wccr_detect_abandoned_carts');
 wp_clear_scheduled_hook('wccr_sync_unpaid_orders');
 wp_clear_scheduled_hook('wccr_process_recovery_queue');
 wp_clear_scheduled_hook('wccr_cleanup_old_data');
+wp_clear_scheduled_hook('wccr_cleanup_wc_carts');
 
 if (function_exists('as_unschedule_all_actions')) {
-	foreach (array('wccr_detect_abandoned_carts', 'wccr_sync_unpaid_orders', 'wccr_process_recovery_queue', 'wccr_cleanup_old_data', 'wccr_send_step') as $wccr_hook) {
+	foreach (array('wccr_detect_abandoned_carts', 'wccr_sync_unpaid_orders', 'wccr_process_recovery_queue', 'wccr_cleanup_old_data', 'wccr_cleanup_wc_carts', 'wccr_send_step') as $wccr_hook) {
 		as_unschedule_all_actions($wccr_hook, null, 'wccr');
 	}
 }

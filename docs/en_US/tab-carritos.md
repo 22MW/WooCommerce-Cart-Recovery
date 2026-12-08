@@ -25,7 +25,7 @@ A deleted cart gets no more emails. If it came from an order, **the order is lef
 
 ## Sorting and changing the view
 
-Choose **Sort by** and **View** (**Cards** or **List**) and click **Apply**. Your choice of view is remembered.
+Choose **Sort by** and **View** (**Cards** or **List**) and click **Apply**. Your choice of view is remembered. The list is split into pages of 20 carts; use **Previous** and **Next** under the list. When sorting by status, **Waiting** carts come last.
 
 ## A cart's record
 
@@ -39,7 +39,7 @@ It shows the customer, the total, the source (**Captured** at checkout or **Impo
 
 | Status | What it means |
 |---|---|
-| Active | Saved; the customer may still be shopping. Nothing is sent. |
+| Waiting | Saved; the customer may still be shopping. Nothing is sent and it does not count in the figures. Becomes Abandoned when the time is up. |
 | Abandoned | Receiving reminders. |
 | Clicked | Clicked the link but has not bought. Reminders carry on. |
 | Recovered | Bought, with or without the link. |
