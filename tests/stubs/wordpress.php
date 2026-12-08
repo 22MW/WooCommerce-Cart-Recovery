@@ -54,6 +54,11 @@ function wccr_test_reset(): void
 		'coupon_cache'     => 0,
 		'failing_options'  => array(),
 		'close_fails'      => false,
+		'is_checkout'      => false,
+		'endpoint'         => '',
+		'blocks_checkout'  => false,
+		'scripts'          => array(),
+		'localized'        => array(),
 	);
 }
 wccr_test_reset();
@@ -853,3 +858,46 @@ final class WCCR_Exclusion_Service
 		return false;
 	}
 }
+
+// --- Checkout capture assets ------------------------------------------------
+
+const WCCR_PLUGIN_URL = 'https://example.test/plugin/';
+const WCCR_VERSION    = '0.0.0-test';
+
+function is_checkout(): bool
+{
+	return $GLOBALS['wccr_test']['is_checkout'];
+}
+
+function is_wc_endpoint_url(string $endpoint): bool
+{
+	return $GLOBALS['wccr_test']['endpoint'] === $endpoint;
+}
+
+function wc_get_page_id(string $page): int
+{
+	return 10;
+}
+
+function has_block(string $block, $post = null): bool
+{
+	return $GLOBALS['wccr_test']['blocks_checkout'];
+}
+
+function wp_create_nonce(string $action): string
+{
+	return 'nonce-' . $action;
+}
+
+// Like WordPress: the first registration of a handle wins.
+function wp_enqueue_script(string $handle, string $src = '', array $deps = array(), $ver = false, $in_footer = false): void
+{
+	$GLOBALS['wccr_test']['scripts'][$handle] ??= array('src' => $src, 'in_footer' => $in_footer);
+}
+
+function wp_localize_script(string $handle, string $name, array $data): bool
+{
+	$GLOBALS['wccr_test']['localized'][$handle] = array($name, $data);
+	return true;
+}
+

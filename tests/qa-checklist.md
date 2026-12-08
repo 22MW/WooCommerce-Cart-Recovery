@@ -55,6 +55,8 @@ Marca cada línea: ✅ va bien / ❌ falla (y apunta qué ves).
 ## 5. Captura ligera
 - [ ] **Checkout de bloques:** en la pestaña Red no se carga ningún JS de `woocommerce-cart-recovery`, y aun así el carrito se captura al escribir el email. ⚠️ Es lo más importante: si no captura, avísame.
 - [ ] **Checkout clásico:** solo 1 petición `wccr_capture_checkout_contact` al salir del campo email; escribir en otros campos no genera peticiones.
+- [ ] **Checkout clásico fuera de la página configurada** (con la de WooCommerce en bloques): en `/checkout-clasic/` y `/checkout-elementor/`, como invitado, escribir el email y salir del campo → se crea el caso. En el carrito y la tienda no se carga ningún JS del plugin.
+- [ ] **Avisos del admin:** al borrar un carrito, o tras «Run now» e «Import unpaid orders», el aviso sale bajo la cabecera del plugin (no dentro de la documentación); al recargar tras borrar, no vuelve.
 - [ ] Rellenar todo el checkout no genera decenas de escrituras (Query Monitor: pocas `UPDATE wp_wccr_abandoned_carts`).
 - [ ] Usuario logueado: se captura sin escribir nada.
 - [ ] Email inválido → no crea caso.

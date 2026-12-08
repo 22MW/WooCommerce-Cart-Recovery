@@ -21,6 +21,8 @@ Review fixes on top of 0.2.6.
 - Sorting the carts list by email ordered the encrypted values. It now sorts the 100 most recent cases by the readable email.
 - Admin styles: the custom select rule was ignored because of a stray brace, and the error notice had no background colour.
 - Uninstall also removes the archived statistics, the updater cache and two internal flags.
+- Classic checkout (shortcode or Elementor widget) on a page other than the one configured in WooCommerce did not load the script that saves the email, so a guest who typed it and left was not captured. The script now follows the printed form (since 0.2.5).
+- Admin notices ended up inside the documentation panel; they now show under the plugin header. The "deleted" notice no longer comes back when the page is reloaded.
 
 ### Changed
 

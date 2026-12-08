@@ -56,30 +56,20 @@ final class WCCR_Blocks_Checkout_Capture_Adapter
 	}
 
 	/**
-	 * Enqueue the email-only script on the classic checkout (and on Blocks only if the fallback filter asks for it).
+	 * Enqueue the "watch every input" script on the Checkout block, only if the fallback filter asks for it.
+	 * The classic form loads its own script (see WCCR_Classic_Checkout_Capture_Adapter).
 	 */
 	public function enqueue_capture_script(): void
 	{
-		if (! function_exists('is_checkout') || ! is_checkout() || is_wc_endpoint_url('order-received')) {
+		if (! function_exists('is_checkout') || ! is_checkout() || is_wc_endpoint_url('order-received') || is_wc_endpoint_url('order-pay')) {
 			return;
 		}
 
-		$is_blocks = $this->is_blocks_checkout();
-		if ($is_blocks && ! apply_filters('wccr_blocks_js_fallback', false)) {
+		if (! $this->is_blocks_checkout() || ! apply_filters('wccr_blocks_js_fallback', false)) {
 			return;
 		}
 
-		$file = $is_blocks ? 'blocks-checkout-capture.js' : 'classic-email-capture.js';
-
-		wp_enqueue_script('wccr-checkout-capture', WCCR_PLUGIN_URL . 'assets/js/' . $file, array(), WCCR_VERSION, true);
-		wp_localize_script(
-			'wccr-checkout-capture',
-			'WCCRCheckoutCapture',
-			array(
-				'ajaxUrl' => admin_url('admin-ajax.php'),
-				'nonce'   => wp_create_nonce('wccr_capture_checkout_contact'),
-			)
-		);
+		WCCR_Classic_Checkout_Capture_Adapter::enqueue_script('blocks-checkout-capture.js');
 	}
 
 	/**

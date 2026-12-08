@@ -20,6 +20,20 @@ final class WCCR_Admin_Menu
 		add_action('admin_menu', array($this, 'register_menu'));
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
 		add_action('admin_notices', array($this, 'maybe_render_cron_notice'));
+		add_filter('removable_query_args', array($this, 'add_removable_query_args'));
+	}
+
+	/**
+	 * Drop the "deleted" parameters from the browser address, so a reload does not repeat the notice.
+	 *
+	 * @param string[] $args Query parameters WordPress removes from admin URLs.
+	 * @return string[]
+	 */
+	public function add_removable_query_args(array $args): array
+	{
+		$args[] = 'wccr_deleted';
+		$args[] = 'wccr_deleted_count';
+		return $args;
 	}
 
 	/**
@@ -92,6 +106,8 @@ final class WCCR_Admin_Menu
 					</nav>
 				</div>
 			</div>
+			<hr class="wp-header-end"><?php // WordPress moves the admin notices here, not into the first h2 of the page. ?>
+
 			<?php $this->render_active_tab($tab); ?>
 			<?php $documentation->render_drawer($tab); ?>
 		</div>

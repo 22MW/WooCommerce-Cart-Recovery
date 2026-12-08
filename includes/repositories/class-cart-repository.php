@@ -243,17 +243,6 @@ final class WCCR_Cart_Repository
 	}
 
 	/**
-	 * Delete rows older than the retention threshold.
-	 */
-	public function delete_old_rows(int $days): int
-	{
-		global $wpdb;
-
-		$threshold = gmdate('Y-m-d H:i:s', time() - ($days * DAY_IN_SECONDS));
-		return (int) $wpdb->query($wpdb->prepare("DELETE FROM {$this->table} WHERE updated_at_gmt < %s", $threshold));
-	}
-
-	/**
 	 * Return one batch of recovery rows older than the retention threshold.
 	 *
 	 * Only the columns the cleanup needs, without decrypting or loading the linked order.

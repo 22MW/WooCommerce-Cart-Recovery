@@ -24,3 +24,6 @@ require_once dirname(__DIR__) . '/includes/domain/class-email-eligibility-servic
 require_once dirname(__DIR__) . '/includes/privacy/class-privacy.php';
 require_once dirname(__DIR__) . '/includes/admin/class-order-cleanup-notice.php';
 require_once dirname(__DIR__) . '/includes/admin/class-documentation.php';
+require_once dirname(__DIR__) . '/includes/admin/class-admin-menu.php';
+require_once dirname(__DIR__) . '/includes/checkout/class-classic-checkout-capture-adapter.php';
+require_once dirname(__DIR__) . '/includes/checkout/class-blocks-checkout-capture-adapter.php';
