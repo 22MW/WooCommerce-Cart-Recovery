@@ -2,11 +2,11 @@
 
 Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las propuestas antiguas de este documento se conservan como contexto y quedan sujetas a ese plan y a las decisiones funcionales pendientes. El JS inspeccionado ya usa eventos y debounce de 700 ms; no se confirmó polling.
 
-## 0.2.8 (decidida 2026-12-08)
+## 0.2.8 (publicada 2026-12-08)
 
-- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: hecho en `wcrDev` (commit `8f60f69`, con P26 y P27), QA en Local correcto; pendiente de release.
-- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: hecho en `wcrDev` (con P28, P29 y P35: botón propio), QA en Local correcto; pendiente de release.
-- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: hecho en `wcrDev` (con P30 a P33), revisión sin bloqueantes y QA en Local correcto; pendiente de release. Sin probar: tarea a su hora real y multisitio.
+- P22: el escritorio enseña también los carritos capturados en estado `active`, marcados «En espera». Estado: hecho en `wcrDev` (commit `8f60f69`, con P26 y P27), QA en Local correcto.
+- P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: hecho en `wcrDev` (con P28, P29 y P35: botón propio), QA en Local correcto.
+- P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: hecho en `wcrDev` (con P30 a P33), revisión sin bloqueantes y QA en Local correcto. Sin probar: tarea a su hora real y multisitio.
 
 ## Abiertos tras la 0.2.7 (2026-12-08)
 

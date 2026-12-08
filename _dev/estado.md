@@ -8,10 +8,10 @@
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
 
-## Actualización 2026-12-08 · Versión 0.2.8 preparada (sin merge ni etiqueta)
+## Actualización 2026-12-08 · Versión 0.2.8 publicada (release `v0.2.8` en GitHub)
 
 - Versión 0.2.8 en cabecera, `WCCR_VERSION`, `readme.txt` (Stable tag y changelog), `CHANGELOG.md`, `DOCUMENTATION.md` y `Project-Id-Version` de `.pot` y 4 `.po` (los `.mo` no cambian de contenido). Tests 218/218.
-- Pendiente: OK del usuario para el merge de `wcrDev` en `main` y la etiqueta `v0.2.8`.
+- Merge en `main` (`5b2e7db`) y etiqueta `v0.2.8`; el flujo de GitHub publicó la release con `woocommerce-cart-recovery.zip` (sin `_dev/`, `tests/` ni `vendor/`).
 
 ## Actualización 2026-12-08 · Arreglos de la revisión (H1, H2/P35, H4), sin commit
 
