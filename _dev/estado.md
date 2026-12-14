@@ -2,11 +2,32 @@
 
 ## Última actualización
 
-2026-12-08
+2026-12-12
 
 ## Resumen humano
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Actualización 2026-12-12 · Licencia 22MW v2 (núcleo 1.1.0), sin commit ni versión
+
+- Sustituye a la integración v1 del 2026-12-08 (nunca publicada; borrada: `includes/license/`, su `LicenseTest` y el filtro `pre_update_option_wccr_settings`). Encargo: `license-22mw/_dev/cliente-sdk/PROMPT-integrar-licencia.md` (v2). Detalle técnico en `DOCUMENTATION.md` 2.11 y `CHANGELOG.md` (Unreleased).
+- Núcleo 1.1.0 copiado en `includes/licencia-22mw/` (namespace `WCCR\Licencia22mw`); solo `wp/Textos.php` adaptado (inglés). Arranque `wccr_licencia()` en el archivo principal; `uninstall.php` llama a `borrarTodo()`. Sin migración.
+- Perfil B: pestaña License en `wccr-cart-recovery`; cerrado = misma URL, solo licencia. Puertas: render, `protegerGrupoAjustes`, 6 handlers de `admin_init` + 2 borrados de carritos (capacidad + nonce + `abierto()`), 4 AJAX con `exigirAbiertoAjax()`. Sin puerta: captura del checkout (`nopriv`), emails, cron, web pública.
+- `class-license-page.php` reescrita con `datosPantalla()`, `camposFormulario()`, `mensajePendiente()`; JS nuevo en `admin.js` con `datosScript()`. Framework: `.wccr-toast.warning` y regla `[hidden]` de la pestaña.
+- Cadenas: `.pot` regenerado y 4 `.po` (62 nuevas traducidas en es_ES, ca, de_DE y en_US; las de la v1 que ya no se usan, retiradas). Los `.mo` los compila el usuario.
+- Probado: `php -l` (8.4 y 8.1); PHPUnit 239/239 en 3 tandas (85, 88, 66), con `LicenseTest` nuevo (27); pruebas del núcleo 57/57 y 30/30. En Local (`plugins.local`, solo lectura, sin licencia): pantalla cerrada en todas las pestañas, guardados rechazados sin cambiar nada, `options.php` bloqueado, enlace en Plugins y aviso. Render de los 4 estados sin escribir en la base; JS probado en una vista previa (bloqueo de botones, error, actualización sin recargar y recarga al abrir).
+- Sin probar en ese momento: activación real contra un Bridge, navegador en el admin real, actualizaciones e instalación firmada, sin JS en el admin real.
+
+## Actualización 2026-12-12 · Pruebas §12 contra la tienda local (sin commit)
+
+- Entorno: `plugins.local` (es la tienda: sin botón de instalar) + Licenser local (`license-22mw.local`). Clave pública local de pruebas (la del Licenser local) añadida solo durante las pruebas y ya quitada (solo queda `k73s0t5b`).
+- Licenser local: producto `woocommerce-cart-recovery` (id 8, dominio sitio-test, tipo 1) y licencias de prueba 73 (VV6B0T-…), 74 (clave regenerada en la prueba 12, MG1W8P-…) y 75 (producto-test, A8H53H-…). Todas sin activaciones activas.
+- Pasan en Chrome: 2, 3, 4, 5, 6, 7, 8, 9, 10, 11a, 12 (primer paso y tarea a 24 h 10 min, que no se mueve), 17, 19, 20, 23. Pasan por WP-CLI: 11b y 16 (`WP_HOME` de otro dominio), 15 (estado editado). Simuladas en memoria: 13 (tienda caída), 14 (tienda falsa), 21 (sin y con versión nueva). 18: crons registrados y última ejecución con el admin cerrado; web pública 200.
+- No hechas: 21 real (el producto local no tiene repo ni token de GitHub; la tienda responde 400), 22 y 26 (requieren paquete firmado: cubiertas por las pruebas del núcleo).
+- Arreglo: «Deactivate» preguntaba dos veces (primero «¿Borrar este elemento de recuperación?»), porque el formulario usa `.wccr-delete-form` para el color. `admin.js` ya no aplica esa confirmación a los formularios de licencia; el borrado de carritos sigue igual.
+- Botones deshabilitados (aprobado por el usuario el 2026-12-12): nuevo estado en `admin.css`, `.wccr-admin .button:disabled` (y `-primary`, `-secondary`), mismo fondo `--vfwoo-azul` (rojo `--vfwoo-red` dentro de `.wccr-delete-form`), texto blanco, opacidad .5 y cursor `not-allowed`. Lleva `!important` solo para ganar a la regla de WordPress. Afecta a todos los `.button` del plugin; las pestañas de email no usan `.button` y conservan su estilo. Capturas: `real-11` (antes) y `real-17-*` (después). Aprobados también `.wccr-toast.warning` y la regla `[hidden]`.
+- Estado en Local: licencia desactivada, sin clave, admin cerrado (pantalla «Inactive»).
+- Capturas: `plugins/temp/capturas-licencia-v2/real-10` a `real-16`.
 
 ## Actualización 2026-12-08 · Versión 0.2.8 publicada (release `v0.2.8` en GitHub)
 

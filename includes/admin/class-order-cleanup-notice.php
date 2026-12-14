@@ -35,6 +35,11 @@ final class WCCR_Order_Cleanup_Notice
 			return;
 		}
 
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
+			return;
+		}
+
 		// Set to 1 by admin.js only when the user accepts the confirmation dialog.
 		if ('1' !== sanitize_text_field(wp_unslash($_POST['wccr_order_cleanup_confirmed'] ?? ''))) {
 			add_settings_error('wccr_settings', 'wccr_cleanup_unconfirmed', __('Nothing was changed: the confirmation was not received. Reload the page and try again.', 'woocommerce-cart-recovery'), 'error');

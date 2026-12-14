@@ -2,7 +2,8 @@
 defined('ABSPATH') || exit;
 
 /**
- * "Read documentation" button and side drawer, fed by the Markdown files in docs/.
+ * "Read documentation" button of the screen header and the documents it opens in the kit side
+ * panel (vfKit.modal with side), fed by the Markdown files in docs/.
  *
  * Spanish and Catalan admins read docs/; every other locale reads docs/en_US/. The Markdown
  * converter is intentionally small: headings, paragraphs, flat lists, simple pipe tables, bold,
@@ -20,49 +21,43 @@ final class WCCR_Documentation
 	public function __construct(private string $docs_dir, private string $locale) {}
 
 	/**
-	 * Print the button that opens the drawer, only when the tab has a document.
+	 * Print the header button that opens the document of the tab in the kit side panel, only
+	 * when the tab has a document.
 	 */
 	public function render_button(string $tab): void
 	{
 		if (null === $this->get_tab_path($tab)) {
 			return;
 		}
-?>
-		<button type="button" class="button" data-wccr-doc-open><?php esc_html_e('Read documentation', 'woocommerce-cart-recovery'); ?></button>
-<?php
+
+		\VF_Admin_Kit::button(
+			__('Read documentation', 'woocommerce-cart-recovery'),
+			array(
+				'small' => true,
+				'attrs' => array(
+					'data-wccr-doc-open'  => self::TAB_FILES[$tab],
+					'data-wccr-doc-title' => __('Documentation', 'woocommerce-cart-recovery'),
+					'data-wccr-doc-back'  => __('Back', 'woocommerce-cart-recovery'),
+				),
+			)
+		);
 	}
 
 	/**
-	 * Print the drawer with the tab document visible and every document ready for the links.
+	 * Print every available document in a template, for the side panel and the links between them.
 	 */
-	public function render_drawer(string $tab): void
+	public function render_templates(): void
 	{
-		$path = $this->get_tab_path($tab);
-		if (null === $path) {
-			return;
-		}
-
-		$documents = array();
+		$available = array();
 		foreach (self::FILES as $file) {
-			$file_path = $this->get_path($file);
-			if (null !== $file_path) {
-				$documents[$file] = (string) file_get_contents($file_path);
+			if (null !== $this->get_path($file)) {
+				$available[] = $file;
 			}
 		}
-		$available = array_keys($documents);
-?>
-		<aside class="wccr-doc-drawer" data-wccr-doc-drawer role="dialog" aria-label="<?php esc_attr_e('Documentation', 'woocommerce-cart-recovery'); ?>" aria-hidden="true">
-			<div class="wccr-doc-drawer__header">
-				<button type="button" class="button-link" data-wccr-doc-back aria-label="<?php esc_attr_e('Back', 'woocommerce-cart-recovery'); ?>" hidden>←</button>
-				<h2 class="wccr-section-title"><?php esc_html_e('Documentation', 'woocommerce-cart-recovery'); ?></h2>
-				<button type="button" class="button-link" data-wccr-doc-close aria-label="<?php esc_attr_e('Close documentation', 'woocommerce-cart-recovery'); ?>">×</button>
-			</div>
-			<div class="wccr-doc-drawer__content" data-wccr-doc-content><?php echo $this->markdown_to_html((string) file_get_contents($path), $available); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by markdown_to_html ?></div>
-			<?php foreach ($documents as $file => $markdown) : ?>
-				<template data-wccr-doc-template="<?php echo esc_attr($file); ?>"><?php echo $this->markdown_to_html($markdown, $available); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by markdown_to_html ?></template>
-			<?php endforeach; ?>
-		</aside>
-<?php
+
+		foreach ($available as $file) {
+			echo '<template data-wccr-doc-template="' . esc_attr($file) . '">' . $this->markdown_to_html((string) file_get_contents((string) $this->get_path($file)), $available) . '</template>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by markdown_to_html
+		}
 	}
 
 	/**
@@ -209,7 +204,7 @@ final class WCCR_Documentation
 			$body .= $render(array_slice(array_pad($cells($row), count($header), ''), 0, count($header)), 'td');
 		}
 
-		return '<div class="wccr-doc-table"><table><thead>' . $render($header, 'th') . '</thead><tbody>' . $body . '</tbody></table></div>';
+		return '<table><thead>' . $render($header, 'th') . '</thead><tbody>' . $body . '</tbody></table>';
 	}
 
 	/**

@@ -9,12 +9,21 @@
 const MINUTE_IN_SECONDS = 60;
 const HOUR_IN_SECONDS   = 3600;
 const DAY_IN_SECONDS    = 86400;
+const AUTH_KEY          = 'test-auth-key';
+const WP_HOME           = 'https://shop.test';
+
+/** Key and store of the license every test starts with (plugin admin open). */
+const WCCR_TEST_LICENSE_KEY   = 'AAAAAA-BBBBBB-CCCCCC-DDDDDD';
+const WCCR_TEST_LICENSE_STORE = 'c2hvcC5leGFtcGxl'; // base64('shop.example'), without padding.
 
 function wccr_test_reset(): void
 {
 	$GLOBALS['wccr_test'] = array(
 		// Cutoff far in the past so the periodic sync sees the test orders.
 		'options'          => array('wccr_sync_orders_since' => 1),
+		'site_transients'  => array(),
+		'environment'      => 'production',
+		'cron'             => array(),
 		'actions'          => array(),
 		'hooks'            => array(),
 		'timezone'         => 'UTC',
@@ -67,6 +76,59 @@ function wccr_test_reset(): void
 	);
 	// Fake database: records every prepared query and returns what a test sets in 'wpdb'.
 	$GLOBALS['wpdb'] = new WCCR_Test_Wpdb();
+
+	// Plugin admin open, as on a licensed site (once the license core is loaded by the bootstrap).
+	if (class_exists(\WCCR\Licencia22mw\Licencia::class)) {
+		wccr_test_set_license(true);
+	}
+}
+
+/**
+ * The plugin's only license instance, with the real 22MW core and the same configuration as the
+ * main file (which is not loaded in the tests). A new instance after each reset.
+ */
+function wccr_licencia(): \WCCR\Licencia22mw\Licencia
+{
+	if (! isset($GLOBALS['wccr_test']['licencia'])) {
+		$GLOBALS['wccr_test']['licencia'] = new \WCCR\Licencia22mw\Licencia(
+			array(
+				'prefijo'         => 'wccr',
+				'producto_slug'   => WCCR_PRODUCT_SLUG,
+				'version'         => WCCR_VERSION,
+				'archivo'         => WCCR_PLUGIN_FILE,
+				'nombre'          => 'Cart Recovery',
+				'capacidad'       => 'manage_woocommerce',
+				'claves_publicas' => array('k73s0t5b' => 'ZGVBqbgj5WA41rvLDziEwtSvaJ0VpIybkoaYqtcRdQU='),
+			)
+		);
+	}
+	return $GLOBALS['wccr_test']['licencia'];
+}
+
+/**
+ * Plugin admin open or locked, through the real core and without any store call. Open is the
+ * state the core keeps after taking over a valid earlier license (core migration, hash with
+ * AUTH_KEY): it opens the admin until the first signed answer. Locked = no key on the site.
+ */
+function wccr_test_set_license(bool $open, string $key = WCCR_TEST_LICENSE_KEY): void
+{
+	unset($GLOBALS['wccr_test']['options']['wccr_lic22_estado']);
+	$GLOBALS['wccr_test']['licencia'] = null;
+
+	if ($open) {
+		wccr_licencia()->migrarDesde(
+			array(
+				'clave'            => $key,
+				'tienda'           => WCCR_TEST_LICENSE_STORE,
+				'estado'           => 'activa',
+				'fecha_expiracion' => '',
+				'hash'             => hash('sha256', 'activa' . $key . AUTH_KEY),
+			)
+		);
+		// Fresh instance (no cached evaluation) and no trace of the migration in the cron log.
+		$GLOBALS['wccr_test']['licencia'] = null;
+		$GLOBALS['wccr_test']['cron']     = array();
+	}
 }
 
 /**
@@ -226,6 +288,28 @@ function esc_html(string $text): string
 function esc_url(string $url): string
 {
 	return htmlspecialchars($url, ENT_QUOTES);
+}
+
+// 22MW Admin Kit helpers.
+function esc_url_raw(string $url): string
+{
+	return $url;
+}
+
+function esc_textarea(string $text): string
+{
+	return htmlspecialchars($text, ENT_QUOTES);
+}
+
+function trailingslashit(string $value): string
+{
+	return rtrim($value, '/\\') . '/';
+}
+
+/** @param array<string, mixed>|string $allowed */
+function wp_kses(string $html, $allowed = array()): string
+{
+	return $html;
 }
 
 function esc_attr(string $text): string
@@ -410,6 +494,7 @@ function wp_next_scheduled(string $hook)
 
 function wp_clear_scheduled_hook(string $hook): int
 {
+	$GLOBALS['wccr_test']['cron'][] = array('clear', $hook);
 	return 0;
 }
 
@@ -445,9 +530,13 @@ function wp_verify_nonce(string $nonce, string $action): bool
 	return 'nonce-' . $action === $nonce;
 }
 
-function wp_nonce_field(string $action, string $name): void
+function wp_nonce_field(string $action, string $name = '_wpnonce', bool $referer = true, bool $display = true): string
 {
-	echo '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">';
+	$field = '<input type="hidden" name="' . $name . '" value="nonce-' . $action . '">';
+	if ($display) {
+		echo $field;
+	}
+	return $field;
 }
 
 function add_settings_error(string $setting, string $code, string $message, string $type = 'error'): void
@@ -1040,3 +1129,83 @@ function wp_localize_script(string $handle, string $name, array $data): bool
 	return true;
 }
 
+// --- License client ---------------------------------------------------------
+
+const WCCR_PRODUCT_SLUG = 'woocommerce-cart-recovery';
+const WCCR_PLUGIN_FILE  = '/var/www/wp-content/plugins/woocommerce-cart-recovery/woocommerce-cart-recovery.php';
+
+function wp_parse_url(string $url, int $component = -1)
+{
+	return parse_url($url, $component);
+}
+
+/** Same convention as wp_remote_get(): $GLOBALS['wccr_test']['http'] = array(code, body), null fails. */
+function wp_safe_remote_post(string $url, array $args = array())
+{
+	$GLOBALS['wccr_test']['http_calls'][] = array($url, $args);
+	return $GLOBALS['wccr_test']['http'] ?? new WP_Error();
+}
+
+function wp_get_environment_type(): string
+{
+	return $GLOBALS['wccr_test']['environment'];
+}
+
+function delete_option(string $name): bool
+{
+	unset($GLOBALS['wccr_test']['options'][$name]);
+	return true;
+}
+
+function delete_site_transient(string $name): bool
+{
+	$GLOBALS['wccr_test']['site_transients'][$name] = 'deleted';
+	return true;
+}
+
+function wp_schedule_event(int $timestamp, string $recurrence, string $hook): bool
+{
+	$GLOBALS['wccr_test']['cron'][] = array('event', $hook, $recurrence);
+	return true;
+}
+
+function wp_schedule_single_event(int $timestamp, string $hook): bool
+{
+	$GLOBALS['wccr_test']['cron'][] = array('single', $hook, $timestamp - time());
+	return true;
+}
+
+function plugin_basename(string $file): string
+{
+	return basename(dirname($file)) . '/' . basename($file);
+}
+
+function wpautop(string $text): string
+{
+	return '<p>' . $text . '</p>';
+}
+
+function date_i18n(string $format, int $timestamp): string
+{
+	return gmdate('Y-m-d', $timestamp);
+}
+
+/** Set $GLOBALS['wccr_test']['screen'] to the screen id of the request. */
+function get_current_screen(): ?object
+{
+	return isset($GLOBALS['wccr_test']['screen']) ? (object) array('id' => $GLOBALS['wccr_test']['screen']) : null;
+}
+
+/** Like WordPress: JSON and stop. The stub throws so tests can read the answer. */
+function wp_send_json_error($data = null, ?int $status_code = null): void
+{
+	throw new WCCR_Test_Json_Exit(array('success' => false, 'data' => $data), (int) $status_code);
+}
+
+final class WCCR_Test_Json_Exit extends Exception
+{
+	public function __construct(public array $payload, public int $status)
+	{
+		parent::__construct('json');
+	}
+}

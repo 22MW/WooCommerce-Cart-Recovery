@@ -3,9 +3,9 @@
 /**
  * Plugin Name:       WooCommerce Cart Recovery
  * Plugin URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
- * Update URI:        https://github.com/22MW/WooCommerce-Cart-Recovery
+ * Update URI:        https://licenser-update.local/woocommerce-cart-recovery
  * Description:       Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails.
- * Version:           0.2.8
+ * Version:           0.2.8.1
  * Requires at least: 6.7
  * Requires PHP:      8.1
  * Author:            22MW
@@ -19,18 +19,51 @@
 
 defined('ABSPATH') || exit;
 
-define('WCCR_VERSION', '0.2.8');
+define('WCCR_VERSION', '0.2.8.1');
 define('WCCR_PLUGIN_FILE', __FILE__);
 define('WCCR_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('WCCR_PLUGIN_URL', plugin_dir_url(__FILE__));
+// Slug of this plugin in the 22MW Licenser. Fixed on purpose: never derived from the folder.
+define('WCCR_PRODUCT_SLUG', 'woocommerce-cart-recovery');
 
 require_once WCCR_PLUGIN_DIR . 'includes/class-requirements.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-installer.php';
 
+// 22MW license (shared core 1.1.0, copied in includes/licencia-22mw/). It only decides whether the
+// plugin admin is open; the shop, emails and scheduled tasks never depend on it, so it is registered
+// even when WooCommerce is not ready.
+require_once WCCR_PLUGIN_DIR . 'includes/licencia-22mw/cargar.php';
+
+// 22MW Admin Kit: loaded early, it only records this copy and its version (the class is declared the
+// first time it is used, from the highest version any plugin brought). See 22mw-admin-kit/README.md.
 if (is_admin()) {
-	require_once WCCR_PLUGIN_DIR . 'includes/class-github-updater.php';
-	(new WCCR_Github_Updater())->register_hooks();
+	require_once WCCR_PLUGIN_DIR . '22mw-admin-kit/admin-kit.php';
 }
+
+/**
+ * The only license instance of the request.
+ */
+function wccr_licencia(): \WCCR\Licencia22mw\Licencia
+{
+	static $licencia = null;
+	if (null === $licencia) {
+		$licencia = new \WCCR\Licencia22mw\Licencia(
+			array(
+				'prefijo'         => 'wccr',
+				'producto_slug'   => WCCR_PRODUCT_SLUG,
+				'version'         => WCCR_VERSION,
+				'archivo'         => __FILE__,
+				'nombre'          => 'Cart Recovery',
+				'capacidad'       => 'manage_woocommerce',
+				'claves_publicas' => array('k73s0t5b' => 'ZGVBqbgj5WA41rvLDziEwtSvaJ0VpIybkoaYqtcRdQU='),
+			)
+		);
+	}
+	return $licencia;
+}
+wccr_licencia()->registrar();
+wccr_licencia()->enlaceFilaPlugins(admin_url('admin.php?page=wccr-cart-recovery&tab=license'));
+register_deactivation_hook(__FILE__, array(wccr_licencia(), 'limpiarCron'));
 
 require_once WCCR_PLUGIN_DIR . 'includes/class-safe-hooks.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-action-scheduler.php';
@@ -77,6 +110,7 @@ require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-settings.php'
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-documentation.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-abandoned-carts-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-stats-page.php';
+require_once WCCR_PLUGIN_DIR . 'includes/admin/class-license-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-plugin.php';
 
 register_activation_hook(__FILE__, array('WCCR_Installer', 'activate'));

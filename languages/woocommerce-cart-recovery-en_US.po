@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: WooCommerce Cart Recovery 0.2.8\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woocommerce-cart-recovery\n"
-"POT-Creation-Date: 2026-12-07T09:50:59+00:00\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/WooCommerce-Cart-Recovery\n"
+"POT-Creation-Date: 2026-12-12T17:40:20+00:00\n"
 "PO-Revision-Date: 2026-12-08 18:22+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: English <info@22mw.com>\n"
@@ -32,344 +32,423 @@ msgstr "Recover abandoned WooCommerce carts and pending orders with scheduled re
 msgid "22MW"
 msgstr "22MW"
 
-#: includes/admin/class-abandoned-carts-page.php:26 includes/admin/class-abandoned-carts-page.php:43 includes/admin/class-admin-menu.php:63 includes/admin/class-settings-page.php:227 includes/admin/class-settings-page.php:245 includes/admin/class-stats-page.php:17
+#: includes/admin/class-abandoned-carts-page.php:41
+#: includes/admin/class-abandoned-carts-page.php:58
+#: includes/admin/class-admin-menu.php:85
+#: includes/admin/class-license-page.php:95
+#: includes/admin/class-settings-page.php:262
+#: includes/admin/class-settings-page.php:280
+#: includes/admin/class-stats-page.php:17
 msgid "You do not have permission to access this page."
 msgstr "You do not have permission to access this page."
 
-#: includes/admin/class-abandoned-carts-page.php:31 includes/admin/class-admin-menu.php:49 includes/admin/class-admin-menu.php:50 includes/admin/class-admin-menu.php:77 includes/privacy/class-privacy.php:31 includes/privacy/class-privacy.php:45 includes/privacy/class-privacy.php:109
+#: includes/admin/class-abandoned-carts-page.php:46
+#: includes/admin/class-admin-menu.php:66
+#: includes/admin/class-admin-menu.php:67
+#: includes/admin/class-admin-menu.php:99 includes/privacy/class-privacy.php:31
+#: includes/privacy/class-privacy.php:45 includes/privacy/class-privacy.php:109
 msgid "Cart Recovery"
 msgstr "Cart Recovery"
 
 #. translators: %d: number of deleted items
-#: includes/admin/class-abandoned-carts-page.php:158
+#: includes/admin/class-abandoned-carts-page.php:189
 msgid "%d item deleted."
 msgid_plural "%d items deleted."
 msgstr[0] "%d item deleted."
 msgstr[1] "%d items deleted."
 
-#: includes/admin/class-abandoned-carts-page.php:161
+#: includes/admin/class-abandoned-carts-page.php:192
 msgid "Recovery item deleted."
 msgstr "Recovery item deleted."
 
-#: includes/admin/class-abandoned-carts-page.php:180
+#: includes/admin/class-abandoned-carts-page.php:211
 msgid "Bulk delete"
 msgstr "Bulk delete"
 
-#: includes/admin/class-abandoned-carts-page.php:184 includes/admin/class-admin-menu.php:166
+#: includes/admin/class-abandoned-carts-page.php:215
+#: includes/admin/class-admin-menu.php:205
 msgid "Select all"
 msgstr "Select all"
 
-#: includes/admin/class-abandoned-carts-page.php:187
+#: includes/admin/class-abandoned-carts-page.php:218
 msgid "Delete selected"
 msgstr "Delete selected"
 
-#: includes/admin/class-abandoned-carts-page.php:191
+#: includes/admin/class-abandoned-carts-page.php:222
 msgid "Recovery emails will not be sent to deleted carts."
 msgstr "Recovery emails will not be sent to deleted carts."
 
-#: includes/admin/class-abandoned-carts-page.php:206 includes/admin/class-stats-page.php:25
+#: includes/admin/class-abandoned-carts-page.php:237
+#: includes/admin/class-stats-page.php:25
 msgid "Abandoned carts"
 msgstr "Abandoned carts"
 
-#: includes/admin/class-abandoned-carts-page.php:207 includes/admin/class-stats-page.php:26
+#: includes/admin/class-abandoned-carts-page.php:238
+#: includes/admin/class-stats-page.php:26
 msgid "Recovery clicks"
 msgstr "Recovery clicks"
 
-#: includes/admin/class-abandoned-carts-page.php:208 includes/admin/class-stats-page.php:27
+#: includes/admin/class-abandoned-carts-page.php:239
+#: includes/admin/class-stats-page.php:27
 msgid "Recovered carts"
 msgstr "Recovered carts"
 
-#: includes/admin/class-abandoned-carts-page.php:209 includes/admin/class-stats-page.php:28
+#: includes/admin/class-abandoned-carts-page.php:240
+#: includes/admin/class-stats-page.php:28
 msgid "Recovery rate"
 msgstr "Recovery rate"
 
-#: includes/admin/class-abandoned-carts-page.php:210 includes/admin/class-stats-page.php:29
+#: includes/admin/class-abandoned-carts-page.php:241
+#: includes/admin/class-stats-page.php:29
 msgid "Recovered revenue"
 msgstr "Recovered revenue"
 
-#: includes/admin/class-abandoned-carts-page.php:211 includes/admin/class-stats-page.php:30 includes/privacy/class-privacy.php:130
+#: includes/admin/class-abandoned-carts-page.php:242
+#: includes/admin/class-stats-page.php:30
+#: includes/privacy/class-privacy.php:130
 msgid "Emails sent"
 msgstr "Emails sent"
 
-#: includes/admin/class-abandoned-carts-page.php:225
+#: includes/admin/class-abandoned-carts-page.php:256
 msgid "Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately."
 msgstr "Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately."
 
-#: includes/admin/class-abandoned-carts-page.php:227
+#: includes/admin/class-abandoned-carts-page.php:258
 msgid "Run now"
 msgstr "Run now"
 
-#: includes/admin/class-abandoned-carts-page.php:232
+#: includes/admin/class-abandoned-carts-page.php:263
 msgid "Imports existing pending and failed WooCommerce orders that match the recovery rules."
 msgstr "Imports existing pending and failed WooCommerce orders that match the recovery rules."
 
-#: includes/admin/class-abandoned-carts-page.php:234
+#: includes/admin/class-abandoned-carts-page.php:265
 msgid "Import unpaid orders"
 msgstr "Import unpaid orders"
 
-#: includes/admin/class-abandoned-carts-page.php:249
+#: includes/admin/class-abandoned-carts-page.php:280
 msgid "Sort by"
 msgstr "Sort by"
 
-#: includes/admin/class-abandoned-carts-page.php:255
+#: includes/admin/class-abandoned-carts-page.php:286
 msgid "View"
 msgstr "View"
 
-#: includes/admin/class-abandoned-carts-page.php:261
+#: includes/admin/class-abandoned-carts-page.php:292
 msgid "Apply"
 msgstr "Apply"
 
-#: includes/admin/class-abandoned-carts-page.php:293
+#: includes/admin/class-abandoned-carts-page.php:324
 msgid "Select item"
 msgstr "Select item"
 
-#: includes/admin/class-abandoned-carts-page.php:315 includes/admin/class-abandoned-carts-page.php:574
+#: includes/admin/class-abandoned-carts-page.php:346
+#: includes/admin/class-abandoned-carts-page.php:637
 msgid "No email"
 msgstr "No email"
 
-#: includes/admin/class-abandoned-carts-page.php:350
+#: includes/admin/class-abandoned-carts-page.php:381
 msgid "Source"
 msgstr "Source"
 
-#: includes/admin/class-abandoned-carts-page.php:351
+#: includes/admin/class-abandoned-carts-page.php:382
 msgid "Linked order"
 msgstr "Linked order"
 
-#: includes/admin/class-abandoned-carts-page.php:352 includes/admin/class-abandoned-carts-page.php:619
+#: includes/admin/class-abandoned-carts-page.php:383
+#: includes/admin/class-abandoned-carts-page.php:682
 msgid "Order"
 msgstr "Order"
 
-#: includes/admin/class-abandoned-carts-page.php:353
+#: includes/admin/class-abandoned-carts-page.php:384
 msgid "Last error"
 msgstr "Last error"
 
-#: includes/admin/class-abandoned-carts-page.php:354
+#: includes/admin/class-abandoned-carts-page.php:385
 msgid "Abandoned cart created"
 msgstr "Abandoned cart created"
 
-#: includes/admin/class-abandoned-carts-page.php:355
+#: includes/admin/class-abandoned-carts-page.php:386
 msgid "Order date"
 msgstr "Order date"
 
-#: includes/admin/class-abandoned-carts-page.php:356
+#: includes/admin/class-abandoned-carts-page.php:387
 msgid "Last update"
 msgstr "Last update"
 
-#: includes/admin/class-abandoned-carts-page.php:357
+#: includes/admin/class-abandoned-carts-page.php:388
 msgid "Next email"
 msgstr "Next email"
 
-#: includes/admin/class-abandoned-carts-page.php:358
+#: includes/admin/class-abandoned-carts-page.php:389
 msgid "Closed because"
 msgstr "Closed because"
 
-#: includes/admin/class-abandoned-carts-page.php:396
+#: includes/admin/class-abandoned-carts-page.php:427
 msgid "Delete"
 msgstr "Delete"
 
-#: includes/admin/class-abandoned-carts-page.php:412 includes/admin/class-admin-menu.php:152
+#: includes/admin/class-abandoned-carts-page.php:443
+#: includes/admin/class-admin-menu.php:191
 msgid "View email details"
 msgstr "View email details"
 
 #. translators: %d: email step number
-#: includes/admin/class-abandoned-carts-page.php:446 includes/admin/class-settings-page.php:379 includes/admin/class-settings-page.php:684 includes/admin/class-settings-page.php:709
+#: includes/admin/class-abandoned-carts-page.php:477
+#: includes/admin/class-settings-page.php:445
+#: includes/admin/class-settings-page.php:754
+#: includes/admin/class-settings-page.php:779
 msgid "Email %d"
 msgstr "Email %d"
 
-#: includes/admin/class-abandoned-carts-page.php:483
+#: includes/admin/class-abandoned-carts-page.php:507
+msgid "Pages"
+msgstr "Pages"
+
+#. translators: 1: current page, 2: total pages, 3: total items
+#: includes/admin/class-abandoned-carts-page.php:509
+msgid "Page %1$d of %2$d (%3$d items)"
+msgstr "Page %1$d of %2$d (%3$d items)"
+
+#: includes/admin/class-abandoned-carts-page.php:512
+msgid "Previous"
+msgstr "Previous"
+
+#: includes/admin/class-abandoned-carts-page.php:515
+msgid "Next"
+msgstr "Next"
+
+#: includes/admin/class-abandoned-carts-page.php:546
 msgid "Most recent"
 msgstr "Most recent"
 
-#: includes/admin/class-abandoned-carts-page.php:484
+#: includes/admin/class-abandoned-carts-page.php:547
 msgid "Oldest first"
 msgstr "Oldest first"
 
-#: includes/admin/class-abandoned-carts-page.php:485
+#: includes/admin/class-abandoned-carts-page.php:548
 msgid "Abandoned date"
 msgstr "Abandoned date"
 
-#: includes/admin/class-abandoned-carts-page.php:486
+#: includes/admin/class-abandoned-carts-page.php:549
 msgid "Email A-Z"
 msgstr "Email A-Z"
 
-#: includes/admin/class-abandoned-carts-page.php:487 includes/privacy/class-privacy.php:127
+#: includes/admin/class-abandoned-carts-page.php:550
+#: includes/admin/class-license-page.php:107
+#: includes/privacy/class-privacy.php:127
 msgid "Status"
 msgstr "Status"
 
-#: includes/admin/class-abandoned-carts-page.php:488
+#: includes/admin/class-abandoned-carts-page.php:551
 msgid "Purchased first"
 msgstr "Purchased first"
 
-#: includes/admin/class-abandoned-carts-page.php:500
+#: includes/admin/class-abandoned-carts-page.php:563
 msgid "Cards"
 msgstr "Cards"
 
-#: includes/admin/class-abandoned-carts-page.php:501
+#: includes/admin/class-abandoned-carts-page.php:564
 msgid "List"
 msgstr "List"
 
-#: includes/admin/class-abandoned-carts-page.php:583
+#: includes/admin/class-abandoned-carts-page.php:646
 msgid "Bought before abandoning"
 msgstr "Bought before abandoning"
 
-#: includes/admin/class-abandoned-carts-page.php:584
+#: includes/admin/class-abandoned-carts-page.php:647
 msgid "Bought part of the cart"
 msgstr "Bought part of the cart"
 
-#: includes/admin/class-abandoned-carts-page.php:585
+#: includes/admin/class-abandoned-carts-page.php:648
 msgid "Customer unsubscribed"
 msgstr "Customer unsubscribed"
 
-#: includes/admin/class-abandoned-carts-page.php:586
+#: includes/admin/class-abandoned-carts-page.php:649
 msgid "Email could not be sent (3 attempts)"
 msgstr "Email could not be sent (3 attempts)"
 
-#: includes/admin/class-abandoned-carts-page.php:587
+#: includes/admin/class-abandoned-carts-page.php:650
 msgid "Cart cannot be recovered"
 msgstr "Cart cannot be recovered"
 
-#: includes/admin/class-abandoned-carts-page.php:599
+#: includes/admin/class-abandoned-carts-page.php:662
 msgid "Waiting"
 msgstr "Waiting"
 
-#: includes/admin/class-abandoned-carts-page.php:600
+#: includes/admin/class-abandoned-carts-page.php:663
 msgid "Abandoned"
 msgstr "Abandoned"
 
-#: includes/admin/class-abandoned-carts-page.php:601 includes/admin/class-abandoned-carts-page.php:745
+#: includes/admin/class-abandoned-carts-page.php:664
+#: includes/admin/class-abandoned-carts-page.php:808
 msgid "Clicked"
 msgstr "Clicked"
 
-#: includes/admin/class-abandoned-carts-page.php:602
+#: includes/admin/class-abandoned-carts-page.php:665
 msgid "Recovered"
 msgstr "Recovered"
 
-#: includes/admin/class-abandoned-carts-page.php:603
+#: includes/admin/class-abandoned-carts-page.php:666
 msgid "Closed"
 msgstr "Closed"
 
-#: includes/admin/class-abandoned-carts-page.php:618
+#: includes/admin/class-abandoned-carts-page.php:681
 msgid "Cart"
 msgstr "Cart"
 
-#: includes/admin/class-abandoned-carts-page.php:635
+#: includes/admin/class-abandoned-carts-page.php:698
 msgid "Imported"
 msgstr "Imported"
 
-#: includes/admin/class-abandoned-carts-page.php:638
+#: includes/admin/class-abandoned-carts-page.php:701
 msgid "Captured"
 msgstr "Captured"
 
-#: includes/admin/class-abandoned-carts-page.php:686 includes/admin/class-admin-menu.php:148
+#: includes/admin/class-abandoned-carts-page.php:749
+#: includes/admin/class-admin-menu.php:187
 msgid "Copy URL"
 msgstr "Copy URL"
 
-#: includes/admin/class-abandoned-carts-page.php:698 includes/admin/class-abandoned-carts-page.php:707 includes/admin/class-abandoned-carts-page.php:725
+#: includes/admin/class-abandoned-carts-page.php:761
+#: includes/admin/class-abandoned-carts-page.php:770
+#: includes/admin/class-abandoned-carts-page.php:788
 msgid "Yes"
 msgstr "Yes"
 
-#: includes/admin/class-abandoned-carts-page.php:703 includes/admin/class-abandoned-carts-page.php:708 includes/admin/class-abandoned-carts-page.php:725 includes/admin/class-abandoned-carts-page.php:777
+#: includes/admin/class-abandoned-carts-page.php:766
+#: includes/admin/class-abandoned-carts-page.php:771
+#: includes/admin/class-abandoned-carts-page.php:788
+#: includes/admin/class-abandoned-carts-page.php:840
 msgid "No"
 msgstr "No"
 
-#: includes/admin/class-abandoned-carts-page.php:724
+#: includes/admin/class-abandoned-carts-page.php:787
 msgid "Sent"
 msgstr "Sent"
 
-#: includes/admin/class-abandoned-carts-page.php:731
+#: includes/admin/class-abandoned-carts-page.php:794
 msgid "Sent at"
 msgstr "Sent at"
 
-#: includes/admin/class-abandoned-carts-page.php:739
+#: includes/admin/class-abandoned-carts-page.php:802
 msgid "Coupon"
 msgstr "Coupon"
 
-#: includes/admin/class-abandoned-carts-page.php:750
+#: includes/admin/class-abandoned-carts-page.php:813
 msgid "Resolved"
 msgstr "Resolved"
 
 #. translators: %s: recovered amount.
-#: includes/admin/class-abandoned-carts-page.php:788
+#: includes/admin/class-abandoned-carts-page.php:851
 msgid "Yes (%s)"
 msgstr "Yes (%s)"
 
-#: includes/admin/class-admin-menu.php:39
+#: includes/admin/class-admin-menu.php:55
 msgid "Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON to true in wp-config.php."
 msgstr "Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON to true in wp-config.php."
 
-#: includes/admin/class-admin-menu.php:75
+#: includes/admin/class-admin-menu.php:97
 msgid "Plugin logo"
 msgstr "Plugin logo"
 
-#: includes/admin/class-admin-menu.php:80
+#: includes/admin/class-admin-menu.php:102
 msgid "Cart Recovery sections"
 msgstr "Cart Recovery sections"
 
-#: includes/admin/class-admin-menu.php:82
+#: includes/admin/class-admin-menu.php:105
 msgid "Carts"
 msgstr "Carts"
 
-#: includes/admin/class-admin-menu.php:85
+#: includes/admin/class-admin-menu.php:108
 msgid "Settings"
 msgstr "Settings"
 
-#: includes/admin/class-admin-menu.php:149
+#: includes/admin/class-admin-menu.php:112
+#: includes/admin/class-license-page.php:104
+#: includes/licencia-22mw/wp/Textos.php:152
+msgid "License"
+msgstr "License"
+
+#: includes/admin/class-admin-menu.php:188
 msgid "Copied"
 msgstr "Copied"
 
-#: includes/admin/class-admin-menu.php:150
+#: includes/admin/class-admin-menu.php:189
 msgid "Delete this recovery item?"
 msgstr "Delete this recovery item?"
 
-#: includes/admin/class-admin-menu.php:151
+#: includes/admin/class-admin-menu.php:190
 msgid "Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist."
 msgstr "Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist."
 
-#: includes/admin/class-admin-menu.php:153
+#: includes/admin/class-admin-menu.php:192
 msgid "Hide email details"
 msgstr "Hide email details"
 
-#: includes/admin/class-admin-menu.php:156
+#: includes/admin/class-admin-menu.php:195
 msgid "Searching…"
 msgstr "Searching…"
 
-#: includes/admin/class-admin-menu.php:157
+#: includes/admin/class-admin-menu.php:196
 msgid "No matches found."
 msgstr "No matches found."
 
-#: includes/admin/class-admin-menu.php:159 includes/admin/class-settings-page.php:714
+#: includes/admin/class-admin-menu.php:198
+#: includes/admin/class-settings-page.php:784
 msgid "Reset to translated defaults"
 msgstr "Reset to translated defaults"
 
-#: includes/admin/class-admin-menu.php:160
+#: includes/admin/class-admin-menu.php:199
 msgid "Resetting…"
 msgstr "Resetting…"
 
-#: includes/admin/class-admin-menu.php:162
+#: includes/admin/class-admin-menu.php:201
 msgid "Saving…"
 msgstr "Saving…"
 
-#: includes/admin/class-admin-menu.php:163
+#: includes/admin/class-admin-menu.php:202
 msgid "Saved"
 msgstr "Saved"
 
-#: includes/admin/class-admin-menu.php:164
+#: includes/admin/class-admin-menu.php:203
 msgid "Error saving"
 msgstr "Error saving"
 
-#: includes/admin/class-admin-menu.php:165
+#: includes/admin/class-admin-menu.php:204
 msgid "Are you sure you want to delete the selected carts?"
 msgstr "Are you sure you want to delete the selected carts?"
 
-#: includes/admin/class-admin-menu.php:167
+#: includes/admin/class-admin-menu.php:206
 msgid "Deselect all"
 msgstr "Deselect all"
+
+#: includes/admin/class-admin-menu.php:215
+msgid "Deactivate the license on this site? The site is released in the store and the plugin settings are locked until you activate a license again. Your shop keeps working."
+msgstr "Deactivate the license on this site? The site is released in the store and the plugin settings are locked until you activate a license again. Your shop keeps working."
+
+#: includes/admin/class-admin-menu.php:216
+msgid "Remove the key from this site? You can enter another one afterwards. The store is not told."
+msgstr "Remove the key from this site? You can enter another one afterwards. The store is not told."
+
+#: includes/admin/class-admin-menu.php:217
+msgid "Working…"
+msgstr "Working…"
+
+#: includes/admin/class-admin-menu.php:218
+msgid "The action could not be completed. Reload the page and try again."
+msgstr "The action could not be completed. Reload the page and try again."
+
+#: includes/admin/class-admin-menu.php:219
+#: includes/admin/class-license-page.php:257
+msgid "No expiry date"
+msgstr "No expiry date"
 
 #: includes/admin/class-documentation.php:31
 msgid "Read documentation"
 msgstr "Read documentation"
 
-#: includes/admin/class-documentation.php:54 includes/admin/class-documentation.php:57
+#: includes/admin/class-documentation.php:54
+#: includes/admin/class-documentation.php:57
 msgid "Documentation"
 msgstr "Documentation"
 
@@ -381,178 +460,300 @@ msgstr "Back"
 msgid "Close documentation"
 msgstr "Close documentation"
 
-#: includes/admin/class-order-cleanup-notice.php:38
+#: includes/admin/class-license-page.php:67
+msgid "Cart Recovery:"
+msgstr "Cart Recovery:"
+
+#: includes/admin/class-license-page.php:111
+msgid "Key"
+msgstr "Key"
+
+#: includes/admin/class-license-page.php:115
+msgid "Expires"
+msgstr "Expires"
+
+#: includes/admin/class-license-page.php:125
+msgid "Activation key"
+msgstr "Activation key"
+
+#: includes/admin/class-license-page.php:127
+msgid "Paste the activation key from your order email or from My account ▸ My licenses."
+msgstr "Paste the activation key from your order email or from My account ▸ My licenses."
+
+#: includes/admin/class-license-page.php:130
+msgid "Activate"
+msgstr "Activate"
+
+#: includes/admin/class-license-page.php:135
+msgid "Check"
+msgstr "Check"
+
+#: includes/admin/class-license-page.php:136
+msgid "Change key"
+msgstr "Change key"
+
+#: includes/admin/class-license-page.php:137
+msgid "Check for updates"
+msgstr "Check for updates"
+
+#: includes/admin/class-license-page.php:138
+msgid "Deactivate"
+msgstr "Deactivate"
+
+#: includes/admin/class-license-page.php:142
+msgid "This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin"
+msgstr "This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin"
+
+#: includes/admin/class-order-cleanup-notice.php:45
 msgid "Nothing was changed: the confirmation was not received. Reload the page and try again."
 msgstr "Nothing was changed: the confirmation was not received. Reload the page and try again."
 
 #. translators: %s: list of order status names
-#: includes/admin/class-order-cleanup-notice.php:53
+#: includes/admin/class-order-cleanup-notice.php:60
 msgid "30 days set in WooCommerce for: %s."
 msgstr "30 days set in WooCommerce for: %s."
 
-#: includes/admin/class-order-cleanup-notice.php:71
+#: includes/admin/class-order-cleanup-notice.php:78
 msgid "Old unpaid orders are not cleaned up automatically"
 msgstr "Old unpaid orders are not cleaned up automatically"
 
 #. translators: %s: list of order status names
-#: includes/admin/class-order-cleanup-notice.php:75
+#: includes/admin/class-order-cleanup-notice.php:82
 msgid "WooCommerce has no retention period for these order statuses: %s."
 msgstr "WooCommerce has no retention period for these order statuses: %s."
 
-#: includes/admin/class-order-cleanup-notice.php:79
+#: includes/admin/class-order-cleanup-notice.php:86
 msgid "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here."
 msgstr "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here."
 
-#: includes/admin/class-order-cleanup-notice.php:80
+#: includes/admin/class-order-cleanup-notice.php:87
 msgid "Open the WooCommerce privacy settings"
 msgstr "Open the WooCommerce privacy settings"
 
-#: includes/admin/class-order-cleanup-notice.php:82
+#: includes/admin/class-order-cleanup-notice.php:89
 msgid "If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled."
 msgstr "If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled."
 
-#: includes/admin/class-order-cleanup-notice.php:84
+#: includes/admin/class-order-cleanup-notice.php:91
+#: includes/admin/class-order-cleanup-settings.php:139
 msgid "Cancelled orders include those cancelled by hand, even if they had been paid before."
 msgstr "Cancelled orders include those cancelled by hand, even if they had been paid before."
 
-#: includes/admin/class-order-cleanup-notice.php:86
+#: includes/admin/class-order-cleanup-notice.php:93
 msgid "WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed."
 msgstr "WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed."
 
 #. translators: %d: number of days orders stay in the trash
-#: includes/admin/class-order-cleanup-notice.php:90
+#: includes/admin/class-order-cleanup-notice.php:97
+#: includes/admin/class-order-cleanup-settings.php:146
 msgid "The trash is emptied automatically: after %d day those orders are deleted permanently."
 msgid_plural "The trash is emptied automatically: after %d days those orders are deleted permanently."
 msgstr[0] "The trash is emptied automatically: after %d day those orders are deleted permanently."
 msgstr[1] "The trash is emptied automatically: after %d days those orders are deleted permanently."
 
-#: includes/admin/class-order-cleanup-notice.php:97
+#: includes/admin/class-order-cleanup-notice.php:104
 msgid "Activate 30 days"
 msgstr "Activate 30 days"
 
-#: includes/admin/class-order-cleanup-notice.php:98
+#: includes/admin/class-order-cleanup-notice.php:105
 msgid "Change the periods in WooCommerce"
 msgstr "Change the periods in WooCommerce"
 
-#: includes/admin/class-settings-page.php:42
+#: includes/admin/class-order-cleanup-settings.php:46
+msgid "Order cleanup periods saved."
+msgstr "Order cleanup periods saved."
+
+#: includes/admin/class-order-cleanup-settings.php:111
+msgid "Pending orders"
+msgstr "Pending orders"
+
+#: includes/admin/class-order-cleanup-settings.php:112
+msgid "Failed orders"
+msgstr "Failed orders"
+
+#: includes/admin/class-order-cleanup-settings.php:113
+msgid "Cancelled orders"
+msgstr "Cancelled orders"
+
+#: includes/admin/class-order-cleanup-settings.php:116
+msgid "Day(s)"
+msgstr "Day(s)"
+
+#: includes/admin/class-order-cleanup-settings.php:117
+msgid "Week(s)"
+msgstr "Week(s)"
+
+#: includes/admin/class-order-cleanup-settings.php:118
+msgid "Month(s)"
+msgstr "Month(s)"
+
+#: includes/admin/class-order-cleanup-settings.php:119
+msgid "Year(s)"
+msgstr "Year(s)"
+
+#: includes/admin/class-order-cleanup-settings.php:124
+msgid "WooCommerce order cleanup periods"
+msgstr "WooCommerce order cleanup periods"
+
+#: includes/admin/class-order-cleanup-settings.php:125
+msgid "WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off."
+msgstr "WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off."
+
+#. translators: %s: order status, e.g. "Pending orders"
+#: includes/admin/class-order-cleanup-settings.php:131
+msgid "Unit of the period for: %s"
+msgstr "Unit of the period for: %s"
+
+#: includes/admin/class-order-cleanup-settings.php:139
+msgid "These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass."
+msgstr "These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass."
+
+#: includes/admin/class-order-cleanup-settings.php:141
+msgid "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently."
+msgstr "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently."
+
+#: includes/admin/class-order-cleanup-settings.php:150
+msgid "Save periods"
+msgstr "Save periods"
+
+#: includes/admin/class-settings-page.php:43
 msgid "WooCommerce Cart Recovery settings."
 msgstr "WooCommerce Cart Recovery settings."
 
-#: includes/admin/class-settings-page.php:67 includes/admin/class-settings-page.php:83
+#: includes/admin/class-settings-page.php:81
+#: includes/admin/class-settings-page.php:99
 msgid "Settings saved."
 msgstr "Settings saved."
 
-#: includes/admin/class-settings-page.php:150
+#: includes/admin/class-settings-page.php:173
 msgid "Translated defaults restored."
 msgstr "Translated defaults restored."
 
-#: includes/admin/class-settings-page.php:195
+#: includes/admin/class-settings-page.php:225
 msgid "Recovery detector and email queue executed manually."
 msgstr "Recovery detector and email queue executed manually."
 
-#: includes/admin/class-settings-page.php:232
+#: includes/admin/class-settings-page.php:267
 msgid "Cart Recovery Settings"
 msgstr "Cart Recovery Settings"
 
-#: includes/admin/class-settings-page.php:259
+#: includes/admin/class-settings-page.php:298
 msgid "Mark cart as abandoned after (minutes)"
 msgstr "Mark cart as abandoned after (minutes)"
 
-#: includes/admin/class-settings-page.php:259
+#: includes/admin/class-settings-page.php:298
 msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
 msgstr "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
 
-#: includes/admin/class-settings-page.php:260
+#: includes/admin/class-settings-page.php:299
 msgid "Delete data after (days)"
 msgstr "Delete data after (days)"
 
-#: includes/admin/class-settings-page.php:261
+#: includes/admin/class-settings-page.php:300
 msgid "Coupon expiry (days)"
 msgstr "Coupon expiry (days)"
 
-#: includes/admin/class-settings-page.php:280
+#: includes/admin/class-settings-page.php:322
 msgid "No eligible pending or failed orders were found."
 msgstr "No eligible pending or failed orders were found."
 
 #. translators: 1: reviewed count, 2: imported count, 3: merged count, 4: updated count, 5: skipped count
-#: includes/admin/class-settings-page.php:285
+#: includes/admin/class-settings-page.php:327
 msgid "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d."
 msgstr "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d."
 
-#: includes/admin/class-settings-page.php:354
-msgid "Recovery exclusions"
-msgstr "Recovery exclusions"
-
-#: includes/admin/class-settings-page.php:355
-msgid "If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery."
-msgstr "If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery."
-
-#: includes/admin/class-settings-page.php:357
-msgid "Excluded products"
-msgstr "Excluded products"
-
-#: includes/admin/class-settings-page.php:357
-msgid "Start typing a product name…"
-msgstr "Start typing a product name…"
-
-#: includes/admin/class-settings-page.php:358
-msgid "Excluded taxonomy terms"
-msgstr "Excluded taxonomy terms"
-
-#: includes/admin/class-settings-page.php:358
-msgid "Start typing a taxonomy term…"
-msgstr "Start typing a taxonomy term…"
+#: includes/admin/class-settings-page.php:395
+msgid "Delete WooCommerce carts without activity"
+msgstr "Delete WooCommerce carts without activity"
 
 #. translators: %d: email step number
-#: includes/admin/class-settings-page.php:380
+#: includes/admin/class-settings-page.php:396
+#: includes/admin/class-settings-page.php:446
 msgid "Enabled"
 msgstr "Enabled"
 
-#: includes/admin/class-settings-page.php:383
+#: includes/admin/class-settings-page.php:399
+msgid "Delete after (days without activity)"
+msgstr "Delete after (days without activity)"
+
+#: includes/admin/class-settings-page.php:401
+msgid "Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days."
+msgstr "Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days."
+
+#: includes/admin/class-settings-page.php:403
+msgid "On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site."
+msgstr "On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site."
+
+#: includes/admin/class-settings-page.php:420
+msgid "Recovery exclusions"
+msgstr "Recovery exclusions"
+
+#: includes/admin/class-settings-page.php:421
+msgid "If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery."
+msgstr "If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery."
+
+#: includes/admin/class-settings-page.php:423
+msgid "Excluded products"
+msgstr "Excluded products"
+
+#: includes/admin/class-settings-page.php:423
+msgid "Start typing a product name…"
+msgstr "Start typing a product name…"
+
+#: includes/admin/class-settings-page.php:424
+msgid "Excluded taxonomy terms"
+msgstr "Excluded taxonomy terms"
+
+#: includes/admin/class-settings-page.php:424
+msgid "Start typing a taxonomy term…"
+msgstr "Start typing a taxonomy term…"
+
+#: includes/admin/class-settings-page.php:449
 msgid "Delay (minutes)"
 msgstr "Delay (minutes)"
 
-#: includes/admin/class-settings-page.php:384
+#: includes/admin/class-settings-page.php:450
 msgid "Discount type"
 msgstr "Discount type"
 
-#: includes/admin/class-settings-page.php:386
+#: includes/admin/class-settings-page.php:452
 msgid "None"
 msgstr "None"
 
-#: includes/admin/class-settings-page.php:387
+#: includes/admin/class-settings-page.php:453
 msgid "Percentage"
 msgstr "Percentage"
 
-#: includes/admin/class-settings-page.php:388
+#: includes/admin/class-settings-page.php:454
 msgid "Fixed cart discount"
 msgstr "Fixed cart discount"
 
-#: includes/admin/class-settings-page.php:391
+#: includes/admin/class-settings-page.php:457
 msgid "Discount amount"
 msgstr "Discount amount"
 
-#: includes/admin/class-settings-page.php:392
+#: includes/admin/class-settings-page.php:458
 msgid "Minimum cart total"
 msgstr "Minimum cart total"
 
-#: includes/admin/class-settings-page.php:435
+#: includes/admin/class-settings-page.php:501
 msgid "Remove exclusion"
 msgstr "Remove exclusion"
 
-#: includes/admin/class-settings-page.php:619
+#: includes/admin/class-settings-page.php:689
 msgid "Email languages"
 msgstr "Email languages"
 
-#: includes/admin/class-settings-page.php:710
+#. translators: %d: email step number
+#: includes/admin/class-settings-page.php:780
 msgid "Subject"
 msgstr "Subject"
 
-#: includes/admin/class-settings-page.php:711
+#: includes/admin/class-settings-page.php:781
 msgid "Body"
 msgstr "Body"
 
-#: includes/admin/class-settings-page.php:712
+#: includes/admin/class-settings-page.php:782
 msgid "Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}"
 msgstr "Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}"
 
@@ -569,35 +770,35 @@ msgstr "WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 o
 msgid "%s off"
 msgstr "%s off"
 
-#: includes/domain/class-email-eligibility-service.php:97
+#: includes/domain/class-email-eligibility-service.php:128
 msgid "Not abandoned"
 msgstr "Not abandoned"
 
-#: includes/domain/class-email-eligibility-service.php:98
+#: includes/domain/class-email-eligibility-service.php:129
 msgid "Missing abandoned date"
 msgstr "Missing abandoned date"
 
-#: includes/domain/class-email-eligibility-service.php:99
+#: includes/domain/class-email-eligibility-service.php:130
 msgid "All steps sent"
 msgstr "All steps sent"
 
-#: includes/domain/class-email-eligibility-service.php:100
+#: includes/domain/class-email-eligibility-service.php:131
 msgid "Step disabled"
 msgstr "Step disabled"
 
-#: includes/domain/class-email-eligibility-service.php:101
+#: includes/domain/class-email-eligibility-service.php:132
 msgid "Below minimum cart total"
 msgstr "Below minimum cart total"
 
-#: includes/domain/class-email-eligibility-service.php:102
+#: includes/domain/class-email-eligibility-service.php:133
 msgid "Invalid abandoned date"
 msgstr "Invalid abandoned date"
 
-#: includes/domain/class-email-eligibility-service.php:103
+#: includes/domain/class-email-eligibility-service.php:134
 msgid "Waiting for the delay"
 msgstr "Waiting for the delay"
 
-#: includes/domain/class-email-eligibility-service.php:104
+#: includes/domain/class-email-eligibility-service.php:135
 msgid "Ready to send"
 msgstr "Ready to send"
 
@@ -621,33 +822,273 @@ msgstr "Some products from your saved cart are no longer available as they were.
 msgid "We could not complete your unsubscribe request. Please try again in a few minutes."
 msgstr "We could not complete your unsubscribe request. Please try again in a few minutes."
 
-#: includes/email/class-unsubscribe.php:79
-msgid "This unsubscribe link is not valid."
-msgstr "This unsubscribe link is not valid."
-
-#: includes/email/class-unsubscribe.php:79 includes/email/class-unsubscribe.php:99
+#: includes/email/class-unsubscribe.php:103
+#: includes/email/class-unsubscribe.php:109
+#: includes/email/class-unsubscribe.php:121
 msgid "Unsubscribe"
 msgstr "Unsubscribe"
 
-#: includes/email/class-unsubscribe.php:92
+#: includes/email/class-unsubscribe.php:109
+msgid "This unsubscribe link is not valid."
+msgstr "This unsubscribe link is not valid."
+
+#: includes/email/class-unsubscribe.php:114
 msgid "Do you want to stop receiving reminders about your cart?"
 msgstr "Do you want to stop receiving reminders about your cart?"
 
-#: includes/email/class-unsubscribe.php:95
+#: includes/email/class-unsubscribe.php:117
 msgid "Yes, do not send me more reminders"
 msgstr "Yes, do not send me more reminders"
 
-#: includes/email/class-unsubscribe.php:97
+#: includes/email/class-unsubscribe.php:119
 msgid "No, I want to keep receiving them"
 msgstr "No, I want to keep receiving them"
 
-#: includes/email/class-unsubscribe.php:107
+#: includes/email/class-unsubscribe.php:125
 msgid "Done. You will not receive more reminders about this cart."
 msgstr "Done. You will not receive more reminders about this cart."
 
-#: includes/email/class-unsubscribe.php:108
+#: includes/email/class-unsubscribe.php:126
 msgid "Unsubscribed"
 msgstr "Unsubscribed"
+
+#: includes/licencia-22mw/wp/Textos.php:22
+msgid "Active"
+msgstr "Active"
+
+#: includes/licencia-22mw/wp/Textos.php:24
+msgid "Expired"
+msgstr "Expired"
+
+#: includes/licencia-22mw/wp/Textos.php:26
+msgid "Revoked"
+msgstr "Revoked"
+
+#: includes/licencia-22mw/wp/Textos.php:28
+msgid "Not valid"
+msgstr "Not valid"
+
+#: includes/licencia-22mw/wp/Textos.php:30
+msgid "Not checked"
+msgstr "Not checked"
+
+#: includes/licencia-22mw/wp/Textos.php:32
+msgid "Inactive"
+msgstr "Inactive"
+
+#: includes/licencia-22mw/wp/Textos.php:42
+msgid "The license is active."
+msgstr "The license is active."
+
+#: includes/licencia-22mw/wp/Textos.php:44
+msgid "The license is active. The first check with the store is still pending and will run on its own."
+msgstr "The license is active. The first check with the store is still pending and will run on its own."
+
+#: includes/licencia-22mw/wp/Textos.php:46
+msgid "The license could not be checked. Everything keeps working and it will be tried again."
+msgstr "The license could not be checked. Everything keeps working and it will be tried again."
+
+#: includes/licencia-22mw/wp/Textos.php:48
+msgid "The license is deactivated on this site. Enter the activation key to activate it again."
+msgstr "The license is deactivated on this site. Enter the activation key to activate it again."
+
+#: includes/licencia-22mw/wp/Textos.php:50
+msgid "The license is not activated on this site (for example, because the domain changed or it was removed in My account ▸ My licenses). Enter the key again to activate it here."
+msgstr "The license is not activated on this site (for example, because the domain changed or it was removed in My account ▸ My licenses). Enter the key again to activate it here."
+
+#: includes/licencia-22mw/wp/Textos.php:54
+msgid "The store cannot find this key. If you regenerated it, click “Deactivate” and enter the new one. Otherwise it will be checked again on its own 24 hours after the first warning."
+msgstr "The store cannot find this key. If you regenerated it, click “Deactivate” and enter the new one. Otherwise it will be checked again on its own 24 hours after the first warning."
+
+#: includes/licencia-22mw/wp/Textos.php:55
+msgid "The store cannot find this key. If you regenerated it, click “Change key” and enter the new one. Otherwise it will be checked again on its own 24 hours after the first warning."
+msgstr "The store cannot find this key. If you regenerated it, click “Change key” and enter the new one. Otherwise it will be checked again on its own 24 hours after the first warning."
+
+#: includes/licencia-22mw/wp/Textos.php:57
+msgid "The license has not been checked with the store for more than 30 days. Click “Check” to try again."
+msgstr "The license has not been checked with the store for more than 30 days. Click “Check” to try again."
+
+#: includes/licencia-22mw/wp/Textos.php:60
+msgid "The license could not be checked. It will be tried again; you can also click “Check”."
+msgstr "The license could not be checked. It will be tried again; you can also click “Check”."
+
+#: includes/licencia-22mw/wp/Textos.php:65
+msgid "Enter the activation key from your order or from My account ▸ My licenses."
+msgstr "Enter the activation key from your order or from My account ▸ My licenses."
+
+#: includes/licencia-22mw/wp/Textos.php:84
+msgid "License deactivated on this site."
+msgstr "License deactivated on this site."
+
+#: includes/licencia-22mw/wp/Textos.php:97
+msgid "The store could not be reached. Nothing was changed and it will be tried again in an hour."
+msgstr "The store could not be reached. Nothing was changed and it will be tried again in an hour."
+
+#: includes/licencia-22mw/wp/Textos.php:99
+msgid "Too many attempts in a row. Try again in a few minutes."
+msgstr "Too many attempts in a row. Try again in a few minutes."
+
+#: includes/licencia-22mw/wp/Textos.php:101
+msgid "The store cannot check licenses right now. Nothing was changed and it will be tried again."
+msgstr "The store cannot check licenses right now. Nothing was changed and it will be tried again."
+
+#: includes/licencia-22mw/wp/Textos.php:103
+msgid "The store is not ready to check licenses. Let the seller of the plugin know."
+msgstr "The store is not ready to check licenses. Let the seller of the plugin know."
+
+#: includes/licencia-22mw/wp/Textos.php:105
+msgid "Update the plugin to activate or check the license."
+msgstr "Update the plugin to activate or check the license."
+
+#: includes/licencia-22mw/wp/Textos.php:107
+msgid "The store did not accept the data sent. Nothing was changed."
+msgstr "The store did not accept the data sent. Nothing was changed."
+
+#: includes/licencia-22mw/wp/Textos.php:109
+msgid "The clock of this server is wrong. Fix it and check again."
+msgstr "The clock of this server is wrong. Fix it and check again."
+
+#: includes/licencia-22mw/wp/Textos.php:111
+msgid "This server cannot verify the signature of the store. Let your hosting provider know."
+msgstr "This server cannot verify the signature of the store. Let your hosting provider know."
+
+#: includes/licencia-22mw/wp/Textos.php:113
+msgid "The answer of the store could not be verified. Nothing was changed."
+msgstr "The answer of the store could not be verified. Nothing was changed."
+
+#: includes/licencia-22mw/wp/Textos.php:120
+msgid "The license has expired. Renew it in the store and click “Check”."
+msgstr "The license has expired. Renew it in the store and click “Check”."
+
+#: includes/licencia-22mw/wp/Textos.php:122
+msgid "The license has been revoked."
+msgstr "The license has been revoked."
+
+#: includes/licencia-22mw/wp/Textos.php:124
+msgid "The license is suspended."
+msgstr "The license is suspended."
+
+#: includes/licencia-22mw/wp/Textos.php:126
+#: includes/licencia-22mw/wp/Textos.php:143
+msgid "The license is not valid."
+msgstr "The license is not valid."
+
+#: includes/licencia-22mw/wp/Textos.php:133
+msgid "This key does not exist in the store. If you regenerated it, enter the new one."
+msgstr "This key does not exist in the store. If you regenerated it, enter the new one."
+
+#: includes/licencia-22mw/wp/Textos.php:135
+msgid "This key belongs to another product."
+msgstr "This key belongs to another product."
+
+#: includes/licencia-22mw/wp/Textos.php:137
+msgid "The license is not activated on this site. Enter the key again to activate it here."
+msgstr "The license is not activated on this site. Enter the key again to activate it here."
+
+#: includes/licencia-22mw/wp/Textos.php:139
+msgid "The license is already in use on all the sites it allows. Remove one in My account ▸ My licenses and try again."
+msgstr "The license is already in use on all the sites it allows. Remove one in My account ▸ My licenses and try again."
+
+#: includes/licencia-22mw/wp/Textos.php:141
+msgid "This license is only valid for certain domains and this one is not among them."
+msgstr "This license is only valid for certain domains and this one is not among them."
+
+#: includes/licencia-22mw/wp/Textos.php:148
+msgid "Activate the license to change the plugin settings. Nothing was changed."
+msgstr "Activate the license to change the plugin settings. Nothing was changed."
+
+#: includes/licencia-22mw/wp/Textos.php:156
+msgid "Activate license"
+msgstr "Activate license"
+
+#: includes/licencia-22mw/wp/Textos.php:160
+msgid "There is already an active license on this site. Deactivate it first."
+msgstr "There is already an active license on this site. Deactivate it first."
+
+#: includes/licencia-22mw/wp/Textos.php:164
+msgid "Enter a valid activation key, exactly as it appears in your order or in My account ▸ My licenses."
+msgstr "Enter a valid activation key, exactly as it appears in your order or in My account ▸ My licenses."
+
+#: includes/licencia-22mw/wp/Textos.php:168
+msgid "There is no license on this site."
+msgstr "There is no license on this site."
+
+#: includes/licencia-22mw/wp/Textos.php:172
+msgid "The license is active: use “Deactivate” to release this site."
+msgstr "The license is active: use “Deactivate” to release this site."
+
+#: includes/licencia-22mw/wp/Textos.php:176
+msgid "Another license action is in progress. Try again in a moment."
+msgstr "Another license action is in progress. Try again in a moment."
+
+#: includes/licencia-22mw/wp/Textos.php:180
+msgid "Key removed from this site. You can enter another one."
+msgstr "Key removed from this site. You can enter another one."
+
+#: includes/licencia-22mw/wp/Textos.php:184
+msgid "You do not have permission to manage the license."
+msgstr "You do not have permission to manage the license."
+
+#: includes/licencia-22mw/wp/Textos.php:188
+msgid "Invalid action."
+msgstr "Invalid action."
+
+#: includes/licencia-22mw/wp/Textos.php:192
+msgid "The store of this license is not known. Enter the activation key again."
+msgstr "The store of this license is not known. Enter the activation key again."
+
+#: includes/licencia-22mw/wp/Textos.php:196
+msgid "The store address must use HTTPS."
+msgstr "The store address must use HTTPS."
+
+#: includes/licencia-22mw/wp/Textos.php:200
+msgid "Activate the license to check for updates."
+msgstr "Activate the license to check for updates."
+
+#: includes/licencia-22mw/wp/Textos.php:204
+msgid "The store did not answer. It will be checked again later."
+msgstr "The store did not answer. It will be checked again later."
+
+#: includes/licencia-22mw/wp/Textos.php:212
+msgid "You have the latest version."
+msgstr "You have the latest version."
+
+#. translators: %s: version number
+#: includes/licencia-22mw/wp/Textos.php:216
+msgid "A new version is available: %s."
+msgstr "A new version is available: %s."
+
+#: includes/licencia-22mw/wp/Textos.php:219
+msgid "This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin."
+msgstr "This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin."
+
+#: includes/licencia-22mw/wp/Textos.php:227
+msgid "Install it from Plugins."
+msgstr "Install it from Plugins."
+
+#: includes/licencia-22mw/wp/Textos.php:228
+msgid "Activate the license to install it."
+msgstr "Activate the license to install it."
+
+#: includes/licencia-22mw/wp/Textos.php:232
+msgid "No release notes."
+msgstr "No release notes."
+
+#: includes/licencia-22mw/wp/Textos.php:236
+msgid "An active license is needed to install updates."
+msgstr "An active license is needed to install updates."
+
+#: includes/licencia-22mw/wp/Textos.php:240
+msgid "The update could not be downloaded. Try again later."
+msgstr "The update could not be downloaded. Try again later."
+
+#: includes/licencia-22mw/wp/Textos.php:244
+msgid "This version is not signed by its author and is not installed. Let the author of the plugin know."
+msgstr "This version is not signed by its author and is not installed. Let the author of the plugin know."
+
+#: includes/licencia-22mw/wp/Textos.php:248
+msgid "The downloaded file does not match the one signed by the author and is not installed. Let the author of the plugin know."
+msgstr "The downloaded file does not match the one signed by the author and is not installed. Let the author of the plugin know."
 
 #: includes/privacy/class-privacy.php:64
 msgid "Abandoned cart recovery"
@@ -673,27 +1114,27 @@ msgstr "Created"
 msgid "Products"
 msgstr "Products"
 
-#: includes/repositories/class-settings-repository.php:292
+#: includes/repositories/class-settings-repository.php:308
 msgid "{customer_name}, you left something in your cart"
 msgstr "{customer_name}, you left something in your cart"
 
-#: includes/repositories/class-settings-repository.php:293
+#: includes/repositories/class-settings-repository.php:309
 msgid "Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — just click the button below to complete your order in a few clicks."
 msgstr "Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — just click the button below to complete your order in a few clicks."
 
-#: includes/repositories/class-settings-repository.php:301
+#: includes/repositories/class-settings-repository.php:317
 msgid "{customer_name}, your cart is waiting for you"
 msgstr "{customer_name}, your cart is waiting for you"
 
-#: includes/repositories/class-settings-repository.php:302
+#: includes/repositories/class-settings-repository.php:318
 msgid "Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still available — come back and complete your order before it is gone."
 msgstr "Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still available — come back and complete your order before it is gone."
 
-#: includes/repositories/class-settings-repository.php:310
+#: includes/repositories/class-settings-repository.php:326
 msgid "{customer_name}, last reminder for your cart"
 msgstr "{customer_name}, last reminder for your cart"
 
-#: includes/repositories/class-settings-repository.php:311
+#: includes/repositories/class-settings-repository.php:327
 msgid "Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don't miss out — complete your order today."
 msgstr "Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don't miss out — complete your order today."
 
@@ -734,95 +1175,3 @@ msgstr "You received this reminder because you started an order at our store."
 #: templates/emails/base-email.php:98
 msgid "Do not send me more reminders"
 msgstr "Do not send me more reminders"
-
-#: includes/admin/class-abandoned-carts-page.php
-msgid "Pages"
-msgstr "Pages"
-
-#. translators: 1: current page, 2: total pages, 3: total items
-#: includes/admin/class-abandoned-carts-page.php
-#, php-format
-msgid "Page %1$d of %2$d (%3$d items)"
-msgstr "Page %1$d of %2$d (%3$d items)"
-
-#: includes/admin/class-abandoned-carts-page.php
-msgid "Previous"
-msgstr "Previous"
-
-#: includes/admin/class-abandoned-carts-page.php
-msgid "Next"
-msgstr "Next"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "WooCommerce order cleanup periods"
-msgstr "WooCommerce order cleanup periods"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off."
-msgstr "WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off."
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Pending orders"
-msgstr "Pending orders"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Failed orders"
-msgstr "Failed orders"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Cancelled orders"
-msgstr "Cancelled orders"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Day(s)"
-msgstr "Day(s)"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Week(s)"
-msgstr "Week(s)"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Month(s)"
-msgstr "Month(s)"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Year(s)"
-msgstr "Year(s)"
-
-#. translators: %s: order status, e.g. "Pending orders"
-#: includes/admin/class-order-cleanup-settings.php
-#, php-format
-msgid "Unit of the period for: %s"
-msgstr "Unit of the period for: %s"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass."
-msgstr "These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass."
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently."
-msgstr "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently."
-
-#: includes/admin/class-settings-page.php
-msgid "Delete WooCommerce carts without activity"
-msgstr "Delete WooCommerce carts without activity"
-
-#: includes/admin/class-settings-page.php
-msgid "Delete after (days without activity)"
-msgstr "Delete after (days without activity)"
-
-#: includes/admin/class-settings-page.php
-msgid "Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days."
-msgstr "Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days."
-
-#: includes/admin/class-settings-page.php
-msgid "On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site."
-msgstr "On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site."
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Save periods"
-msgstr "Save periods"
-
-#: includes/admin/class-order-cleanup-settings.php
-msgid "Order cleanup periods saved."
-msgstr "Order cleanup periods saved."

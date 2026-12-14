@@ -226,6 +226,29 @@ El botón **Read documentation** (en las dos pestañas) abre un panel lateral co
 - **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*) y `preguntas.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
 - **Markdown admitido:** títulos `#` a `####`, párrafos, listas de un nivel (`-`, `*`, `1.`), tablas con fila `|---|`, `**negrita**`, `` `código` `` y enlaces (`otro.md`, `otro.md#titulo`, `#titulo`, `http(s)`). Lo demás, HTML incluido, se muestra como texto.
 
+### 2.11 Licencia y actualizaciones (sin versión, pendiente de release)
+
+Licencia 22MW con el **núcleo común 1.1.0** copiado en `includes/licencia-22mw/` (namespace `WCCR\Licencia22mw`, dominio `woocommerce-cart-recovery`). El núcleo no se edita salvo `wp/Textos.php` (textos en inglés, traducidos en los `.po`). Contrato completo: `license-22mw/_dev/cliente-sdk/nucleo/README.md`. El plugin habla solo con el **Bridge** de la tienda (`{tienda}/wp-json/mwlwb/v1/...`), nunca con el Licenser ni con GitHub.
+
+- **Arranque** (archivo principal): `wccr_licencia()` (una instancia por petición) con prefijo `wccr`, `producto_slug` = `WCCR_PRODUCT_SLUG`, `version` = `WCCR_VERSION`, capacidad `manage_woocommerce` y la clave pública `k73s0t5b`. `registrar()` al cargar; `enlaceFilaPlugins()` a `admin.php?page=wccr-cart-recovery&tab=license`; al desactivar el plugin, `limpiarCron()`. Al desinstalar, `borrarTodo()` (no libera la web en la tienda).
+- **Guardado:** una opción `wccr_lic22_estado` (clave, código de tienda y la última prueba firmada), candado `wccr_lic22_bloqueo`, caché de actualizaciones `wccr_lic22_act`, crons `wccr_lic22_diaria` y `wccr_lic22_reintento`. Sin migración: la integración anterior nunca se publicó.
+- **Perfil B:** una pantalla (submenú de WooCommerce `wccr-cart-recovery`) con pestañas. La licencia es la pestaña **License** (`includes/admin/class-license-page.php`). Con el admin cerrado, la misma URL enseña solo esa pestaña, sea cual sea `tab`.
+- **Pantalla:** datos de `datosPantalla()` (nunca la clave). Cerrada sin clave: campo y **Activate**. Cerrada con clave: clave enmascarada, **Check** y **Change key** (con confirmación). Abierta: clave enmascarada, caducidad, **Check**, **Check for updates** y **Deactivate** (con confirmación). Se imprimen todos los estados y `admin.js` enseña el que toca tras cada acción; si cambia abierto/cerrado, recarga. Sin JavaScript, cada botón es un formulario a `admin-post.php` y el resultado sale con `mensajePendiente()`. El tono del aviso sale del estado (verde activa, naranja abierta sin comprobar, rojo cerrada), no de `ok`.
+- **Puertas** (todas en el servidor, repartidas a propósito):
+
+| Superficie | Puerta |
+|---|---|
+| Pestañas y render (`WCCR_Admin_Menu`, `render_content` de ajustes y carritos) | `abierto()`; si está cerrado, panel de licencia |
+| `register_setting('wccr_settings_group')` | `protegerGrupoAjustes('wccr_settings_group')` |
+| `maybe_save`, `maybe_reset_step_locale_defaults`, `maybe_run_now`, `maybe_import_unpaid_orders`, `WCCR_Order_Cleanup_Notice::maybe_activate`, `WCCR_Order_Cleanup_Settings::maybe_save_periods` (`admin_init`) y borrado suelto y masivo de carritos (`load-` de la página) | capacidad + nonce + `abierto()`; cerrado = no cambia nada y `Textos::bloqueado()` |
+| AJAX `wccr_save_settings`, `wccr_reset_step_locale`, `wccr_search_excluded_products`, `wccr_search_excluded_terms` | primera línea `exigirAbiertoAjax()` (403) |
+| Consejo del cron real en la pantalla | solo con `abierto()` |
+
+- **Sin puerta (a propósito):** `wccr_capture_checkout_contact` (también `nopriv`, visitantes en el checkout), emails, tareas programadas, baja, privacidad, `WCCR_Action_Scheduler::check_recurring_actions` y la web pública. No hay REST propia, tipos de contenido, bloques, shortcodes ni widgets.
+- **Aviso:** con el admin cerrado o «Not checked», solo a quien tiene `manage_woocommerce`, en Escritorio, Plugins y la pantalla del plugin (no en la pestaña License): explicación del núcleo + «Activate license» (cerrado) o «License» (abierto sin comprobar).
+- **Actualizaciones:** las hace el núcleo (`wp/Actualizaciones.php`): `check-update` sin la clave (también con el admin cerrado), botón de instalar solo con el admin abierto y si la web no es la tienda, URL señuelo `https://licenser-update.local/woocommerce-cart-recovery` (cabecera `Update URI`) y la descarga real solo dentro de `upgrader_pre_download`, con la **firma del paquete** comprobada antes de instalar. Cada versión publicada necesita su `<ZIP>.sig` (comando de firma del autor).
+- **Cuándo llama a la tienda:** solo en el cron (diario y reintentos) y en las acciones de la pestaña. Nunca al cargar el admin ni desde la web pública.
+
 ---
 
 ## Parte 3 · Soporte

@@ -1,0 +1,1044 @@
+/*
+ * 22MW Admin Kit 2.1.0 — pantallas de administración para WordPress y WooCommerce.
+ * Guía: ../README.md · Catálogo: ../catalogo.html
+ *
+ * Tres partes, en este orden:
+ *   1. VARIABLES    colores, letras y medidas (lo único que cambia de un plugin a otro).
+ *   2. ESTRUCTURA   cabecera fija + menú izquierdo fijo + contenido.
+ *   3. COMPONENTES  bloques, filas, campos, botones, tablas, avisos, ventana…
+ *
+ * Reglas del fichero: todo cuelga de .vf-kit (nada toca el resto de WordPress), ningún color ni
+ * medida suelta fuera de la parte 1, ningún id y ningún !important.
+ *
+ * Reglas de diseño (2026-12-12):
+ *   - Ninguna pieza redondeada lleva borde: se distingue solo por su color de fondo.
+ *   - Ningún borde de 1 px. Los campos van sin línea; el foco y el error se marcan con un contorno de 2 px.
+ *   - Los fondos son colores enteros de la parte 1, nunca medio transparentes, y el texto se lee con buen contraste.
+ */
+
+/* Letras de la marca (SIL Open Font License 1.1), incluidas en ../fonts/: no se cargan de Google. */
+@font-face { font-family: "Afacad"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/afacad-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Afacad"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/afacad-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("../fonts/fredoka-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("../fonts/fredoka-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* ==========================================================================
+   1. VARIABLES
+   Para otra marca: repetir este bloque en el CSS del plugin, después del kit,
+   solo con las variables que cambian.
+   ========================================================================== */
+.vf-kit,
+body.vf-kit-page {
+  /* Colores */
+  --vf-bg: #f6f5f3;            /* fondo de la página y de los bloques grises */
+  --vf-surface: #ffffff;       /* paneles y bloques blancos */
+  --vf-text: #1a1a1a;
+  --vf-text-muted: #495057;
+  --vf-primary: #0e415d;       /* botón principal */
+  --vf-accent: #7f8bec;        /* violeta: menú, interruptores, rollover */
+  --vf-accent-soft: #d0d5fb;   /* fondos suaves */
+  --vf-danger: #b33654;
+  --vf-warning: #f98c59;
+  --vf-warning-soft: #ffdccc;
+  --vf-success: #1a7f37;
+  --vf-success-soft: #d9f2e0;
+  --vf-on-warning: #1a1a1a;    /* texto sobre el naranja de aviso: oscuro de día y de noche */
+  --vf-veil: rgba(255, 255, 255, 0.6);     /* velo detrás de la ventana */
+  --vf-shadow: 0 8px 30px rgba(14, 65, 93, 0.18);
+
+  /* Letras */
+  --vf-font-body: "Afacad", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --vf-font-display: "Fredoka", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --vf-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; /* 2.0.0: textos de código */
+  --vf-size-xs: 12px;
+  --vf-size-sm: 17px;                      /* K34 (aikb): antes 15px */
+  --vf-size-table: 15px;                   /* la letra de las celdas de una tabla: más pequeña, para que las listas quepan */
+  --vf-size-md: 20px;                      /* K38 (aikb): antes 18px */
+  --vf-size-lg: 24px;                      /* K38 (aikb): antes 22px */
+
+  /* Espacios y redondeos */
+  --vf-space-xs: 5px;
+  --vf-space-sm: 10px;
+  --vf-space-md: 15px;
+  --vf-space-lg: 20px;
+  --vf-radius-sm: 5px;
+  --vf-radius-md: 13px;
+  --vf-radius-lg: 22px;
+  --vf-radius-pill: 222px;
+
+  /* Campos */
+  --vf-control-height: 41px;
+  --vf-field-max: 468px;
+  --vf-field-bg: var(--vf-bg);             /* cambia solo según el bloque: siempre el contrario al fondo */
+  --vf-under-bg: var(--vf-surface);        /* el fondo del bloque en el que se está */
+  --vf-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Estructura */
+  --vf-shell-top: var(--wp-admin--admin-bar--height, 32px);  /* alto de la barra negra de WordPress */
+  --vf-shell-header-h: 71px;               /* el script lo ajusta al alto real de la cabecera */
+  --vf-shell-gap: var(--vf-space-lg);
+  --vf-shell-nav-w: 222px;
+  /* --vf-shell-nav-max-h: sin valor por defecto (K30, aikb). Si no se pone, el menú llega hasta casi abajo
+     con el mismo margen que arriba (ver .vf-app__nav); en el móvil, 70vh como antes. */
+  --vf-content-max: 1200px;                /* ancho máximo de un panel: el mismo que el del panel ancho, para que la pantalla no salte al cambiar de una a otra (antes, 700px) */
+  --vf-content-wide-max: 1200px;           /* K29 (aikb): ancho máximo de un panel ancho (.vf-panel--wide) */
+  --vf-app-max: calc(var(--vf-shell-nav-w) + var(--vf-shell-gap) + var(--vf-content-wide-max)); /* K31 (aikb): tope de toda la app (cabecera, avisos y cuerpo) */
+  --vf-row-label-w: 300px;                 /* K35 (aikb): ancho del nombre de una fila en un panel ancho (antes, el 50 %) */
+  --vf-checks-col-min: 200px;              /* K35 (aikb): ancho mínimo de cada columna de una lista larga de casillas en un panel ancho */
+  --vf-group-min: 260px;                   /* K35 (aikb): ancho mínimo de cada grupo de cols_start( [ 'auto' => true ] ) */
+  --vf-side-w: max(480px, 33vw);           /* K-14 (aikb): ancho del panel lateral (vfKit.modal.open side) */
+  --vf-beat-time: 1.22s;                   /* K37 (aikb): un latido del punto de estado de la píldora */
+  --vf-invert-time: 2.3s;                  /* K37 (aikb): cada cuánto destella invertido */
+  --vf-focus-max: 780px;                   /* 2.0.0: ancho de una pantalla sin menú (page_start layout focus) */
+
+  /* Piezas de la 2.0.0 */
+  --vf-stat-min: 180px;                    /* ancho mínimo de una tarjeta de cifra */
+  --vf-chart-h: 280px;                     /* alto de la caja de un gráfico */
+  --vf-spinner: 20px;                      /* indicador de carga fuera de un botón */
+
+  /* Piezas de la 2.1.0 */
+  --vf-cards-min: 320px;                   /* ancho mínimo de una tarjeta de la rejilla (cards_start) */
+
+  /* Capas (por debajo del menú y la barra de WordPress, que usan 9990 y 99999) */
+  --vf-z-nav: 980;
+  --vf-z-header: 990;
+  --vf-z-pop: 1000;
+  --vf-z-modal: 100050;
+  --vf-z-toast: 100060;
+}
+
+/* --- Modo noche -----------------------------------------------------------
+   Los mismos nombres con otros valores. Lo activa el botón de la cabecera
+   (vfKit.theme), que pone data-vf-theme="dark" en <html>. Las parejas se
+   mantienen: sobre primary, accent, danger y success se escribe con surface;
+   sobre bg, surface y los colores suaves se escribe con text.
+   -------------------------------------------------------------------------- */
+html[data-vf-theme="dark"] .vf-kit,
+html[data-vf-theme="dark"] body.vf-kit-page {
+  color-scheme: dark;
+  --vf-bg: #16171f;
+  --vf-surface: #262833;
+  --vf-text: #f2f2f5;
+  --vf-text-muted: #b5b8c7;
+  --vf-primary: #b9dcf0;
+  --vf-accent: #8f9af2;
+  --vf-accent-soft: #3b4070;
+  --vf-danger: #ff8da1;
+  --vf-warning: #ffa071;
+  --vf-warning-soft: #5c3524;
+  --vf-success: #63d18c;
+  --vf-success-soft: #1f4a33;
+  --vf-veil: rgba(8, 9, 14, 0.7);
+  --vf-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --vf-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23f2f2f5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   2. ESTRUCTURA
+   div.wrap.vf-kit.vf-app > header.vf-app__header + hr.wp-header-end + div.vf-app__body
+   div.vf-app__body      > nav.vf-app__nav + main.vf-app__main
+   ========================================================================== */
+body.vf-kit-page { background: var(--vf-bg); color: var(--vf-text); }
+/* El título h1 lo exige WordPress para la accesibilidad, pero no se ve: el nombre ya está en la cabecera. */
+.vf-app__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.vf-kit,
+.vf-kit p,
+.vf-kit li,
+.vf-kit label,
+.vf-kit td,
+.vf-kit th { font-family: var(--vf-font-body); font-size: var(--vf-size-sm); line-height: 1.5; color: var(--vf-text); }
+.vf-kit *, .vf-kit *::before, .vf-kit *::after { box-sizing: border-box; }
+.vf-kit a { color: var(--vf-primary); }
+.vf-kit a:hover { color: var(--vf-accent); }
+
+.vf-app.wrap { margin: 0 var(--vf-space-lg) 0 2px; padding: 0; }
+/* K31 (aikb): en pantallas anchas la app entera (cabecera, avisos y cuerpo) se queda en el ancho del menú + el panel ancho,
+   alineada a la izquierda. El modo focus sigue con su propio tope (--vf-focus-max) en .vf-app__main. */
+.vf-app { max-width: var(--vf-app-max); }
+.vf-app.vf-app--focus { max-width: none; }
+
+/* Cabecera: se queda pegada arriba, bajo la barra de WordPress */
+.vf-app__header {
+  position: sticky;
+  top: var(--vf-shell-top);
+  z-index: var(--vf-z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--vf-space-sm);
+  min-height: 71px;
+  padding: var(--vf-space-sm) var(--vf-space-lg);
+  background: var(--vf-surface);
+  border-radius: 0 0 var(--vf-radius-lg) var(--vf-radius-lg);
+}
+.vf-kit .vf-app__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px var(--vf-space-md);
+  border-radius: var(--vf-radius-pill);
+  background: var(--vf-accent);
+  color: var(--vf-surface);
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-size-sm);
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 2;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.vf-app__brand--ok::before,
+.vf-app__brand--error::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+/* K37 (aikb): el punto de estado late (y destella invertido de vez en cuando). Solo el punto; quieto con
+   prefers-reduced-motion. inline-block para que transform funcione también fuera de la píldora flexible. */
+.vf-app__brand--ok::before,
+.vf-app__brand--error::before { display: inline-block; flex: none; animation: vf-heartbeat var(--vf-beat-time) infinite ease-in-out, vf-invert var(--vf-invert-time) infinite steps(222, end); }
+@keyframes vf-heartbeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(0.98); } 50% { transform: scale(0.9); } 75% { transform: scale(1.08); } }
+@keyframes vf-invert { 0% { filter: invert(0); } 10% { filter: invert(1); } 20% { filter: invert(0); } 100% { filter: invert(0); } }
+.vf-kit .vf-app__brand--error { background: var(--vf-danger); }
+.vf-app__version { padding: 0 var(--vf-space-sm); font-size: var(--vf-size-sm); font-weight: 600; white-space: nowrap; }
+.vf-app__extra { display: flex; align-items: center; gap: var(--vf-space-sm); }
+.vf-app__spacer { flex: 1 1 auto; }
+/* K36 (aikb): lo de header_extra va a la derecha, junto al botón de día y noche (antes, pegado al nombre). Si no
+   cabe en la línea, baja entero a una segunda línea, a la derecha, en lugar de salirse de la pantalla. */
+.vf-app__header { flex-wrap: wrap; }
+.vf-app__extra { margin-left: auto; }
+.vf-app__extra + .vf-app__spacer { display: none; }
+.vf-app__logo { display: block; height: 34px; width: auto; max-width: 40%; }
+.vf-app__logo--night { display: none; }
+html[data-vf-theme="dark"] .vf-app__logo--day { display: none; }
+html[data-vf-theme="dark"] .vf-app__logo--night { display: block; }
+/* Botón de día y noche */
+.vf-kit .vf-app__theme { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-bg); color: var(--vf-primary); cursor: pointer; }
+.vf-kit .vf-app__theme:hover { background: var(--vf-accent); color: var(--vf-surface); }
+.vf-kit .vf-app__theme:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-app__theme svg { display: block; width: 18px; height: 18px; }
+.vf-kit .vf-app__menu-btn { display: none; }
+
+/* Avisos de WordPress y de otros plugins: WordPress los coloca tras hr.wp-header-end */
+.vf-app > .notice,
+.vf-app > .updated,
+.vf-app > .error {
+  position: relative;
+  margin: var(--vf-shell-gap) 0 0;
+  padding: var(--vf-space-sm) var(--vf-space-lg) var(--vf-space-sm) 46px;
+  border: 0;
+  border-radius: var(--vf-radius-md);
+  background: var(--vf-surface);
+  color: var(--vf-text);
+  box-shadow: none;
+}
+.vf-app > .notice a:not(.button) { color: var(--vf-primary); }
+/* Los botones de WordPress dentro de un aviso (los de otros plugins incluidos) toman la forma de los del kit. */
+.vf-kit.vf-app > .notice .button {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  min-height: 30px;
+  margin: 0 var(--vf-space-xs) 0 0;
+  padding: 0 var(--vf-space-md);
+  border: 0;
+  border-radius: var(--vf-radius-pill);
+  background: var(--vf-bg);
+  color: var(--vf-primary);
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-size-xs);
+  font-weight: 500;
+  line-height: 1;
+  text-shadow: none;
+  box-shadow: none;
+}
+.vf-kit.vf-app > .notice .button-primary { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-kit.vf-app > .notice .button:hover,
+.vf-kit.vf-app > .notice .button:focus { background: var(--vf-accent); color: var(--vf-surface); }
+.vf-app > .notice::before,
+.vf-app > .updated::before,
+.vf-app > .error::before { content: ""; position: absolute; left: var(--vf-space-lg); top: 20px; width: 12px; height: 12px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-app > .notice-success::before,
+.vf-app > .updated::before { background: var(--vf-success); }
+.vf-app > .notice-warning::before { background: var(--vf-warning); }
+.vf-app > .notice-error::before,
+.vf-app > .error::before { background: var(--vf-danger); }
+
+/* Cuerpo: menú a la izquierda y contenido */
+.vf-app__body { display: flex; align-items: flex-start; gap: var(--vf-shell-gap); margin-top: var(--vf-shell-gap); }
+.vf-app__nav {
+  position: sticky;
+  top: calc(var(--vf-shell-top) + var(--vf-shell-header-h) + var(--vf-shell-gap));
+  z-index: var(--vf-z-nav);
+  flex: 0 0 var(--vf-shell-nav-w);
+  width: var(--vf-shell-nav-w);
+  /* K30 (aikb): hasta casi abajo, con el mismo hueco abajo que arriba. Se calcula aquí y no en la raíz
+     para usar el alto real de la cabecera que el script pone en .vf-app. */
+  max-height: var(--vf-shell-nav-max-h, calc(100vh - var(--vf-shell-top) - var(--vf-shell-header-h) - var(--vf-shell-gap) * 2));
+  display: flex;
+  flex-direction: column;
+}
+.vf-app__nav-menu {
+  position: relative;
+  z-index: 2;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1vh, 22px);              /* K37 (aikb): antes 2vh */
+  padding: var(--vf-space-lg);
+  background: var(--vf-accent);
+  border-radius: var(--vf-radius-lg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--vf-accent-soft) transparent;
+}
+.vf-kit .vf-app__nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 1px var(--vf-space-md);
+  border-radius: var(--vf-radius-lg); /* K-7: con una línea se ve igual que la píldora; con dos, no se deforma */
+  color: var(--vf-surface);
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-size-sm);
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.75;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.vf-kit .vf-app__nav-item:hover,
+.vf-kit .vf-app__nav-item.is-active { background: var(--vf-surface); color: var(--vf-accent); }
+.vf-kit .vf-app__nav-item.is-disabled { opacity: 0.6; pointer-events: none; }
+.vf-kit .vf-app__nav-item:focus-visible,
+.vf-kit .vf-app__menu-btn:focus-visible { outline: 2px solid var(--vf-surface); outline-offset: 2px; box-shadow: none; }
+.vf-app__nav-count {
+  flex: 0 0 auto;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--vf-radius-pill);
+  background: var(--vf-surface);
+  color: var(--vf-accent);
+  font-size: var(--vf-size-xs);
+  letter-spacing: 0;
+  line-height: 18px;
+  text-align: center;
+}
+.vf-app__nav-item:hover .vf-app__nav-count,
+.vf-app__nav-item.is-active .vf-app__nav-count { background: var(--vf-accent); color: var(--vf-surface); }
+.vf-app__nav-sep { flex: 0 0 2px; height: 2px; border-radius: var(--vf-radius-pill); background: var(--vf-accent-soft); }
+.vf-app__nav-extra {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--vf-space-xs);
+  margin-top: calc(var(--vf-radius-lg) * -1);
+  padding: calc(var(--vf-radius-lg) + var(--vf-space-md)) var(--vf-space-lg) var(--vf-space-md);
+  background: var(--vf-surface);
+  border-radius: var(--vf-radius-lg);
+}
+.vf-app__nav-credit { margin: var(--vf-space-xs) 0 0; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
+.vf-app__main { flex: 1 1 auto; min-width: 0; }
+
+/* Los enlaces a una parte de la página (#ancla) no quedan tapados por la cabecera */
+.vf-app [id] { scroll-margin-top: calc(var(--vf-shell-top) + var(--vf-shell-header-h) + var(--vf-shell-gap)); }
+
+/* ==========================================================================
+   3. COMPONENTES
+   ========================================================================== */
+
+/* --- Panel: la caja blanca que contiene una pantalla --------------------- */
+.vf-panel { max-width: var(--vf-content-max); margin: 0 0 var(--vf-shell-gap); padding: var(--vf-space-lg); background: var(--vf-surface); border-radius: var(--vf-radius-lg); }
+.vf-panel--wide { max-width: var(--vf-content-wide-max); }
+.vf-kit .vf-panel__title { margin: 0 0 var(--vf-space-md); padding: 0; font-family: var(--vf-font-body); font-size: var(--vf-size-md); font-weight: 600; line-height: 1.2; color: var(--vf-text); }
+.vf-kit .vf-panel__intro { margin: 0 0 var(--vf-space-lg); }
+
+/* --- Pestañas de segundo nivel (bajo el título) -------------------------- */
+.vf-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: var(--vf-space-lg) 0; }
+.vf-kit .vf-tabs__item {
+  padding: 1px var(--vf-space-md);
+  border: 0;
+  border-radius: var(--vf-radius-pill);
+  background: var(--vf-accent);
+  color: var(--vf-surface);
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-size-sm);
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.75;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+.vf-kit .vf-tabs__item:hover { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-kit .vf-tabs__item.is-active { background: var(--vf-field-bg); color: var(--vf-text); }
+.vf-kit .vf-tabs__item:disabled { opacity: .5; cursor: default; }
+.vf-kit .vf-tabs__item:disabled:hover { background: var(--vf-accent); }
+.vf-tabs__panel[hidden] { display: none; }
+
+/* --- Bloques: gris (normal) y blanco con borde --------------------------- */
+.vf-card { margin: 0 0 var(--vf-space-lg); padding: var(--vf-space-lg); border-radius: var(--vf-radius-lg); }
+.vf-card--gray { background: var(--vf-bg); --vf-field-bg: var(--vf-surface); --vf-under-bg: var(--vf-bg); }
+.vf-card--outlined { background: var(--vf-surface); border: 10px solid var(--vf-bg); --vf-field-bg: var(--vf-bg); --vf-under-bg: var(--vf-surface); }
+.vf-card > :last-child { margin-bottom: 0; }
+.vf-kit .vf-card__title { margin: var(--vf-space-md) 0 var(--vf-space-lg); padding: 0; font-family: var(--vf-font-body); font-size: var(--vf-size-md); font-weight: 600; line-height: 1.5; color: var(--vf-text); }
+.vf-kit .vf-card__title--with-subtitle { margin-bottom: var(--vf-space-xs); }
+.vf-kit .vf-card__subtitle { margin: 0 0 var(--vf-space-lg); padding: 0; }
+.vf-kit .vf-text { margin: 0 0 var(--vf-space-md); padding: 0; }
+.vf-kit .vf-text:last-child { margin-bottom: 0; }
+.vf-kit .vf-prose { margin: 0 0 var(--vf-space-md); }
+.vf-kit .vf-prose:last-child { margin-bottom: 0; }
+.vf-kit .vf-prose > * { margin: 0 0 var(--vf-space-sm); padding: 0; }
+.vf-kit .vf-prose > *:last-child { margin-bottom: 0; }
+.vf-kit .vf-prose > b, .vf-kit .vf-prose > strong { display: block; margin-bottom: var(--vf-space-xs); }
+.vf-kit .vf-prose ul, .vf-kit .vf-prose ol { margin-left: var(--vf-space-lg); list-style: disc; }
+.vf-kit .vf-prose ol { list-style: decimal; }
+.vf-kit .vf-prose li { margin: 0; }
+/* Lista de puntos: avisos o resultados, uno por línea. */
+.vf-kit .vf-list { margin: 0 0 var(--vf-space-md); padding: 0 0 0 20px; list-style: disc; }
+.vf-kit .vf-list li { margin: 0 0 var(--vf-space-xs); }
+.vf-kit .vf-list[hidden] { display: none; }
+/* Tarjeta blanca dentro de un bloque gris: ajustes que dependen de otro */
+.vf-subcard { margin: 0 0 var(--vf-space-lg); padding: var(--vf-space-lg); background: var(--vf-surface); border-radius: var(--vf-radius-md); --vf-field-bg: var(--vf-bg); --vf-under-bg: var(--vf-surface); }
+.vf-subcard > :last-child { margin-bottom: 0; }
+
+/* --- Filas: nombre a la izquierda y campo a la derecha -------------------- */
+.vf-row { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 0 var(--vf-space-lg); }
+.vf-row__label { flex: 0 0 50%; padding: 8px var(--vf-space-sm) 0 0; }
+.vf-row__field { flex: 1 1 0; min-width: 0; }
+.vf-row__field > .vf-badge:only-child { margin-top: 8px; } /* K-9: una insignia sola, a la altura de su nombre */
+.vf-kit .vf-row.is-disabled .vf-row__label label { color: var(--vf-text-muted); }
+.vf-kit .vf-row__label label,
+.vf-kit .vf-stack > label,
+.vf-kit .vf-stack__head > label,
+.vf-kit .vf-label { font-weight: 500; }
+/* Campo apilado: el nombre va encima */
+.vf-stack { margin: 0 0 var(--vf-space-lg); }
+.vf-kit .vf-stack > label,
+.vf-kit .vf-label { display: block; margin: 0 0 var(--vf-space-sm); }
+.vf-stack__head { display: flex; align-items: center; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-sm); }
+/* Varios campos en una línea */
+.vf-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vf-space-lg); margin: 0 0 var(--vf-space-lg); }
+.vf-cols > * { margin-bottom: 0; }
+.vf-cols--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* K35 (aikb): grupos uno al lado del otro (un título y su lista cada uno); con pocos grupos, se reparten el ancho. */
+.vf-cols--auto { grid-template-columns: repeat(auto-fit, minmax(var(--vf-group-min), 1fr)); }
+/* K-17 (aikb): campo y botón en la misma fila (por ejemplo, un número y «Guardar»). Van uno al lado del otro y, si
+   no caben, el botón baja con hueco. El texto de ayuda, debajo, a todo el ancho. */
+.vf-kit .vf-row__field:has(> :is(.vf-input, .vf-select, .vf-affix) ~ .vf-button) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); }
+.vf-kit .vf-row__field:has(> :is(.vf-input, .vf-select, .vf-affix) ~ .vf-button) > :is(.vf-input, .vf-select, .vf-affix) { flex: 1 1 180px; }
+.vf-kit .vf-row__field:has(> :is(.vf-input, .vf-select, .vf-affix) ~ .vf-button) > .vf-hint { flex-basis: 100%; margin: 0; }
+.vf-required { color: var(--vf-danger); }
+
+/* --- Campos de texto, desplegable y texto largo -------------------------- */
+.vf-kit .vf-input,
+.vf-kit .vf-select,
+.vf-kit .vf-textarea {
+  width: 100%;
+  max-width: var(--vf-field-max);
+  margin: 0;
+  padding: 0 var(--vf-space-md);
+  border: 0;
+  border-radius: var(--vf-radius-md);
+  background-color: var(--vf-field-bg);
+  color: var(--vf-text);
+  font-family: var(--vf-font-body);
+  font-size: var(--vf-size-sm);
+  line-height: 1.4;
+  box-shadow: none;
+  transition: background-color 0.2s ease;
+}
+.vf-kit .vf-input,
+.vf-kit .vf-select { height: var(--vf-control-height); min-height: var(--vf-control-height); }
+.vf-kit .vf-select { padding-right: 34px; -webkit-appearance: none; appearance: none; background-image: var(--vf-select-arrow); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px; }
+.vf-kit .vf-textarea { min-height: 80px; padding: var(--vf-space-sm) var(--vf-space-md); resize: vertical; }
+.vf-kit .vf-input:focus,
+.vf-kit .vf-select:focus,
+.vf-kit .vf-textarea:focus { background-color: var(--vf-field-bg); color: var(--vf-text); outline: 2px solid var(--vf-accent); outline-offset: 0; box-shadow: none; }
+/* K-18 (aikb): WordPress pone el texto del desplegable en #1e1e1e al pasar el ratón (.wp-core-ui select:hover);
+   de noche no se veía. El campo conserva su color. */
+.vf-kit .vf-input:hover,
+.vf-kit .vf-select:hover,
+.vf-kit .vf-textarea:hover { color: var(--vf-text); }
+.vf-kit .vf-input:disabled,
+.vf-kit .vf-select:disabled,
+.vf-kit .vf-textarea:disabled { background-color: var(--vf-field-bg); color: var(--vf-text-muted); cursor: not-allowed; }
+.vf-kit .vf-input[readonly],
+.vf-kit .vf-textarea[readonly] { color: var(--vf-text-muted); } /* K-8: un campo que no se puede cambiar no parece editable */
+.vf-kit .vf-input.is-invalid,
+.vf-kit .vf-select.is-invalid,
+.vf-kit .vf-textarea.is-invalid { outline: 2px solid var(--vf-danger); outline-offset: 0; }
+.vf-kit .vf-w-full { max-width: none; width: 100%; }
+.vf-kit .vf-textarea--code { font-family: var(--vf-font-mono); font-size: var(--vf-size-xs); white-space: pre; overflow-wrap: normal; } /* 2.0.0: textarea( [ code ] ) */
+/* Texto de ayuda o de error bajo un campo */
+.vf-kit .vf-hint { display: block; margin: var(--vf-space-xs) 0 0; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
+.vf-kit .vf-hint--error { color: var(--vf-danger); font-weight: 600; }
+/* Campo con unidad pegada (€, %, días) */
+.vf-affix { display: flex; align-items: stretch; width: 100%; max-width: var(--vf-field-max); }
+.vf-kit .vf-affix .vf-input { flex: 1 1 auto; min-width: 0; max-width: none; border-radius: var(--vf-radius-md) 0 0 var(--vf-radius-md); }
+.vf-affix__unit { display: flex; align-items: center; padding: 0 var(--vf-space-md); border-radius: 0 var(--vf-radius-md) var(--vf-radius-md) 0; background: var(--vf-accent-soft); font-size: var(--vf-size-sm); }
+/* Contraseña con ojo */
+.vf-pass { position: relative; display: flex; align-items: center; width: 100%; max-width: var(--vf-field-max); }
+.vf-kit .vf-pass .vf-input { max-width: none; padding-right: 44px; }
+.vf-kit .vf-pass__eye { position: absolute; right: 6px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--vf-text-muted); cursor: pointer; }
+.vf-kit .vf-pass__eye:hover { color: var(--vf-accent); }
+
+/* --- Interruptor ---------------------------------------------------------- */
+.vf-switch { position: relative; display: inline-block; width: 50px; height: 24px; margin-top: 8px; vertical-align: middle; }
+.vf-kit .vf-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vf-switch__track { position: absolute; inset: 0; border-radius: var(--vf-radius-lg); background: var(--vf-accent-soft); transition: background-color 0.3s ease; pointer-events: none; }
+.vf-switch__track::before { content: ""; position: absolute; left: 4px; bottom: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--vf-surface); transition: transform 0.3s ease; }
+.vf-switch input:checked + .vf-switch__track { background: var(--vf-accent); }
+.vf-switch input:checked + .vf-switch__track::before { transform: translateX(26px); }
+.vf-switch input:disabled + .vf-switch__track { opacity: 0.5; }
+.vf-switch input:focus-visible + .vf-switch__track { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+
+/* --- Casillas (varias) y opciones (solo una) ------------------------------ */
+.vf-checks { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.vf-kit .vf-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.vf-kit .vf-check input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 22px;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--vf-accent-soft) center / 16px 16px no-repeat;
+  box-shadow: none;
+  cursor: pointer;
+}
+.vf-kit .vf-check input[type="radio"] { border-radius: 50%; }
+.vf-kit .vf-check input::before { content: none; }
+.vf-kit .vf-check input[type="checkbox"]:checked { background-color: var(--vf-accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.vf-kit .vf-check input[type="radio"]:checked { background-image: radial-gradient(circle, var(--vf-surface) 0 28%, var(--vf-accent) 34%); background-size: 100% 100%; }
+.vf-kit .vf-check input:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-kit .vf-check input:disabled,
+.vf-kit .vf-check.is-disabled { opacity: 0.5; cursor: not-allowed; }
+/* Opción grande con explicación */
+.vf-options { display: flex; flex-direction: column; gap: var(--vf-space-xs); margin: 0 0 var(--vf-space-lg); }
+.vf-kit .vf-option { position: relative; display: block; padding: var(--vf-space-lg); border-radius: var(--vf-radius-lg); font-size: var(--vf-size-md); cursor: pointer; }
+.vf-kit .vf-option input { position: absolute; opacity: 0; pointer-events: none; }
+.vf-kit .vf-option:hover,
+.vf-kit .vf-option:has(input:checked) { background: var(--vf-accent-soft); }
+.vf-kit .vf-option:has(input:checked) strong { color: var(--vf-primary); }
+.vf-kit .vf-option:has(input:focus-visible) { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-kit .vf-option:has(input:disabled) { opacity: 0.5; cursor: not-allowed; }
+
+/* --- Deslizador ----------------------------------------------------------- */
+.vf-slider { display: flex; align-items: center; gap: var(--vf-space-sm); max-width: var(--vf-field-max); padding-top: 8px; }
+.vf-kit .vf-slider input { -webkit-appearance: none; appearance: none; flex: 1 1 auto; min-width: 0; height: 6px; margin: 0; padding: 0; border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-accent-soft); cursor: pointer; }
+.vf-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-slider input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-slider input::-moz-range-progress { height: 6px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-kit .vf-slider input:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 4px; }
+.vf-slider__value { min-width: 48px; font-size: var(--vf-size-sm); color: var(--vf-text-muted); text-align: right; }
+
+/* --- Color ---------------------------------------------------------------- */
+.vf-color { display: inline-flex; align-items: center; gap: var(--vf-space-sm); }
+.vf-kit .vf-color input { -webkit-appearance: none; appearance: none; width: 40px; height: 40px; min-height: 0; margin: 0; padding: 6px; border: 0; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); cursor: pointer; }
+.vf-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.vf-color input::-webkit-color-swatch { border: 0; border-radius: var(--vf-radius-sm); }
+.vf-color input::-moz-color-swatch { border: 0; border-radius: var(--vf-radius-sm); }
+.vf-kit .vf-color input:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-color__value { font-size: var(--vf-size-sm); color: var(--vf-text-muted); }
+
+/* --- Selector de imagen (biblioteca de medios) ----------------------------- */
+.vf-media { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); }
+.vf-media__preview { display: flex; align-items: center; justify-content: center; width: 96px; height: 64px; padding: var(--vf-space-sm); border-radius: var(--vf-radius-sm); background: var(--vf-field-bg); overflow: hidden; }
+.vf-media__preview[hidden] { display: none; }
+.vf-media__preview img { display: block; max-width: 100%; max-height: 100%; border-radius: var(--vf-radius-sm); }
+.vf-media__buttons { display: inline-flex; flex-wrap: wrap; gap: var(--vf-space-sm); }
+
+/* --- Buscador con etiquetas ----------------------------------------------- */
+.vf-picker { position: relative; max-width: var(--vf-field-max); }
+.vf-cols .vf-picker { max-width: none; }
+.vf-group > .vf-picker { max-width: none; margin: 0 0 var(--vf-space-lg); }
+.vf-picker__box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: var(--vf-control-height); padding: 6px 8px; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+.vf-kit .vf-picker__input { flex: 1 1 160px; min-width: 120px; min-height: 0; margin: 0; padding: 4px 6px; border: 0; background: transparent; box-shadow: none; outline: 0; font-family: var(--vf-font-body); font-size: var(--vf-size-sm); }
+.vf-kit .vf-picker__input:focus { border: 0; box-shadow: none; outline: 0; }
+.vf-picker__box:focus-within { outline: 2px solid var(--vf-accent); outline-offset: 0; }
+.vf-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); color: var(--vf-surface); font-size: 13px; line-height: 1.4; }
+.vf-kit .vf-chip__x { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: var(--vf-surface); color: var(--vf-accent); line-height: 1; cursor: pointer; }
+.vf-kit .vf-chip__x:hover { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-picker__list { position: absolute; z-index: var(--vf-z-pop); left: 0; right: 0; max-height: 240px; margin: 4px 0 0; padding: 4px; overflow: auto; list-style: none; border-radius: var(--vf-radius-md); background: var(--vf-surface); box-shadow: var(--vf-shadow); }
+.vf-kit .vf-picker__list li { margin: 0; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.vf-kit .vf-picker__list li:hover,
+.vf-kit .vf-picker__list li:focus { background: var(--vf-bg); outline: 0; }
+
+/* --- Botones: planos, en píldora, rollover violeta ------------------------ */
+.vf-kit .vf-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--vf-control-height);
+  min-height: var(--vf-control-height);
+  margin: 0;
+  padding: 0 var(--vf-space-lg);
+  border: 0;
+  border-radius: var(--vf-radius-pill);
+  background: var(--vf-field-bg);
+  color: var(--vf-primary);
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-size-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.vf-kit .vf-button:hover,
+.vf-kit .vf-button:focus { background: var(--vf-accent); color: var(--vf-surface); box-shadow: none; }
+.vf-kit .vf-button:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-kit .vf-button--primary { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-kit .vf-button--danger { color: var(--vf-danger); }
+.vf-kit .vf-button--danger:hover,
+.vf-kit .vf-button--danger:focus { background: var(--vf-danger); color: var(--vf-surface); }
+.vf-kit .vf-button--small { height: 30px; min-height: 30px; padding: 0 var(--vf-space-md); font-size: var(--vf-size-xs); }
+.vf-kit .vf-button:disabled,
+.vf-kit .vf-button.is-disabled { background: var(--vf-accent-soft); color: var(--vf-text-muted); cursor: not-allowed; }
+/* En espera mientras el servidor contesta (lo pone vfKit.ajax). */
+.vf-kit .vf-button.is-busy { cursor: progress; }
+.vf-kit .vf-button.is-busy::before { content: ""; flex: none; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: var(--vf-radius-pill); animation: vf-spin 0.7s linear infinite; }
+@keyframes vf-spin { to { transform: rotate(360deg); } }
+/* Fila de botones */
+.vf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); }
+.vf-actions--end { justify-content: flex-end; }
+/* Un campo con su botón en la misma línea (dentro de una fila) */
+.vf-kit .vf-actions > .vf-select,
+.vf-kit .vf-actions > .vf-input { flex: 1 1 0; width: auto; min-width: 140px; }
+.vf-row__field > .vf-actions:last-child { margin-bottom: 0; }
+/* Botones bajo un campo, dentro de su fila (comprobar, enviar una prueba). */
+.vf-row__field > .vf-actions { margin: var(--vf-space-sm) 0 0; }
+/* Botón de icono (PDF, ver, descargar…) */
+.vf-kit .vf-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--vf-primary); text-decoration: none; cursor: pointer; }
+.vf-kit .vf-icon-btn:hover { background: var(--vf-accent-soft); }
+.vf-kit .vf-icon-btn img { width: 22px; height: 22px; }
+
+/* --- Insignias de estado -------------------------------------------------- */
+.vf-badge { display: inline-block; padding: 2px 8px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); color: var(--vf-surface); font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap; vertical-align: middle; }
+.vf-badge--primary { background: var(--vf-primary); }
+.vf-badge--success { background: var(--vf-success); }
+.vf-badge--warning { background: var(--vf-warning); color: var(--vf-on-warning); }
+.vf-badge--danger { background: var(--vf-danger); }
+.vf-badge--soft { background: var(--vf-accent-soft); color: var(--vf-text-muted); }
+.vf-badge[hidden] { display: none; }
+.vf-kit .vf-badge--button { border: 0; font-family: inherit; cursor: pointer; }
+.vf-kit .vf-badge--button::after { content: " \25BE"; }
+.vf-kit .vf-badge--button[aria-expanded="true"]::after { content: " \25B4"; }
+
+/* --- Icono que se pulsa (PDF, ver, descargar) ------------------------------ */
+.vf-kit .vf-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--vf-radius-pill); background: transparent; vertical-align: middle; cursor: pointer; }
+.vf-kit .vf-icon:hover { background: var(--vf-accent-soft); }
+.vf-kit .vf-icon:disabled { opacity: .4; cursor: default; }
+.vf-icon img { display: block; width: 22px; height: 22px; }
+.vf-icon--small img { width: 18px; height: 18px; }
+html[data-vf-theme="dark"] .vf-icon--line img { filter: invert(1); }
+/* Miniatura que se pulsa (un QR, una vista previa). En una fila de botones va a la izquierda. */
+.vf-thumb { display: inline-block; flex: none; width: 48px; height: 48px; border-radius: var(--vf-radius-sm); overflow: hidden; background: var(--vf-surface); }
+.vf-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.vf-actions > .vf-thumb { margin-right: auto; }
+
+/* --- Totales y texto tal cual ---------------------------------------------- */
+.vf-kit .vf-totals { width: 280px; max-width: 100%; margin: 0 0 var(--vf-space-md) auto; }
+.vf-totals > div { display: flex; justify-content: space-between; gap: var(--vf-space-md); padding: 2px 0; }
+.vf-kit .vf-totals dt, .vf-kit .vf-totals dd { margin: 0; font-weight: inherit; }
+.vf-totals .vf-totals__total { margin-top: var(--vf-space-xs); padding-top: var(--vf-space-xs); border-top: 2px solid var(--vf-primary); font-weight: 600; color: var(--vf-primary); }
+.vf-kit .vf-code { max-height: 52vh; margin: 0 0 var(--vf-space-md); padding: var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); color: var(--vf-text); font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: auto; }
+
+/* --- Ayuda «?» ------------------------------------------------------------ */
+.vf-help { position: relative; display: inline-block; }
+.vf-kit .vf-help__btn { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; padding: 0; border: 0; border-radius: 50%; background: var(--vf-accent-soft); color: var(--vf-accent); font-size: var(--vf-size-xs); font-weight: 700; line-height: 1; cursor: pointer; }
+.vf-kit .vf-help__btn:hover,
+.vf-kit .vf-help__btn[aria-expanded="true"] { background: var(--vf-accent); color: var(--vf-surface); }
+.vf-kit .vf-help__pop { position: absolute; z-index: var(--vf-z-pop); left: 0; top: calc(100% + 8px); width: 280px; max-width: 80vw; padding: 12px 14px; border-radius: var(--vf-radius-md); background: var(--vf-primary); color: var(--vf-surface); font-size: var(--vf-size-sm); font-weight: 400; line-height: 1.45; text-align: left; box-shadow: var(--vf-shadow); }
+.vf-help__pop--right { left: auto; right: 0; }
+.vf-help__pop[hidden] { display: none; }
+
+/* --- Avisos: uno solo, con cuatro tonos ----------------------------------- */
+.vf-note { display: flex; align-items: flex-start; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); padding: var(--vf-space-md) var(--vf-space-lg); border-radius: var(--vf-radius-md); background: var(--vf-accent-soft); line-height: 1.4; }
+.vf-note::before { content: "i"; flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--vf-accent); color: var(--vf-surface); font-size: var(--vf-size-xs); font-weight: 700; line-height: 22px; text-align: center; }
+.vf-note--success { background: var(--vf-success-soft); }
+.vf-note--success::before { content: "\2713"; background: var(--vf-success); }
+.vf-note--warning { background: var(--vf-warning-soft); }
+.vf-note--warning::before { content: "!"; background: var(--vf-warning); color: var(--vf-on-warning); }
+.vf-note--danger { background: var(--vf-danger); color: var(--vf-surface); }
+.vf-kit .vf-note--danger a { color: var(--vf-surface); }
+.vf-note--danger::before { content: "!"; background: var(--vf-surface); color: var(--vf-danger); }
+.vf-note > :first-child { margin-top: 0; }
+.vf-note > :last-child { margin-bottom: 0; }
+
+/* --- Bloque plegable ------------------------------------------------------ */
+.vf-fold { margin: 0 0 var(--vf-space-sm); border-radius: var(--vf-radius-lg); background: var(--vf-field-bg); --vf-fold-bg: var(--vf-field-bg); --vf-fold-under: var(--vf-under-bg); }
+.vf-kit .vf-fold__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: var(--vf-space-sm) var(--vf-space-md); border: 0; border-radius: var(--vf-radius-lg); background: none; color: var(--vf-text); font-family: var(--vf-font-body); font-size: var(--vf-size-sm); font-weight: 600; text-align: left; cursor: pointer; }
+.vf-kit .vf-fold__head:hover { background: var(--vf-accent-soft); }
+.vf-kit .vf-fold__head:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-fold__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--vf-space-md); text-align: left; }
+.vf-fold__info { font-size: var(--vf-size-xs); font-weight: 400; color: var(--vf-text-muted); }
+.vf-fold__info strong { font-weight: 600; color: var(--vf-text); }
+.vf-fold__meta { display: flex; align-items: center; gap: var(--vf-space-sm); flex: 0 0 auto; }
+.vf-fold__arrow { width: 9px; height: 9px; border-right: 2px solid var(--vf-text-muted); border-bottom: 2px solid var(--vf-text-muted); transform: rotate(45deg); transition: transform 0.2s ease; }
+.vf-fold__head[aria-expanded="false"] .vf-fold__arrow { transform: rotate(-45deg); }
+/* Dentro del plegable los campos toman el color del bloque de fuera: siempre el contrario al del plegable. */
+.vf-fold__body { padding: 0 var(--vf-space-md) var(--vf-space-md); --vf-field-bg: var(--vf-under-bg); }
+.vf-fold__body[hidden] { display: none; }
+.vf-fold__body > :last-child { margin-bottom: 0; }
+/* Tarjeta dentro de un plegable: del color contrario al plegable, y sus campos del color del plegable */
+.vf-fold__body .vf-subcard { background: var(--vf-fold-under); --vf-field-bg: var(--vf-fold-bg); --vf-under-bg: var(--vf-fold-under); }
+
+/* --- Tabla: en el móvil cada fila pasa a ser una ficha -------------------- */
+.vf-kit .vf-table { width: 100%; margin: 0 0 var(--vf-space-md); border: 0; border-collapse: separate; border-spacing: 0; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); overflow: hidden; }
+.vf-kit .vf-table th { padding: var(--vf-space-sm) var(--vf-space-md); background: var(--vf-accent-soft); font-family: var(--vf-font-display); font-size: var(--vf-size-xs); font-weight: 500; letter-spacing: 1px; text-align: left; text-transform: uppercase; }
+.vf-kit .vf-table td { padding: var(--vf-space-sm) var(--vf-space-md); border-top: 2px solid var(--vf-under-bg); font-size: var(--vf-size-table); vertical-align: middle; }
+.vf-kit .vf-table .vf-table__num { text-align: right; white-space: nowrap; }
+/* Un botón o un campo dentro de una fila: del color contrario al de la tabla */
+.vf-kit .vf-table td { --vf-field-bg: var(--vf-under-bg); }
+/* Dos campos en la misma celda (el concepto y su comentario): uno bajo el otro, con aire. */
+.vf-kit .vf-table td .vf-input + .vf-input { margin-top: var(--vf-space-xs); }
+/* Cabecera que ordena la lista */
+.vf-kit .vf-table__sort { color: inherit; text-decoration: none; white-space: nowrap; }
+.vf-kit .vf-table__sort:hover { color: var(--vf-primary); }
+.vf-table__sort.is-asc::after { content: " \25B2"; }
+.vf-table__sort.is-desc::after { content: " \25BC"; }
+/* Filas del mismo grupo (las facturas de un pedido): sin línea entre ellas; lo que repite la de arriba no se ve */
+.vf-kit .vf-table tr.vf-table__cont td { border-top: 0; }
+/* Fila de los totales: en negrita. */
+.vf-kit .vf-table tr.vf-table__total td { font-weight: 600; }
+.vf-table .vf-table__same > span { visibility: hidden; }
+/* Fila de detalle: la abre una insignia */
+.vf-kit .vf-table tr.vf-table__detail td { padding-top: 0; border-top: 0; color: var(--vf-text-muted); font-size: var(--vf-size-xs); white-space: pre-line; overflow-wrap: anywhere; }
+.vf-kit .vf-table tr.vf-table__detail[hidden] { display: none; }
+/* K-18 (aikb): la fila con el ratón encima toma el violeta suave y, dentro de ella, lo que ya era violeta suave (casilla
+   sin marcar, insignia suave…) pasa al color de la tabla, para que se siga viendo. */
+.vf-kit .vf-table tbody tr:hover { --vf-row-hover: var(--vf-accent-soft); }
+.vf-kit .vf-table tbody tr:hover td { background: var(--vf-row-hover); --vf-accent-soft: var(--vf-field-bg); }
+/* 2.0.0 (K-11): campo en una celda con controles (table_row() con Closure). Toma el color contrario al de la
+   tabla (como en un plegable) y el desplegable no se encoge por debajo de su texto. Los botones de la celda, igual que antes. */
+.vf-kit .vf-table__ctrl .vf-input,
+.vf-kit .vf-table__ctrl .vf-select { --vf-field-bg: var(--vf-under-bg); }
+.vf-kit .vf-table__ctrl .vf-select { min-width: max-content; }
+/* K-17 (aikb): los controles de una celda (celda con función o con botones directos) se colocan en fila y, si bajan
+   de línea, con hueco entre ellos. */
+.vf-kit .vf-table__ctrl > span,
+.vf-kit .vf-table td > span:has(> :is(.vf-button, .vf-inline-form, .vf-icon-btn, .vf-input, .vf-select)) { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); }
+/* Barra de filtros */
+.vf-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); }
+.vf-toolbar__grow { flex: 1 1 220px; }
+.vf-kit .vf-toolbar label { display: block; margin: 0 0 3px; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
+.vf-kit .vf-toolbar .vf-input,
+.vf-kit .vf-toolbar .vf-select { max-width: none; }
+/* Páginas */
+.vf-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--vf-space-sm); }
+.vf-pager__pages { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs); }
+.vf-pager__gap { color: var(--vf-text-muted); }
+.vf-kit .vf-pager__page { display: inline-block; min-width: 34px; height: 34px; border-radius: var(--vf-radius-pill); background: var(--vf-field-bg); color: var(--vf-text); line-height: 34px; text-align: center; text-decoration: none; }
+.vf-kit .vf-pager__page:hover,
+.vf-kit .vf-pager__page.is-current { background: var(--vf-accent); color: var(--vf-surface); }
+
+/* --- Progreso y pantalla vacía -------------------------------------------- */
+.vf-kit .vf-progress { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 12px; margin: 0 0 var(--vf-space-lg); border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-accent-soft); overflow: hidden; }
+.vf-progress::-webkit-progress-bar { background: var(--vf-accent-soft); }
+.vf-progress::-webkit-progress-value { border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-progress::-moz-progress-bar { border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-empty { margin: 0 0 var(--vf-space-lg); padding: 40px var(--vf-space-lg); border-radius: var(--vf-radius-lg); background: var(--vf-field-bg); color: var(--vf-text-muted); text-align: center; }
+.vf-kit .vf-empty__title { display: block; margin: 0 0 var(--vf-space-xs); font-family: var(--vf-font-display); font-size: var(--vf-size-md); font-weight: 500; color: var(--vf-text); }
+.vf-empty .vf-actions { justify-content: center; margin: var(--vf-space-md) 0 0; }
+
+/* --- Barra «hay cambios sin guardar»: pegada abajo dentro del panel ------- */
+.vf-savebar { position: sticky; bottom: var(--vf-space-lg); z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--vf-space-sm); margin: var(--vf-space-lg) 0 0; padding: var(--vf-space-sm) var(--vf-space-sm) var(--vf-space-sm) var(--vf-space-lg); border-radius: var(--vf-radius-pill); background: var(--vf-primary); color: var(--vf-surface); box-shadow: var(--vf-shadow); }
+.vf-savebar[hidden] { display: none; }
+.vf-kit .vf-savebar .vf-button { background: var(--vf-surface); color: var(--vf-primary); }
+.vf-kit .vf-savebar .vf-button:hover { background: var(--vf-accent); color: var(--vf-surface); }
+
+/* --- Ventana emergente (vfKit.modal): la única ventana -------------------- */
+.vf-modal { position: fixed; inset: 0; z-index: var(--vf-z-modal); display: flex; align-items: center; justify-content: center; padding: 16px; background: var(--vf-veil); }
+body.vf-modal-open { overflow: hidden; }
+.vf-modal__box { display: flex; flex-direction: column; width: 600px; max-width: 100%; max-height: 80vh; padding: 26px 28px; overflow: hidden; border-radius: var(--vf-radius-lg); background: var(--vf-surface); color: var(--vf-text); box-shadow: var(--vf-shadow); --vf-field-bg: var(--vf-bg); --vf-under-bg: var(--vf-surface); }
+.vf-modal--wide .vf-modal__box { width: 900px; }
+/* Un documento (PDF) dentro de la ventana */
+.vf-modal__frame { display: block; width: 100%; height: 70vh; border: 0; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+.vf-modal__head { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.vf-kit .vf-modal__title { margin: 0; padding: 0; font-family: var(--vf-font-display); font-size: var(--vf-size-lg); font-weight: 500; line-height: 1.3; color: var(--vf-primary); }
+.vf-kit .vf-modal__x { padding: 0 4px; border: 0; background: none; color: var(--vf-text-muted); font-size: 26px; line-height: 1; cursor: pointer; }
+.vf-kit .vf-modal__x:hover { color: var(--vf-primary); }
+.vf-modal__body { flex: 1 1 auto; min-height: 0; margin: 0 0 18px; padding: 2px 10px 2px 2px; overflow-x: hidden; overflow-y: auto; }
+.vf-modal__body > :first-child { margin-top: 0; }
+.vf-modal__foot { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* Contenido libre en la ventana (una guía en Markdown: títulos, código, tablas y listas sin clase) con los colores y
+   letras del kit, de día y de noche. Sin esto, los títulos toman el gris oscuro de WordPress y de noche apenas se ven.
+   Solo lo que no lleva clase: las piezas del kit dentro de una ventana no cambian. */
+.vf-kit .vf-modal__body h1:not([class]),
+.vf-kit .vf-modal__body h2:not([class]),
+.vf-kit .vf-modal__body h3:not([class]),
+.vf-kit .vf-modal__body h4:not([class]) { margin: var(--vf-space-lg) 0 var(--vf-space-sm); padding: 0; font-family: var(--vf-font-body); font-weight: 600; line-height: 1.3; color: var(--vf-text); }
+.vf-kit .vf-modal__body h1:not([class]) { font-size: var(--vf-size-lg); color: var(--vf-primary); }
+.vf-kit .vf-modal__body h2:not([class]) { font-size: var(--vf-size-md); }
+.vf-kit .vf-modal__body h3:not([class]),
+.vf-kit .vf-modal__body h4:not([class]) { font-size: var(--vf-size-sm); }
+.vf-kit .vf-modal__body code:not([class]) { padding: 1px 5px; border-radius: var(--vf-radius-sm); background: var(--vf-field-bg); color: var(--vf-text); font-family: var(--vf-font-mono); font-size: 0.9em; }
+.vf-kit .vf-modal__body pre:not([class]) { margin: 0 0 var(--vf-space-md); padding: var(--vf-space-sm) var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); overflow-x: auto; }
+.vf-kit .vf-modal__body pre:not([class]) code { padding: 0; background: none; }
+.vf-kit .vf-modal__body table:not([class]) { width: 100%; margin: 0 0 var(--vf-space-md); border-collapse: collapse; }
+.vf-kit .vf-modal__body table:not([class]) th,
+.vf-kit .vf-modal__body table:not([class]) td { padding: 6px var(--vf-space-sm); border-bottom: 2px solid var(--vf-field-bg); color: var(--vf-text); text-align: left; vertical-align: top; }
+.vf-kit .vf-modal__body table:not([class]) th { font-weight: 600; }
+.vf-kit .vf-modal__body ul:not([class]),
+.vf-kit .vf-modal__body ol:not([class]) { margin: 0 0 var(--vf-space-md) var(--vf-space-lg); }
+.vf-kit .vf-modal__body ul:not([class]) { list-style: disc; }
+.vf-kit .vf-modal__body ol:not([class]) { list-style: decimal; }
+.vf-kit .vf-modal__body ul:not([class]) > li,
+.vf-kit .vf-modal__body ol:not([class]) > li { margin: 0 0 4px; color: var(--vf-text); }
+.vf-kit .vf-modal__body blockquote:not([class]) { margin: 0 0 var(--vf-space-md); padding: var(--vf-space-sm) var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+/* 2.0.0 (K-14): panel lateral (vfKit.modal.open( { side: true } )): pegado a la derecha, a todo el alto, con la
+   cabecera y el pie quietos y el contenido que se desplaza por dentro. La ventana normal y la wide no cambian. */
+/* K-15 (aikb): empieza debajo de la barra negra de WordPress y ocupa el resto del alto (32 px; 46 px por debajo de
+   782 px). K40 (aikb): al abrirlo, el script pone en --vf-side-top el borde de abajo real de la barra, también por
+   debajo de 600 px, donde la barra no es fija: con la página arriba, bajo la barra; desplazada, desde arriba. */
+.vf-modal--side { top: var(--vf-side-top, var(--vf-shell-top)); justify-content: flex-end; align-items: stretch; padding: 0; }
+.vf-modal--side .vf-modal__box { width: var(--vf-side-w); max-width: 100%; max-height: none; height: 100%; border-radius: var(--vf-radius-lg) 0 0 var(--vf-radius-lg); }
+
+/* --- Mensaje rápido (vfKit.toast) ----------------------------------------- */
+/* 2.0.0 (K-5): el script pone en --vf-toast-top el borde de abajo de la cabecera, para no taparla. */
+.vf-toast { position: fixed; top: var(--vf-toast-top, calc(var(--vf-shell-top) + var(--vf-space-sm))); right: var(--vf-space-sm); z-index: var(--vf-z-toast); display: flex; align-items: center; gap: var(--vf-space-sm); max-width: 80vw; padding: 12px var(--vf-space-lg); border-radius: var(--vf-radius-lg); background: var(--vf-accent); color: var(--vf-surface); font-size: var(--vf-size-sm); box-shadow: var(--vf-shadow); opacity: 0; transform: translateX(40px); transition: opacity 0.3s ease, transform 0.3s ease; }
+.vf-toast.is-visible { opacity: 1; transform: none; }
+.vf-toast--error { background: var(--vf-danger); }
+.vf-toast--warning { background: var(--vf-warning); color: var(--vf-on-warning); }
+.vf-kit .vf-toast__x { padding: 0 4px; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+
+/* --- Selección en lote y columnas ordenables (2.0.0) --------------------- */
+.vf-kit .vf-table .vf-table__select { width: 1%; padding-right: 0; }
+.vf-kit .vf-table__select .vf-check { display: inline-flex; }
+.vf-kit .vf-table__sort:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+.vf-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-md); }
+.vf-kit .vf-bulk .vf-select { width: auto; }
+.vf-kit .vf-bulk .vf-check { margin-right: var(--vf-space-sm); }
+
+/* --- Tarjetas de cifras y caja de gráfico (2.0.0) ------------------------- */
+.vf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--vf-stat-min), 1fr)); gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); }
+.vf-stat { display: flex; flex-direction: column; gap: var(--vf-space-xs); padding: var(--vf-space-md) var(--vf-space-lg); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+.vf-kit .vf-stat__value { font-family: var(--vf-font-display); font-size: var(--vf-size-lg); font-weight: 500; line-height: 1.2; color: var(--vf-text); }
+.vf-kit .vf-stat__label { color: var(--vf-text-muted); }
+.vf-kit .vf-stat__delta { font-size: var(--vf-size-xs); font-weight: 600; color: var(--vf-text-muted); }
+.vf-kit .vf-stat__delta--up { color: var(--vf-success); }
+.vf-kit .vf-stat__delta--down { color: var(--vf-danger); }
+.vf-stat .vf-hint { margin: 0; }
+.vf-chart { position: relative; height: var(--vf-chart-h); margin: 0 0 var(--vf-space-lg); padding: var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+.vf-chart--tall { height: calc(var(--vf-chart-h) * 1.5); }
+.vf-chart canvas { display: block; width: 100%; height: 100%; }
+
+/* --- Indicador de carga fuera de un botón (2.0.0) ------------------------- */
+.vf-spinner { display: inline-block; flex: none; width: var(--vf-spinner); height: var(--vf-spinner); border: 2px solid var(--vf-accent); border-right-color: transparent; border-radius: var(--vf-radius-pill); vertical-align: middle; animation: vf-spin 0.7s linear infinite; }
+.vf-loading-block { display: flex; align-items: center; justify-content: center; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); padding: var(--vf-space-lg); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); color: var(--vf-text-muted); }
+/* Zona que carga (vfKit.loading): velo encima y el indicador en el centro */
+.vf-kit .vf-loading { position: relative; pointer-events: none; }
+.vf-kit .vf-loading::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: var(--vf-veil); }
+.vf-kit .vf-loading::before { content: ""; position: absolute; z-index: 3; top: 50%; left: 50%; width: var(--vf-spinner); height: var(--vf-spinner); margin: calc(var(--vf-spinner) / -2) 0 0 calc(var(--vf-spinner) / -2); border: 2px solid var(--vf-accent); border-right-color: transparent; border-radius: var(--vf-radius-pill); animation: vf-spin 0.7s linear infinite; }
+
+/* --- Pantalla sin menú lateral (2.0.0): page_start( array( 'layout' => 'focus' ) ) --- */
+.vf-app--focus .vf-app__main { width: 100%; max-width: var(--vf-focus-max); margin: 0 auto; }
+.vf-app--focus .vf-panel { max-width: none; }
+
+/* --- Envío normal desde un botón (2.0.0): post_button( … 'form' => true ) --- */
+.vf-inline-form { display: inline-flex; margin: 0; }
+
+/* --- Botones en la cabecera (2.1.0): page_start( array( 'nav_style' => 'header' ) ) ---
+   Las secciones van como botones en píldora tras la versión, sin menú lateral. Sin marcar: gris con el texto
+   principal (como el botón de día y noche); al pasar el ratón y la sección abierta: violeta, como en el menú lateral.
+   La app mide lo mismo que un panel (hasta 1200 px) y los enlaces y la firma van al pie del contenido. */
+.vf-app.vf-app--header { max-width: var(--vf-content-wide-max); }
+.vf-app__pills { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs); min-width: 0; }
+.vf-kit .vf-app__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 1px var(--vf-space-md);
+  border-radius: var(--vf-radius-pill);
+  background: var(--vf-bg);
+  color: var(--vf-primary);
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-size-sm);
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 1.75;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.vf-kit .vf-app__pill:hover,
+.vf-kit .vf-app__pill.is-active { background: var(--vf-accent); color: var(--vf-surface); }
+.vf-kit .vf-app__pill:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+.vf-kit .vf-app__pill.is-disabled { opacity: 0.6; pointer-events: none; }
+.vf-app__pill-count { flex: 0 0 auto; min-width: 20px; padding: 0 6px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); color: var(--vf-surface); font-size: var(--vf-size-xs); letter-spacing: 0; line-height: 18px; text-align: center; }
+.vf-app__pill:hover .vf-app__pill-count,
+.vf-app__pill.is-active .vf-app__pill-count { background: var(--vf-surface); color: var(--vf-accent); }
+/* Pie: enlaces (documentación, soporte) y la firma, en una línea bajo el contenido. */
+.vf-app__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--vf-space-xs) var(--vf-space-lg); max-width: var(--vf-content-max); margin: 0 0 var(--vf-shell-gap); padding: 0 var(--vf-space-lg); }
+.vf-kit .vf-app__foot-credit { margin: 0 0 0 auto; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
+
+/* --- Rejilla de tarjetas (2.1.0): cards_start() / cards_item() / cards_end() ---
+   Tantas tarjetas por línea como quepan. Cada tarjeta es del color contrario a su bloque y sin borde; lo que lleva
+   dentro (botones, detalle) vuelve a tomar el color contrario a la tarjeta, como en un plegable. */
+/* align-items: start: cada tarjeta mide lo suyo; al abrir el detalle de una, las de su línea no se estiran. */
+.vf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--vf-cards-min)), 1fr)); align-items: start; gap: var(--vf-space-md); margin: 0 0 var(--vf-space-lg); }
+.vf-cards__item { --vf-cards-bg: var(--vf-field-bg); --vf-cards-under: var(--vf-under-bg); display: flex; flex-direction: column; gap: var(--vf-space-sm); min-width: 0; padding: var(--vf-space-lg); border-radius: var(--vf-radius-lg); background: var(--vf-cards-bg); }
+.vf-cards__item > * { --vf-field-bg: var(--vf-cards-under); --vf-under-bg: var(--vf-cards-bg); }
+/* Marcada para una acción en lote: contorno violeta de 2 px, como el campo en el que se escribe. */
+.vf-cards__item:has(> .vf-cards__head [data-vf-select]:checked) { outline: 2px solid var(--vf-accent); outline-offset: -2px; }
+.vf-cards__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs) var(--vf-space-sm); }
+.vf-kit .vf-cards__select { margin-right: var(--vf-space-xs); }
+.vf-cards__main { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--vf-space-md); }
+.vf-cards__name { min-width: 0; }
+.vf-kit .vf-cards__title { margin: 0; padding: 0; font-family: var(--vf-font-body); font-size: var(--vf-size-md); font-weight: 600; line-height: 1.3; color: var(--vf-text); overflow-wrap: anywhere; }
+.vf-kit .vf-cards__sub { margin: 2px 0 0; padding: 0; color: var(--vf-text-muted); overflow-wrap: anywhere; }
+.vf-kit .vf-cards__amount { flex: none; font-family: var(--vf-font-display); font-size: var(--vf-size-md); font-weight: 500; line-height: 1.3; color: var(--vf-text); white-space: nowrap; }
+.vf-kit .vf-cards__item > .vf-facts { margin: 0; }
+.vf-cards__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); }
+.vf-cards__buttons { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); margin-left: auto; }
+.vf-cards__detail > :last-child { margin-bottom: 0; }
+.vf-kit .vf-cards__note { margin: 0; color: var(--vf-text-muted); font-size: var(--vf-size-xs); white-space: pre-line; overflow-wrap: anywhere; }
+/* Tarjeta blanca dentro del detalle: del color contrario a la tarjeta, y sus campos del color de la tarjeta. */
+.vf-cards__detail .vf-subcard { margin: 0 0 var(--vf-space-sm); padding: var(--vf-space-md); background: var(--vf-cards-under); --vf-field-bg: var(--vf-cards-bg); --vf-under-bg: var(--vf-cards-under); }
+
+/* --- Datos en una línea, «nombre: valor» (2.1.0): facts() ----------------- */
+.vf-kit .vf-facts { display: flex; flex-wrap: wrap; gap: var(--vf-space-xs) var(--vf-space-lg); margin: 0 0 var(--vf-space-md); padding: 0; }
+.vf-facts__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--vf-space-xs); min-width: 0; }
+.vf-kit .vf-facts dt,
+.vf-kit .vf-facts dd { margin: 0; padding: 0; font-size: var(--vf-size-table); line-height: 1.5; }
+.vf-kit .vf-facts dt { font-weight: 400; color: var(--vf-text-muted); }
+.vf-kit .vf-facts dt::after { content: ":"; }
+.vf-kit .vf-facts dd { font-weight: 500; color: var(--vf-text); overflow-wrap: anywhere; }
+
+/* --- Utilidades (pocas, a propósito) -------------------------------------- */
+.vf-kit .vf-muted { color: var(--vf-text-muted); }
+.vf-kit .vf-ok { color: var(--vf-success); font-weight: 700; }
+.vf-kit .vf-ko { color: var(--vf-danger); font-weight: 700; }
+.vf-kit .vf-mb-0 { margin-bottom: 0; }
+.vf-kit .vf-mt { margin-top: var(--vf-space-lg); }
+.vf-kit [hidden] { display: none; }
+.vf-kit .vf-table tr[hidden] { display: none; } /* 2.0.0: fila oculta también en la ficha del móvil */
+/* Solo para lectores de pantalla (2.0.0) */
+.vf-kit .vf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* --- Zona del kit dentro de otra pantalla --------------------------------
+   La caja de un pedido, la ficha de un producto, el perfil de un usuario: embed_start(). Siempre de día
+   (fuera de las pantallas del kit el script no activa el modo noche). */
+.vf-embed { color: var(--vf-text); }
+.vf-embed > :last-child { margin-bottom: 0; }
+/* La pantalla anfitriona puede dar forma a todos los campos que contiene (la ficha del producto de WooCommerce los
+   flota, les da un ancho y saca los nombres a la izquierda): dentro de la zona mandan las piezas del kit. */
+.vf-kit.vf-embed label,
+.vf-kit.vf-embed .vf-input,
+.vf-kit.vf-embed .vf-select,
+.vf-kit.vf-embed .vf-textarea { float: none; }
+.vf-kit.vf-embed .vf-row__label label,
+.vf-kit.vf-embed .vf-stack > label,
+.vf-kit.vf-embed .vf-stack__head > label,
+.vf-kit.vf-embed .vf-check { width: auto; }
+.vf-kit.vf-embed .vf-row__label label,
+.vf-kit.vf-embed .vf-stack__head > label { margin: 0; }
+.vf-kit.vf-embed .vf-switch { width: 50px; margin: 8px 0 0; } /* Las medidas del interruptor, otra vez: es una etiqueta. */
+.vf-kit.vf-embed .vf-input,
+.vf-kit.vf-embed .vf-select,
+.vf-kit.vf-embed .vf-textarea { width: 100%; }
+.vf-kit.vf-embed .vf-textarea { height: auto; }
+.woocommerce_options_panel .vf-embed { padding: var(--vf-space-md) 12px; }
+/* Caja estrecha (columna lateral del pedido): menos aire, todo apilado y los botones a todo el ancho. */
+.vf-embed--side { --vf-space-lg: var(--vf-space-md); --vf-radius-lg: var(--vf-radius-md); }
+.vf-embed--side .vf-actions { flex-direction: column; align-items: stretch; }
+.vf-embed--side .vf-button { display: flex; width: 100%; }
+.vf-embed--side .vf-card__title { font-size: var(--vf-size-sm); }
+
+/* ==========================================================================
+   PANTALLAS ESTRECHAS — los mismos cortes que WordPress:
+   782 px (su menú se esconde) y 600 px (su barra deja de ser fija).
+   ========================================================================== */
+/* K35 (aikb): en un panel ancho, el nombre de la fila tiene un ancho fijo y el campo se queda el resto; las listas
+   de casillas de 4 opciones o más se reparten en columnas. Los paneles normales y el móvil no cambian. */
+@media (min-width: 783px) {
+  .vf-panel .vf-row__label { flex: 0 0 var(--vf-row-label-w); }
+  .vf-panel .vf-checks:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--vf-checks-col-min), 1fr)); gap: 8px var(--vf-space-lg); }
+}
+
+@media (max-width: 782px) {
+  .vf-app.wrap { margin: 0 var(--vf-space-sm) 0 0; }
+  .vf-app__header { min-height: 56px; padding: var(--vf-space-sm); }
+  .vf-app__logo, html[data-vf-theme="dark"] .vf-app__logo--night, .vf-app__version, .vf-app__spacer { display: none; }
+  .vf-kit .vf-app__theme { margin-left: auto; }
+  .vf-kit .vf-app__menu-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin: 0 0 0 auto; padding: 0 var(--vf-space-md); border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-primary); color: var(--vf-surface); font-family: var(--vf-font-display); font-size: var(--vf-size-sm); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+  .vf-kit .vf-app__theme + .vf-app__menu-btn { margin-left: var(--vf-space-sm); }
+  /* K36: con el menú del móvil, lo de header_extra baja a una segunda línea (antes, solo por debajo de 640 px): arriba
+     quedan el nombre, el día y noche y «Menú». */
+  .vf-app__extra { order: 3; flex: 1 1 100%; flex-wrap: wrap; margin-left: 0; }
+  .vf-kit .vf-app__extra ~ .vf-app__theme,
+  .vf-kit .vf-app__extra + .vf-app__spacer + .vf-app__menu-btn { margin-left: auto; }
+  .vf-app__extra { justify-content: flex-end; } /* K39 (aikb): en la segunda línea, a la derecha, bajo el día y noche */
+  .vf-app__body { display: block; margin-top: var(--vf-space-sm); }
+  /* El menú pasa a un desplegable bajo la cabecera: siempre a mano, también al bajar */
+  /* 2.0.0 (K-2): el script pone en --vf-shell-nav-top el borde de abajo real de la cabecera; sin script, como en la 1.0.0. */
+  .vf-app__nav { display: none; position: fixed; top: var(--vf-shell-nav-top, calc(var(--vf-shell-top) + var(--vf-shell-header-h) + 6px)); left: var(--vf-space-sm); right: var(--vf-space-sm); width: auto; max-height: var(--vf-shell-nav-max-h, 70vh); border-radius: var(--vf-radius-lg); box-shadow: var(--vf-shadow); }
+  .vf-app.is-nav-open .vf-app__nav { display: flex; }
+  .vf-app__nav-menu { gap: 8px; }
+  .vf-kit .vf-app__nav-item { line-height: 2.2; }
+  .vf-panel { padding: var(--vf-space-lg) var(--vf-space-sm); }
+  .vf-card, .vf-subcard { padding: var(--vf-space-md); }
+  .vf-row { display: block; }
+  .vf-row__label { padding: 0 0 var(--vf-space-xs); }
+  .vf-cols, .vf-cols--3 { grid-template-columns: 1fr; }
+  .vf-kit .vf-input, .vf-kit .vf-select, .vf-kit .vf-textarea, .vf-affix, .vf-pass, .vf-picker, .vf-slider { max-width: none; }
+  /* Tabla → fichas: cada celda enseña su nombre (atributo data-label) */
+  .vf-kit .vf-table, .vf-kit .vf-table tbody, .vf-kit .vf-table tr, .vf-kit .vf-table td { display: block; }
+  .vf-kit .vf-table thead { display: none; }
+  .vf-kit .vf-table { background: transparent; }
+  .vf-kit .vf-table tr { margin: 0 0 var(--vf-space-sm); padding: 6px 0; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); overflow: hidden; }
+  .vf-kit .vf-table td { display: flex; justify-content: space-between; gap: var(--vf-space-sm); padding: var(--vf-space-xs) var(--vf-space-md); border: 0; text-align: right; }
+  .vf-kit .vf-table__ctrl > span,
+  .vf-kit .vf-table td > span:has(> :is(.vf-button, .vf-inline-form, .vf-icon-btn, .vf-input, .vf-select)) { justify-content: flex-end; } /* K-17 */
+  .vf-kit .vf-table td::before { content: attr(data-label); color: var(--vf-text-muted); font-size: var(--vf-size-xs); text-align: left; }
+  .vf-table .vf-table__same > span { visibility: visible; }
+  .vf-kit .vf-table tr.vf-table__detail { margin-top: calc(-1 * var(--vf-space-sm)); }
+  .vf-kit .vf-table tr.vf-table__detail td { display: block; text-align: left; }
+  .vf-kit .vf-table tr.vf-table__detail td::before { content: none; }
+  /* Fila de los totales: su primera celda con texto es el título de la ficha, sin el nombre de la columna; las vacías no salen. */
+  .vf-kit .vf-table tr.vf-table__total td::before { font-weight: 400; }
+  .vf-kit .vf-table tr.vf-table__total td.vf-table__title { justify-content: flex-start; text-align: left; }
+  .vf-kit .vf-table tr.vf-table__total td.vf-table__title::before { content: none; }
+  .vf-kit .vf-table tr.vf-table__total td.vf-table__empty { display: none; }
+  .vf-kit .vf-table td:has(> span:empty) { display: none; } /* K-10: en la ficha, una celda vacía no enseña su nombre solo */
+  .vf-kit .vf-totals { width: auto; }
+  .vf-kit .vf-table .vf-table__select { width: auto; padding-right: var(--vf-space-md); } /* 2.0.0 */
+  .vf-pager { flex-direction: column; }
+  .vf-savebar { border-radius: var(--vf-radius-lg); }
+  .vf-modal__box { padding: var(--vf-space-lg); }
+  .vf-modal--side .vf-modal__box { width: 100%; border-radius: 0; } /* K-14 */
+  /* 2.1.0: botones en la cabecera. Bajan a una segunda línea, a todo el ancho, y se reparten el sitio; si no caben,
+     siguen en otra línea (nunca desplazamiento a lo ancho). Lo de header_extra, debajo, a la derecha (K39).
+     Sin mayúsculas y con la letra de las tablas: así caben 4 secciones a 390 px. */
+  .vf-app--header .vf-app__pills { order: 3; flex: 1 1 100%; }
+  .vf-kit .vf-app__pill { flex: 1 1 auto; padding: 1px var(--vf-space-xs); font-size: var(--vf-size-table); letter-spacing: 0; line-height: 2; text-transform: none; }
+  .vf-app__foot { padding: 0 var(--vf-space-sm); }
+  .vf-cards__item { padding: var(--vf-space-md); }
+}
+/* 2.0.0: por debajo de 640 px la cabecera baja a una segunda línea lo de header_extra, y la píldora
+   se acorta con «…» si no cabe: el botón «Menú» queda siempre a la vista y no hay desplazamiento a lo ancho. */
+@media (max-width: 640px) {
+  .vf-app__header { flex-wrap: wrap; }
+  .vf-kit .vf-app__brand { display: block; flex: 1 1 0; min-width: 0; max-width: max-content; overflow: hidden; text-overflow: ellipsis; }
+  .vf-app__brand--ok::before,
+  .vf-app__brand--error::before { display: inline-block; margin-right: 8px; vertical-align: middle; }
+  .vf-app__extra { order: 3; flex: 1 1 100%; flex-wrap: wrap; }
+}
+@media (max-width: 600px) {
+  .vf-kit, body.vf-kit-page { --vf-shell-top: 0px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vf-kit *, .vf-kit *::before, .vf-kit *::after { transition: none; animation: none; }
+}

@@ -2,14 +2,26 @@
 defined('ABSPATH') || exit;
 
 /**
- * Register plugin admin screens and shared assets.
+ * Register the Cart Recovery screen and print its shell with the 22MW Admin Kit
+ * (22mw-admin-kit/README.md): header with the sections as buttons, documentation in a side panel.
  */
 final class WCCR_Admin_Menu
 {
+	/** Value of ?page= of the screen. */
+	public const PAGE = 'wccr-cart-recovery';
+
+	/**
+	 * Minimum 22MW Admin Kit version the screens need (2.1.0: buttons in the header, cards grid and
+	 * facts()). If another plugin loaded an older copy first, its copy wins: see kit_ready().
+	 */
+	public const KIT_MIN = '2.1.0';
+
 	public function __construct(
 		private WCCR_Settings_Page $settings_page,
 		private WCCR_Abandoned_Carts_Page $carts_page,
-		private WCCR_Stats_Page $stats_page
+		private WCCR_Stats_Page $stats_page,
+		private \WCCR\Licencia22mw\Licencia $license,
+		private WCCR_License_Page $license_page
 	) {}
 
 	/**
@@ -17,10 +29,74 @@ final class WCCR_Admin_Menu
 	 */
 	public function register_hooks(): void
 	{
+		add_action('admin_init', array($this, 'kit_setup'));
 		add_action('admin_menu', array($this, 'register_menu'));
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
 		add_action('admin_notices', array($this, 'maybe_render_cron_notice'));
 		add_filter('removable_query_args', array($this, 'add_removable_query_args'));
+	}
+
+	/**
+	 * Is the current request the Cart Recovery screen?
+	 */
+	public static function is_plugin_page(): bool
+	{
+		$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads which screen it is.
+		return self::PAGE === $page;
+	}
+
+	/**
+	 * Does the loaded kit have the pieces of KIT_MIN? Also loads the class (it is declared the first
+	 * time it is used, with the highest version any plugin recorded).
+	 */
+	public static function kit_ready(): bool
+	{
+		if (defined('WCCR_PLUGIN_DIR')) {
+			require_once WCCR_PLUGIN_DIR . '22mw-admin-kit/admin-kit.php';
+		}
+
+		return class_exists('VF_Admin_Kit') && version_compare(\VF_Admin_Kit::VERSION, self::KIT_MIN, '>=');
+	}
+
+	/**
+	 * Start the kit on the Cart Recovery screen, with its texts translated by this plugin.
+	 */
+	public function kit_setup(): void
+	{
+		if (! self::is_plugin_page()) {
+			return;
+		}
+
+		self::kit_ready();
+		if (! class_exists('VF_Admin_Kit')) {
+			return;
+		}
+
+		\VF_Admin_Kit::setup(
+			array(
+				'base_url' => WCCR_PLUGIN_URL . '22mw-admin-kit/',
+				'pages'    => array(self::PAGE),
+				'labels'   => array(
+					'menu'       => __('Menu', 'woocommerce-cart-recovery'),
+					'help'       => __('Help', 'woocommerce-cart-recovery'),
+					'close'      => __('Close', 'woocommerce-cart-recovery'),
+					'ok'         => __('OK', 'woocommerce-cart-recovery'),
+					'cancel'     => __('Cancel', 'woocommerce-cart-recovery'),
+					'copied'     => __('Copied.', 'woocommerce-cart-recovery'),
+					'show'       => __('Show', 'woocommerce-cart-recovery'),
+					'hide'       => __('Hide', 'woocommerce-cart-recovery'),
+					'remove'     => __('Remove', 'woocommerce-cart-recovery'),
+					'error'      => __('Something went wrong. Please try again.', 'woocommerce-cart-recovery'),
+					'theme'      => __('Day or night mode', 'woocommerce-cart-recovery'),
+					'select_all' => __('Select all', 'woocommerce-cart-recovery'),
+					'select'     => __('Select', 'woocommerce-cart-recovery'),
+					'bulk'       => __('Bulk actions', 'woocommerce-cart-recovery'),
+					'apply'      => __('Apply', 'woocommerce-cart-recovery'),
+					'loading'    => __('Loading…', 'woocommerce-cart-recovery'),
+					'details'    => __('Details', 'woocommerce-cart-recovery'),
+				),
+			)
+		);
 	}
 
 	/**
@@ -41,8 +117,7 @@ final class WCCR_Admin_Menu
 	 */
 	public function maybe_render_cron_notice(): void
 	{
-		$page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
-		if ('wccr-cart-recovery' !== $page || ! current_user_can('manage_woocommerce')) {
+		if (! self::is_plugin_page() || ! current_user_can('manage_woocommerce') || ! $this->license->abierto()) {
 			return;
 		}
 
@@ -54,7 +129,8 @@ final class WCCR_Admin_Menu
 	}
 
 	/**
-	 * Register plugin menu pages.
+	 * Register plugin menu pages. One screen under WooCommerce, always registered: with the plugin
+	 * admin locked, the same URL shows only the license section (no redirects).
 	 */
 	public function register_menu(): void
 	{
@@ -63,17 +139,18 @@ final class WCCR_Admin_Menu
 			__('Cart Recovery', 'woocommerce-cart-recovery'),
 			__('Cart Recovery', 'woocommerce-cart-recovery'),
 			'manage_woocommerce',
-			'wccr-cart-recovery',
+			self::PAGE,
 			array($this, 'render_page')
 		);
 
 		if ($page_hook) {
+			// The delete forms check the license themselves (capability + nonce + open admin).
 			add_action('load-' . $page_hook, array($this->carts_page, 'handle_requests'));
 		}
 	}
 
 	/**
-	 * Render the unified Cart Recovery admin page with tabs.
+	 * Render the Cart Recovery screen: kit header with the sections as buttons, then the section.
 	 */
 	public function render_page(): void
 	{
@@ -81,50 +158,109 @@ final class WCCR_Admin_Menu
 			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
 
+		$ready         = self::kit_ready();
 		$tab           = $this->get_current_tab();
+		$open          = $this->license->abierto();
 		$documentation = new WCCR_Documentation(WCCR_PLUGIN_DIR . 'docs/', determine_locale());
-?>
-		<div class="wrap wccr-admin">
-			<?php settings_errors('wccr_settings'); ?>
-			<div class="wccr-layout__header">
-				<div class="wccr-layout__header-wrapper">
-					<div class="wccr-layout__header-heading">
-						<div class="wccr-layout__header-brand">
-							<img src="<?php echo esc_url(WCCR_PLUGIN_URL . 'assets/img/logo.svg'); ?>" alt="<?php esc_attr_e('Plugin logo', 'woocommerce-cart-recovery'); ?>">
-						</div>
-						<div class="wccr-admin-header__title"><?php esc_html_e('Cart Recovery', 'woocommerce-cart-recovery'); ?></div>
-						<span class="wccr-admin-header__version"><?php echo esc_html('v.' . WCCR_VERSION); ?></span>
-					</div>
-					<nav class="wccr-layout__header-tabs" aria-label="<?php esc_attr_e('Cart Recovery sections', 'woocommerce-cart-recovery'); ?>">
-						<a href="<?php echo esc_url($this->get_tab_url('carts')); ?>" class="wccr-admin-pill <?php echo esc_attr('carts' === $tab ? 'is-active' : ''); ?>">
-							<?php esc_html_e('Carts', 'woocommerce-cart-recovery'); ?>
-						</a>
-						<a href="<?php echo esc_url($this->get_tab_url('settings')); ?>" class="wccr-admin-pill <?php echo esc_attr('settings' === $tab ? 'is-active' : ''); ?>">
-							<?php esc_html_e('Settings', 'woocommerce-cart-recovery'); ?>
-						</a>
-						<?php $documentation->render_button($tab); ?>
-					</nav>
-				</div>
-			</div>
-			<hr class="wp-header-end"><?php // WordPress moves the admin notices here, not into the first h2 of the page. ?>
 
-			<?php $this->render_active_tab($tab); ?>
-			<?php $documentation->render_drawer($tab); ?>
-		</div>
-<?php
+		\VF_Admin_Kit::page_start(
+			array(
+				'title'        => __('Cart Recovery', 'woocommerce-cart-recovery'),
+				'brand'        => __('Cart Recovery', 'woocommerce-cart-recovery'),
+				'state'        => $this->get_brand_state($open),
+				'version'      => 'v' . WCCR_VERSION,
+				'logo_url'     => WCCR_PLUGIN_URL . 'assets/img/logo.svg',
+				'logo_alt'     => __('Plugin logo', 'woocommerce-cart-recovery'),
+				'nav_style'    => 'header',
+				'nav'          => $this->get_nav($tab, $open),
+				'header_extra' => $ready ? static function () use ($documentation, $tab): void {
+					$documentation->render_button($tab);
+				} : null,
+			)
+		);
+
+		settings_errors('wccr_settings');
+
+		if (! $ready) {
+			$this->render_kit_outdated_note();
+		}
+
+		$this->render_active_tab($tab);
+
+		if ($ready) {
+			$documentation->render_templates();
+		}
+
+		\VF_Admin_Kit::page_end();
 	}
 
 	/**
-	 * Render the selected tab content.
+	 * Header buttons: Carts, Settings and License; with the plugin admin locked, only License.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function get_nav(string $tab, bool $open): array
+	{
+		$items = array();
+		if ($open) {
+			$items[] = array('label' => __('Carts', 'woocommerce-cart-recovery'), 'url' => $this->get_tab_url('carts'), 'active' => 'carts' === $tab);
+			$items[] = array('label' => __('Settings', 'woocommerce-cart-recovery'), 'url' => $this->get_tab_url('settings'), 'active' => 'settings' === $tab);
+		}
+		$items[] = array('label' => __('License', 'woocommerce-cart-recovery'), 'url' => $this->get_tab_url(WCCR_License_Page::TAB), 'active' => WCCR_License_Page::TAB === $tab);
+
+		return $items;
+	}
+
+	/**
+	 * Status dot of the plugin name: green with the admin open; red only when the license is
+	 * expired, revoked or not valid (no license or a deactivated one is not an error).
+	 */
+	private function get_brand_state(bool $open): string
+	{
+		if ($open) {
+			return 'ok';
+		}
+
+		$data = $this->license->datosPantalla();
+		return 'danger' === WCCR_License_Page::badge_variant((string) ($data['etiqueta'] ?? '')) ? 'error' : '';
+	}
+
+	/**
+	 * Notice when another plugin loaded an older copy of the kit first (only uses note(), in every version).
+	 */
+	private function render_kit_outdated_note(): void
+	{
+		\VF_Admin_Kit::note(
+			'<strong>' . esc_html__('This screen cannot be shown in full.', 'woocommerce-cart-recovery') . '</strong> '
+				. esc_html(
+					sprintf(
+						/* translators: 1: version of the 22MW Admin Kit that is loaded, 2: minimum version */
+						__('Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a moment to work here.', 'woocommerce-cart-recovery'),
+						\VF_Admin_Kit::VERSION,
+						self::KIT_MIN
+					)
+				),
+			'warning'
+		);
+	}
+
+	/**
+	 * Render the selected section.
 	 */
 	private function render_active_tab(string $tab): void
 	{
-		if ('settings' === $tab) {
+		echo '<div class="wccr-admin">';
+		// With the plugin admin locked only the license screen is printed, whatever the URL asks for.
+		if (WCCR_License_Page::TAB === $tab || ! $this->license->abierto()) {
+			$this->license_page->render_content();
+		} elseif (! self::kit_ready()) {
+			// Only the notice: the sections need the pieces of KIT_MIN.
+		} elseif ('settings' === $tab) {
 			$this->settings_page->render_content();
-			return;
+		} else {
+			$this->carts_page->render_content();
 		}
-
-		$this->carts_page->render_content();
+		echo '</div>';
 	}
 
 	/**
@@ -132,8 +268,12 @@ final class WCCR_Admin_Menu
 	 */
 	private function get_current_tab(): string
 	{
+		if (! $this->license->abierto()) {
+			return WCCR_License_Page::TAB;
+		}
+
 		$tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'carts';
-		return in_array($tab, array('carts', 'settings'), true) ? $tab : 'carts';
+		return in_array($tab, array('carts', 'settings', WCCR_License_Page::TAB), true) ? $tab : 'carts';
 	}
 
 	/**
@@ -143,7 +283,7 @@ final class WCCR_Admin_Menu
 	{
 		return add_query_arg(
 			array(
-				'page' => 'wccr-cart-recovery',
+				'page' => self::PAGE,
 				'tab'  => $tab,
 			),
 			admin_url('admin.php')
@@ -151,16 +291,17 @@ final class WCCR_Admin_Menu
 	}
 
 	/**
-	 * Enqueue admin assets only on plugin pages.
+	 * Enqueue admin assets only on the Cart Recovery screen. The kit loads its own style and script.
 	 */
 	public function enqueue_assets(string $hook): void
 	{
-		if (false === strpos($hook, 'wccr')) {
+		if (false === strpos($hook, 'wccr') || ! self::is_plugin_page() || ! self::kit_ready()) {
 			return;
 		}
 
-		wp_enqueue_style('wccr-admin', WCCR_PLUGIN_URL . 'assets/css/admin.css', array(), WCCR_VERSION);
+		wp_enqueue_style('wccr-admin', WCCR_PLUGIN_URL . 'assets/css/admin.css', array(\VF_Admin_Kit::HANDLE), WCCR_VERSION);
 		wp_enqueue_script('wccr-admin', WCCR_PLUGIN_URL . 'assets/js/admin.js', array(), WCCR_VERSION, true);
+		wp_enqueue_script('wccr-admin-screens', WCCR_PLUGIN_URL . 'assets/js/admin-screens.js', array(\VF_Admin_Kit::HANDLE), WCCR_VERSION, true);
 		wp_localize_script(
 			'wccr-admin',
 			'WCCRAdminI18n',
@@ -185,6 +326,19 @@ final class WCCR_Admin_Menu
 				'bulkConfirm'        => __('Are you sure you want to delete the selected carts?', 'woocommerce-cart-recovery'),
 				'selectAllLabel'     => __('Select all', 'woocommerce-cart-recovery'),
 				'deselectAllLabel'   => __('Deselect all', 'woocommerce-cart-recovery'),
+			)
+		);
+
+		// License tab: action names and nonce from the core (never the key) and the screen texts.
+		wp_localize_script(
+			'wccr-admin',
+			'WCCRLicense',
+			$this->license->datosScript() + array(
+				'deactivateConfirm' => __('Deactivate the license on this site? The site is released in the store and the plugin settings are locked until you activate a license again. Your shop keeps working.', 'woocommerce-cart-recovery'),
+				'forgetConfirm'     => __('Remove the key from this site? You can enter another one afterwards. The store is not told.', 'woocommerce-cart-recovery'),
+				'workingLabel'      => __('Working…', 'woocommerce-cart-recovery'),
+				'errorLabel'        => __('The action could not be completed. Reload the page and try again.', 'woocommerce-cart-recovery'),
+				'noExpiryLabel'     => __('No expiry date', 'woocommerce-cart-recovery'),
 			)
 		);
 	}

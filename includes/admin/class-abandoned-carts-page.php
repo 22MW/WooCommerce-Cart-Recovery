@@ -58,6 +58,11 @@ final class WCCR_Abandoned_Carts_Page
 			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
 		}
 
+		if (! wccr_licencia()->abierto()) {
+			(new WCCR_License_Page(wccr_licencia()))->render_content();
+			return;
+		}
+
 		$sort     = $this->get_current_sort();
 		$view     = $this->get_current_view();
 		$total    = $this->cart_repository->count_recovery_items();
@@ -95,6 +100,11 @@ final class WCCR_Abandoned_Carts_Page
 		}
 
 		if (! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['wccr_bulk_nonce'])), 'wccr_bulk_delete')) {
+			return;
+		}
+
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
 			return;
 		}
 
@@ -136,6 +146,11 @@ final class WCCR_Abandoned_Carts_Page
 		$cart_id = absint(wp_unslash($_POST['wccr_delete_cart_id']));
 		$nonce   = sanitize_text_field(wp_unslash($_POST['wccr_delete_nonce']));
 		if (! wp_verify_nonce($nonce, 'wccr_delete_cart_' . $cart_id)) {
+			return;
+		}
+
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
 			return;
 		}
 

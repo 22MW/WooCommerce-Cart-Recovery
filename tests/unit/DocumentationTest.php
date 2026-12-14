@@ -4,7 +4,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Documentation drawer: language folder, missing files and safe Markdown conversion.
+ * Documentation in the kit side panel: header button, templates, language folder, missing files
+ * and safe Markdown conversion.
  */
 final class DocumentationTest extends TestCase
 {
@@ -34,7 +35,7 @@ final class DocumentationTest extends TestCase
 		$documentation = new WCCR_Documentation($this->dir, $locale);
 		ob_start();
 		$documentation->render_button($tab);
-		$documentation->render_drawer($tab);
+		$documentation->render_templates();
 		return (string) ob_get_clean();
 	}
 
@@ -85,8 +86,8 @@ final class DocumentationTest extends TestCase
 
 		foreach (array('carts' => 'tab-carritos', 'settings' => 'tab-ajustes') as $tab => $name) {
 			$html = $this->drawer($tab);
-			$this->assertStringContainsString('data-wccr-doc-open', $html);
-			$this->assertStringContainsString('data-wccr-doc-content><h1 id="wccr-doc-doc-' . $name . '">', $html);
+			$this->assertStringContainsString('class="vf-button vf-button--small" data-wccr-doc-open="' . $name . '.md"', $html);
+			$this->assertStringContainsString('<template data-wccr-doc-template="' . $name . '.md"><h1 id="wccr-doc-doc-' . $name . '">', $html);
 			$this->assertSame(5, substr_count($html, '<template data-wccr-doc-template='));
 		}
 	}
@@ -112,7 +113,7 @@ final class DocumentationTest extends TestCase
 	public function test_simple_table(): void
 	{
 		$this->assertSame(
-			'<div class="wccr-doc-table"><table><thead><tr><th>Campo</th><th>Uso</th></tr></thead><tbody><tr><td><strong>Uno</strong></td><td><code>a|b</code></td></tr><tr><td>Dos</td><td></td></tr></tbody></table></div>',
+			'<table><thead><tr><th>Campo</th><th>Uso</th></tr></thead><tbody><tr><td><strong>Uno</strong></td><td><code>a|b</code></td></tr><tr><td>Dos</td><td></td></tr></tbody></table>',
 			$this->convert("| Campo | Uso |\n|---|:--:|\n| **Uno** | `a\\|b` |\n| Dos |")
 		);
 		$this->assertSame('<p>| suelta |</p>', $this->convert('| suelta |'));

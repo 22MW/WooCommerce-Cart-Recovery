@@ -57,7 +57,7 @@ final class OrderCleanupSettingsTest extends TestCase
 		$this->assertSame(array('number' => 30, 'unit' => 'days'), $this->stored()[self::FAILED], 'A status not sent is left alone.');
 		$this->assertArrayNotHasKey(self::CANCELLED, $this->stored());
 		$this->assertSame(array('cleanup_days' => 90), $GLOBALS['wccr_test']['options']['wccr_settings']);
-		$this->assertCount(4, $GLOBALS['wccr_test']['options'], 'Nothing else is written (sync cutoff, plugin settings, two periods).');
+		$this->assertCount(5, $GLOBALS['wccr_test']['options'], 'Nothing else is written (sync cutoff, license state of the test site, plugin settings, two periods).');
 	}
 
 	public static function bad_periods(): array
@@ -123,7 +123,7 @@ final class OrderCleanupSettingsTest extends TestCase
 		$this->assertMatchesRegularExpression('/<option value="weeks"\s+selected=/', $html);
 		$this->assertMatchesRegularExpression('/<option value="months"\s+selected=/', $html);
 		$this->assertSame(6, substr_count($html, 'name="wccr_trash['), 'Number and unit for each of the three statuses.');
-		$this->assertCount(3, $GLOBALS['wccr_test']['options'], 'Rendering must not write.');
+		$this->assertCount(4, $GLOBALS['wccr_test']['options'], 'Rendering must not write (sync cutoff, license state of the test site, two periods).');
 	}
 
 	public function test_each_period_puts_number_and_unit_in_one_field_pair(): void

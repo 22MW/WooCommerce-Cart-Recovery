@@ -4,6 +4,37 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
+## 0.2.8.1 (desarrollo)
+
+Development version, not released. Includes the license changes listed under Unreleased.
+
+### Changed
+
+- The whole admin uses the 22MW Admin Kit 2.1.0 (`22mw-admin-kit/`, minimum version `WCCR_Admin_Menu::KIT_MIN`; if another plugin loaded an older copy first, the screen says so). Header with the plugin name and the license status dot, the version and the sections as buttons (Carts · Settings · License; with the admin locked, only License), day and night mode and the logo.
+- The documentation opens in the kit side panel from the header button.
+
+## [Unreleased]
+
+### Added
+
+- 22MW license with the shared license core 1.1.0 (`includes/licencia-22mw/`, namespace `WCCR\Licencia22mw`). Only answers signed by the store's licenser change what the plugin knows about its license: no connection, a fake store, an edited database or a cloned site never open the admin. One activation key `<store-code>.<key>`, no email.
+- **License** tab in the Cart Recovery screen: status (Active, Inactive, Expired, Revoked, Not valid, Not checked), explanation, masked key and expiry, with **Activate**, **Check**, **Change key**, **Deactivate** and **Check for updates**. Works by AJAX (one action at a time, buttons always come back) and without JavaScript. On the store site it explains how to update by uploading the ZIP.
+- With the plugin admin locked the shop, emails, scheduled tasks and the checkout capture keep working; the screen shows only the License tab (same URL, no redirects) and every plugin form, settings AJAX request and `options.php` save of `wccr_settings_group` is rejected on the server. "Activate license" / "License" link in the Plugins row and a notice on the Dashboard, Plugins and the plugin screen.
+- Admin framework: `.wccr-toast.warning` and a hidden-state rule for the license tab; generic badge tones (`--neutral`, `--success`, `--warning`, `--danger`), `.wccr-field`, `.wccr-actions--spaced`, a busy state, a disabled state for every plugin button (same button, dimmed, `not-allowed` cursor) and a toast shared by every admin module.
+
+### Changed
+
+- Updates come from the store through the native WordPress update screens. The install button only appears with the admin open; the package URL is a decoy without the key, and each package is checked against its author signature (`<ZIP>.sig`) before WordPress installs it: an unsigned or altered package is not installed.
+- Requires PHP 8.1 (already the plugin minimum).
+
+### Removed
+
+- The GitHub updater (`WCCR_Github_Updater`). No request goes to GitHub any more.
+
+### Privacy
+
+- What is sent to the store and when: see `readme.txt`, "License and updates".
+
 ## [0.2.8] - 2026-12-08
 
 ### Added

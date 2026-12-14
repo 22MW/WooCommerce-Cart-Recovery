@@ -50,6 +50,8 @@ final class WCCR_Settings_Page
 		}
 
 		register_setting('wccr_settings_group', 'wccr_settings', $args);
+		// options.php only: the plugin itself, cron and the shop keep writing the option.
+		wccr_licencia()->protegerGrupoAjustes('wccr_settings_group');
 	}
 
 	/**
@@ -69,6 +71,11 @@ final class WCCR_Settings_Page
 			return;
 		}
 
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
+			return;
+		}
+
 		$settings = $this->parse_posted_settings();
 		$this->settings_repository->save($settings);
 		add_settings_error('wccr_settings', 'wccr_saved', __('Settings saved.', 'woocommerce-cart-recovery'), 'updated');
@@ -79,6 +86,8 @@ final class WCCR_Settings_Page
 	 */
 	public function ajax_save_settings(): void
 	{
+		wccr_licencia()->exigirAbiertoAjax();
+
 		check_ajax_referer('wccr_save_settings_ajax', 'nonce');
 
 		if (! current_user_can('manage_woocommerce')) {
@@ -143,6 +152,11 @@ final class WCCR_Settings_Page
 			return;
 		}
 
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
+			return;
+		}
+
 		$target = isset($_POST['wccr_reset_translation']) ? sanitize_text_field(wp_unslash($_POST['wccr_reset_translation'])) : '';
 		$parts  = explode('|', $target, 2);
 		$step   = isset($parts[0]) ? absint($parts[0]) : 0;
@@ -164,6 +178,8 @@ final class WCCR_Settings_Page
 	 */
 	public function ajax_reset_step_locale(): void
 	{
+		wccr_licencia()->exigirAbiertoAjax();
+
 		check_ajax_referer('wccr_reset_step_locale', 'nonce');
 
 		if (! current_user_can('manage_woocommerce')) {
@@ -197,6 +213,11 @@ final class WCCR_Settings_Page
 			return;
 		}
 
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
+			return;
+		}
+
 		$this->detector->run();
 		$this->pending_order_detector->sync_stale_pending_orders();
 		$this->recovery_scheduler->process_due_now();
@@ -214,6 +235,11 @@ final class WCCR_Settings_Page
 		}
 
 		if (! current_user_can('manage_woocommerce')) {
+			return;
+		}
+
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
 			return;
 		}
 
@@ -252,6 +278,11 @@ final class WCCR_Settings_Page
 	{
 		if (! current_user_can('manage_woocommerce')) {
 			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
+		}
+
+		if (! wccr_licencia()->abierto()) {
+			(new WCCR_License_Page(wccr_licencia()))->render_content();
+			return;
 		}
 
 		$settings = $this->settings_repository->get();
@@ -546,6 +577,8 @@ final class WCCR_Settings_Page
 	 */
 	public function ajax_search_excluded_products(): void
 	{
+		wccr_licencia()->exigirAbiertoAjax();
+
 		$this->assert_exclusion_search_request();
 
 		$term     = isset($_GET['term']) ? sanitize_text_field(wp_unslash($_GET['term'])) : '';
@@ -580,6 +613,8 @@ final class WCCR_Settings_Page
 	 */
 	public function ajax_search_excluded_terms(): void
 	{
+		wccr_licencia()->exigirAbiertoAjax();
+
 		$this->assert_exclusion_search_request();
 
 		$term = isset($_GET['term']) ? sanitize_text_field(wp_unslash($_GET['term'])) : '';

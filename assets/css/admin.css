@@ -636,6 +636,12 @@
 	color: var(--vfwoo-white);
 }
 
+/* Done, but something still needs attention (e.g. license open but not checked). */
+.wccr-toast.warning {
+	background: var(--vfwoo-orange-light);
+	color: var(--vfwoo-text);
+}
+
 .wccr-admin .wccr-step-grid .wccr-card input[type="number"],
 .wccr-admin .wccr-step-grid .wccr-card select {
 	width: 170px;
@@ -799,6 +805,27 @@
 	color: var(--vfwoo-text);
 }
 
+/* Generic badge tones (license status and any other state that is not a cart status). */
+.wccr-admin .wccr-status-badge--neutral {
+	background: var(--vfwoo-bg);
+	color: var(--vfwoo-text);
+}
+
+.wccr-admin .wccr-status-badge--success {
+	background: #edfaef;
+	color: #156b2d;
+}
+
+.wccr-admin .wccr-status-badge--warning {
+	background: var(--vfwoo-orange-light);
+	color: var(--vfwoo-text);
+}
+
+.wccr-admin .wccr-status-badge--danger {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
 .wccr-admin .wccr-meta-line {
 	display: flex;
 	flex-wrap: wrap;
@@ -913,6 +940,24 @@
 	opacity: .92;
 }
 
+/* Disabled or busy button (admin.js disables them while an action runs): the same
+   button, dimmed. !important only to beat the WordPress core rule for disabled buttons. */
+.wccr-admin .button:disabled,
+.wccr-admin .button-primary:disabled,
+.wccr-admin .button-secondary:disabled {
+	background: var(--vfwoo-azul) !important;
+	color: var(--vfwoo-white) !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	opacity: .5;
+	cursor: not-allowed;
+}
+
+.wccr-admin .wccr-delete-form .button:disabled,
+.wccr-admin .wccr-delete-form .button-secondary:disabled {
+	background: var(--vfwoo-red) !important;
+}
+
 .wccr-admin .wccr-actions,
 .wccr-admin .wccr-delete-form {
 	display: flex;
@@ -927,6 +972,44 @@
 
 .wccr-admin .wccr-delete-form {
 	margin: 0;
+}
+
+.wccr-admin .wccr-actions--spaced {
+	margin-top: 18px;
+}
+
+/* Single field: label above, text input as wide as the card allows (no fixed width on mobile). */
+.wccr-admin .wccr-field {
+	display: grid;
+	gap: 10px;
+	max-width: 640px;
+	margin-top: 18px;
+}
+
+.wccr-admin .wccr-field__label {
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--vfwoo-verde);
+}
+
+.wccr-admin .wccr-field .wccr-field__input {
+	width: 100%;
+	min-width: 0;
+}
+
+.wccr-admin .wccr-field__help {
+	font-size: 12px;
+	color: rgba(26, 26, 26, 0.5);
+}
+
+/* An action in progress: the whole block waits (buttons are disabled by admin.js). */
+.wccr-admin [aria-busy="true"] {
+	cursor: progress;
+}
+
+/* License tab: every state is printed and admin.js shows the one that applies. */
+.wccr-admin .wccr-license [hidden] {
+	display: none !important;
 }
 
 @media (max-width: 1200px) {

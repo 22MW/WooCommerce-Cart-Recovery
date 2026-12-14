@@ -37,6 +37,11 @@ final class WCCR_Order_Cleanup_Settings
 			return;
 		}
 
+		if (! wccr_licencia()->abierto()) {
+			WCCR_License_Page::add_locked_notice();
+			return;
+		}
+
 		self::save_from_post($_POST);
 		add_settings_error('wccr_settings', 'wccr_periods_saved', __('Order cleanup periods saved.', 'woocommerce-cart-recovery'), 'updated');
 	}

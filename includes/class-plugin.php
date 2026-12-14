@@ -52,13 +52,19 @@ final class WCCR_Plugin
 		);
 		$checkout->register_hooks();
 
+		$license      = wccr_licencia();
+		$license_page = new WCCR_License_Page($license);
+		$license_page->register_hooks();
+
 		$settings_page = new WCCR_Settings_Page($settings_repository, $locale_resolver, $exclusion_translation_service, $detector, $recovery_scheduler, $pending_detector);
 		$settings_page->register_hooks();
 
 		$admin = new WCCR_Admin_Menu(
 			$settings_page,
 			new WCCR_Abandoned_Carts_Page($cart_repository, $email_log_repository, $stats_repository, $settings_repository, $email_eligibility, $stats_service, $audit_logger, $recovery_service),
-			new WCCR_Stats_Page($stats_service)
+			new WCCR_Stats_Page($stats_service),
+			$license,
+			$license_page
 		);
 		$admin->register_hooks();
 

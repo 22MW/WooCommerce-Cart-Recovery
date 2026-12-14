@@ -33,7 +33,20 @@ Features:
 
 1. Upload the plugin to `/wp-content/plugins/woocommerce-cart-recovery`.
 2. Activate the plugin from WordPress admin.
-3. Go to Cart Recovery > Settings.
+3. Go to WooCommerce > Cart Recovery > License and paste the activation key from your order or from My account > My licenses in the store where you bought it.
+4. Go to the Settings tab.
+
+== License and updates ==
+
+The plugin settings need an active license. Without it your shop, the recovery emails and the scheduled tasks keep working exactly the same; only the plugin settings and updates are locked.
+
+What is sent to the store where you bought the plugin, and when:
+
+* When you activate, check or deactivate the license (License tab), and once a day in the background: the domain of this site, the license key, the plugin name (`woocommerce-cart-recovery`) and the installed plugin version.
+* When WordPress looks for updates, or you click "Check for updates": the plugin name and the installed version (not the key).
+* When you install an update: the license key, to download the package. The key is never shown in the page, the update links or the logs.
+
+Nothing else is sent: no customer, order or cart data. Every update package is checked against its author's signature before it is installed. Uninstalling the plugin removes the license data from this site but does not free the site in the store: click "Deactivate" first, or remove the site in My account > My licenses.
 
 == Frequently Asked Questions ==
 
