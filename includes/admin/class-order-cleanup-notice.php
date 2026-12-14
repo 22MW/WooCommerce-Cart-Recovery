@@ -40,7 +40,7 @@ final class WCCR_Order_Cleanup_Notice
 			return;
 		}
 
-		// Set to 1 by admin.js only when the user accepts the confirmation dialog.
+		// Sent as 1 by the button only after the kit confirmation is accepted (it needs JavaScript).
 		if ('1' !== sanitize_text_field(wp_unslash($_POST['wccr_order_cleanup_confirmed'] ?? ''))) {
 			add_settings_error('wccr_settings', 'wccr_cleanup_unconfirmed', __('Nothing was changed: the confirmation was not received. Reload the page and try again.', 'woocommerce-cart-recovery'), 'error');
 			return;
@@ -61,8 +61,9 @@ final class WCCR_Order_Cleanup_Notice
 	}
 
 	/**
-	 * Print the notice while any of the three periods is empty. It has its own form, so it must
-	 * be printed outside the settings form.
+	 * Print the notice while any of the three periods is empty: a kit warning and the "Activate 30
+	 * days" button, a normal POST sent only after the kit confirmation (it carries the confirmation
+	 * field, so it needs JavaScript). It must be printed outside the general settings form.
 	 */
 	public static function render(): void
 	{
@@ -73,41 +74,44 @@ final class WCCR_Order_Cleanup_Notice
 
 		$trash_days   = self::get_trash_days();
 		$settings_url = admin_url('admin.php?page=wc-settings&tab=account');
-?>
-		<div class="notice notice-warning inline">
-			<p><strong><?php esc_html_e('Old unpaid orders are not cleaned up automatically', 'woocommerce-cart-recovery'); ?></strong></p>
-			<p>
-				<?php
-				/* translators: %s: list of order status names */
-				echo esc_html(sprintf(__('WooCommerce has no retention period for these order statuses: %s.', 'woocommerce-cart-recovery'), self::get_status_list($empty)));
-				?>
-			</p>
-			<?php if ($trash_days <= 0) : ?>
-				<p><?php esc_html_e('The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here.', 'woocommerce-cart-recovery'); ?></p>
-				<p><a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Open the WooCommerce privacy settings', 'woocommerce-cart-recovery'); ?></a></p>
-			<?php else : ?>
-				<p><?php esc_html_e('If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled.', 'woocommerce-cart-recovery'); ?></p>
-				<?php if (in_array('cancelled', $empty, true)) : ?>
-					<p><?php esc_html_e('Cancelled orders include those cancelled by hand, even if they had been paid before.', 'woocommerce-cart-recovery'); ?></p>
-				<?php endif; ?>
-				<p><?php esc_html_e('WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed.', 'woocommerce-cart-recovery'); ?></p>
-				<p>
-					<?php
-					/* translators: %d: number of days orders stay in the trash */
-					echo esc_html(sprintf(_n('The trash is emptied automatically: after %d day those orders are deleted permanently.', 'The trash is emptied automatically: after %d days those orders are deleted permanently.', $trash_days, 'woocommerce-cart-recovery'), $trash_days));
-					?>
-				</p>
-				<form method="post" class="wccr-order-cleanup-form">
-					<?php wp_nonce_field('wccr_activate_order_cleanup', 'wccr_order_cleanup_nonce'); ?>
-					<input type="hidden" name="wccr_order_cleanup_confirmed" value="0">
-					<p>
-						<button type="submit" class="button button-primary"><?php esc_html_e('Activate 30 days', 'woocommerce-cart-recovery'); ?></button>
-						<a href="<?php echo esc_url($settings_url); ?>"><?php esc_html_e('Change the periods in WooCommerce', 'woocommerce-cart-recovery'); ?></a>
-					</p>
-				</form>
-			<?php endif; ?>
-		</div>
-<?php
+
+		/* translators: %s: list of order status names */
+		$html = '<p><strong>' . esc_html__('Old unpaid orders are not cleaned up automatically', 'woocommerce-cart-recovery') . '</strong></p><p>' . esc_html(sprintf(__('WooCommerce has no retention period for these order statuses: %s.', 'woocommerce-cart-recovery'), self::get_status_list($empty))) . '</p>';
+
+		if ($trash_days <= 0) {
+			$html .= '<p>' . esc_html__('The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here.', 'woocommerce-cart-recovery') . '</p>';
+			\VF_Admin_Kit::note($html, 'warning');
+			\VF_Admin_Kit::actions_start();
+			\VF_Admin_Kit::button(__('Open the WooCommerce privacy settings', 'woocommerce-cart-recovery'), array('url' => $settings_url));
+			\VF_Admin_Kit::actions_end();
+			return;
+		}
+
+		$html .= '<p>' . esc_html__('If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled.', 'woocommerce-cart-recovery') . '</p>';
+		if (in_array('cancelled', $empty, true)) {
+			$html .= '<p>' . esc_html__('Cancelled orders include those cancelled by hand, even if they had been paid before.', 'woocommerce-cart-recovery') . '</p>';
+		}
+		$html .= '<p>' . esc_html__('WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed.', 'woocommerce-cart-recovery') . '</p>';
+		/* translators: %d: number of days orders stay in the trash */
+		$html .= '<p>' . esc_html(sprintf(_n('The trash is emptied automatically: after %d day those orders are deleted permanently.', 'The trash is emptied automatically: after %d days those orders are deleted permanently.', $trash_days, 'woocommerce-cart-recovery'), $trash_days)) . '</p>';
+
+		\VF_Admin_Kit::note($html, 'warning');
+		\VF_Admin_Kit::actions_start();
+		\VF_Admin_Kit::post_button(
+			__('Activate 30 days', 'woocommerce-cart-recovery'),
+			array(
+				'url'           => add_query_arg(array('page' => 'wccr-cart-recovery', 'tab' => 'settings'), admin_url('admin.php')),
+				'fields'        => array(
+					'wccr_order_cleanup_nonce'     => wp_create_nonce('wccr_activate_order_cleanup'),
+					'wccr_order_cleanup_confirmed' => '1',
+				),
+				'confirm'       => __('Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist.', 'woocommerce-cart-recovery'),
+				'confirm_title' => __('Activate 30 days', 'woocommerce-cart-recovery'),
+				'confirm_ok'    => __('Activate 30 days', 'woocommerce-cart-recovery'),
+			)
+		);
+		\VF_Admin_Kit::button(__('Change the periods in WooCommerce', 'woocommerce-cart-recovery'), array('url' => $settings_url));
+		\VF_Admin_Kit::actions_end();
 	}
 
 	/**

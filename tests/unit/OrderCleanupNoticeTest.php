@@ -106,8 +106,12 @@ final class OrderCleanupNoticeTest extends TestCase
 
 		$html = $this->html();
 
-		$this->assertStringContainsString('wccr-order-cleanup-form', $html);
+		$this->assertStringContainsString('<div class="vf-note vf-note--warning">', $html);
 		$this->assertStringContainsString('page=wc-settings&amp;tab=account', $html);
+		// "Activate 30 days": a normal POST built by the kit only after its confirmation, with the confirmation field.
+		$this->assertMatchesRegularExpression('/<button type="button" class="vf-button" data-vf-confirm="Activate 30 days\?[^"]*" data-vf-confirm-title="Activate 30 days" data-vf-confirm-ok="Activate 30 days" data-vf-post="[^"]*page=wccr-cart-recovery&amp;tab=settings"/', $html);
+		$this->assertStringContainsString('&quot;wccr_order_cleanup_nonce&quot;:&quot;nonce-wccr_activate_order_cleanup&quot;', $html);
+		$this->assertStringContainsString('&quot;wccr_order_cleanup_confirmed&quot;:&quot;1&quot;', $html);
 		$this->assertSame(array(self::PENDING, self::FAILED), array_keys($this->periods()), 'Rendering must not write.');
 	}
 

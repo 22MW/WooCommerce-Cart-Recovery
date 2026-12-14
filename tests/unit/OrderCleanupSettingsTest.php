@@ -117,32 +117,31 @@ final class OrderCleanupSettingsTest extends TestCase
 
 		$html = $this->fields();
 
-		$this->assertMatchesRegularExpression('/name="wccr_trash\[pending\]\[number\]" value="1"/', $html);
-		$this->assertMatchesRegularExpression('/name="wccr_trash\[failed\]\[number\]" value="6"/', $html);
-		$this->assertMatchesRegularExpression('/name="wccr_trash\[cancelled\]\[number\]" value=""/', $html, 'An empty period shows an empty field.');
-		$this->assertMatchesRegularExpression('/<option value="weeks"\s+selected=/', $html);
-		$this->assertMatchesRegularExpression('/<option value="months"\s+selected=/', $html);
+		$this->assertMatchesRegularExpression('/name="wccr_trash\[pending\]\[number\]"[^>]* value="1"/', $html);
+		$this->assertMatchesRegularExpression('/name="wccr_trash\[failed\]\[number\]"[^>]* value="6"/', $html);
+		$this->assertMatchesRegularExpression('/name="wccr_trash\[cancelled\]\[number\]"[^>]*>/', $html);
+		$this->assertDoesNotMatchRegularExpression('/name="wccr_trash\[cancelled\]\[number\]"[^>]* value=/', $html, 'An empty period shows an empty field.');
+		$this->assertMatchesRegularExpression('/<option value="weeks"\s+selected/', $html);
+		$this->assertMatchesRegularExpression('/<option value="months"\s+selected/', $html);
 		$this->assertSame(6, substr_count($html, 'name="wccr_trash['), 'Number and unit for each of the three statuses.');
 		$this->assertCount(4, $GLOBALS['wccr_test']['options'], 'Rendering must not write (sync cutoff, license state of the test site, two periods).');
 	}
 
-	public function test_each_period_puts_number_and_unit_in_one_field_pair(): void
+	public function test_each_period_puts_number_and_unit_on_one_line_of_its_row(): void
 	{
 		$html = $this->fields();
 
-		$this->assertSame(3, substr_count($html, 'class="wccr-field-pair"'));
-		$this->assertSame(3, substr_count($html, 'wccr-field-pair__input'));
-		$this->assertSame(3, substr_count($html, 'wccr-field-pair__select'));
-		$this->assertMatchesRegularExpression('/<label class="wccr-field-pair__label" for="wccr_trash_pending_number">/', $html);
-		$this->assertSame(3, substr_count($html, 'aria-label="'), 'Each unit select keeps its aria-label.');
+		$this->assertSame(3, substr_count($html, '<div class="vf-row">'));
+		$this->assertSame(3, preg_match_all('/<div class="vf-row__field"><div class="vf-actions"><input type="number" class="vf-input"[^>]*><select class="vf-select"/', $html));
+		$this->assertStringContainsString('<label for="wccr_trash_pending_number">Pending orders</label>', $html);
+		$this->assertSame(3, substr_count($html, 'aria-label="Unit of the period for: '), 'Each unit select keeps its aria-label.');
 	}
 
-	public function test_the_fields_use_the_framework_components_without_inline_styles(): void
+	public function test_the_fields_use_the_kit_pieces_without_own_classes_or_inline_styles(): void
 	{
 		$html = $this->fields();
 
-		$this->assertStringContainsString('class="wccr-card', $html);
-		$this->assertStringContainsString('wccr-settings-top-grid', $html);
+		$this->assertStringNotContainsString('wccr-', preg_replace('/(id|for)="wccr[^"]*"|name="wccr[^"]*"|value="nonce-wccr[^"]*"/', '', $html), 'Only kit classes.');
 		$this->assertStringNotContainsString('style=', $html);
 		$this->assertStringNotContainsString('<style', $html);
 	}
@@ -183,28 +182,29 @@ final class OrderCleanupSettingsTest extends TestCase
 		$this->assertStringContainsString("array('WCCR_Order_Cleanup_Settings', 'maybe_save_periods')", $page);
 		$this->assertStringNotContainsString('render_summary', $page);
 
-		// admin.js sends the general form whole and ignores the fields that belong to another form.
-		$js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/js/admin.js');
-		$this->assertStringContainsString('new window.FormData( form )', $js);
-		$this->assertStringContainsString('target.form !== form', $js);
-		$this->assertStringNotContainsString('wccr_trash', $js, 'admin.js must not filter or rename the fields.');
+		// The kit sends the general form whole (FormData of that form only); no script touches the periods.
+		foreach (array('assets/js/admin.js', 'assets/js/admin-screens.js') as $file) {
+			$this->assertStringNotContainsString('wccr_trash', (string) file_get_contents(dirname(__DIR__, 2) . '/' . $file), $file . ' must not filter or rename the fields.');
+		}
 	}
 
-	public function test_the_card_has_its_own_form_button_and_nonce_and_its_fields_point_to_that_form(): void
+	public function test_the_periods_have_their_own_form_button_and_nonce_after_the_general_form(): void
 	{
 		$html = $this->fields();
-		ob_start();
-		WCCR_Order_Cleanup_Settings::render_form();
-		$form = (string) ob_get_clean();
 
-		$this->assertStringNotContainsString('<form', $html, 'A form nested in the general form would be dropped by the browser.');
-		$this->assertStringContainsString('<form method="post" id="wccr-order-periods-form">', $form);
-		$this->assertStringContainsString('name="wccr_order_periods_nonce"', $form);
-		$page = (string) file_get_contents(dirname(__DIR__, 2) . '/includes/admin/class-settings-page.php');
-		$this->assertMatchesRegularExpression('/<\/form>\s*<\?php WCCR_Order_Cleanup_Settings::render_form\(\); \?>/', $page, 'Printed right after the general form closes.');
-		$this->assertMatchesRegularExpression('/<button type="submit" form="wccr-order-periods-form" class="button button-primary">Save periods<\/button>/', $html);
-		$this->assertSame(7, substr_count($html, 'form="wccr-order-periods-form"'), 'Three numbers, three units and the button.');
-		$this->assertStringNotContainsString('style=', $html);
+		$this->assertSame(1, substr_count($html, '<form'));
+		$this->assertStringStartsWith('<form method="post" class="vf-form" id="wccr-order-periods-form">', $html, 'A normal form, without the save bar and without AJAX.');
+		$this->assertStringNotContainsString('data-vf-', $html);
+		$this->assertStringContainsString('<input type="hidden" name="wccr_order_periods_nonce" value="nonce-wccr_save_order_periods">', $html);
+		$this->assertStringContainsString('<button type="submit" class="vf-button vf-button--primary">Save periods</button>', $html);
+		$this->assertStringEndsWith('</form>', trim($html));
+
+		// Printed after the general form closes: a form nested in another would be dropped by the browser.
+		$page  = (string) file_get_contents(dirname(__DIR__, 2) . '/includes/admin/class-settings-page.php');
+		$close = strpos($page, '\\VF_Admin_Kit::ajax_form_end();');
+		$this->assertNotFalse($close);
+		$this->assertGreaterThan($close, strpos($page, 'WCCR_Order_Cleanup_Settings::render_fields();'));
+		$this->assertGreaterThan($close, strpos($page, 'WCCR_Order_Cleanup_Notice::render();'));
 	}
 
 	private function post_periods(string $nonce = 'nonce-wccr_save_order_periods'): void

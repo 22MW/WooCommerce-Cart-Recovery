@@ -2,7 +2,7 @@
 
 [← Back to the index](index.md)
 
-Changes **are saved automatically**: there is no save button. Wait for the **Saved** message.
+When you change something, the **There are unsaved changes** bar appears at the bottom: press **Save changes**. It saves without reloading the page and shows **Settings saved.** The order cleanup periods are saved apart, with their own button.
 
 ## General settings
 
@@ -43,7 +43,7 @@ With WPML or Polylang, translations are excluded too.
 
 ## The three emails
 
-Each card (**Email 1**, **Email 2**, **Email 3**) is turned on or off with its switch.
+Each email (**Email 1**, **Email 2**, **Email 3**) is a folding block: open it to change it. It is turned on or off with its switch, and the label in its header says whether it is **Enabled** or **Disabled**.
 
 | Option | What it does |
 |---|---|
@@ -60,7 +60,7 @@ Coupons are **single use**. If the customer buys or the cart is closed, unused o
 
 ## Email texts
 
-Each language has its own tab, with a **Subject** and **Body** for each email. Customers get it in the language they were browsing in.
+Each email has its own tab, with a **Subject** and **Body**; if the shop has several languages, each language has its own tab too. Customers get it in the language they were browsing in.
 
 You can use these variables:
 
@@ -75,11 +75,11 @@ You can use these variables:
 
 The email adds the product table, the coupon (if any), the button to recover the cart and the unsubscribe link on its own.
 
-**Reset to translated defaults** brings back the original texts for that language.
+**Reset to translated defaults** puts the original texts for that language in that email, after asking you. They stay when you press **Save changes**.
 
 ## Cleaning up old orders (WooCommerce)
 
-This cleanup belongs to **WooCommerce**, not to the plugin: once a day it moves to the trash **pending**, **failed** and **cancelled** orders older than the period set. You edit the three periods in the **WooCommerce order cleanup periods** card, each with its own number and unit (days, weeks, months or years). They are **the same settings as in WooCommerce > Settings > Accounts & Privacy**: changing them here changes them there, and the other way round. An empty period turns that cleanup off. **They are not saved automatically**: change the numbers and press **Save periods** in that same card (no confirmation window). The other settings are still saved automatically, and an automatic save never touches these periods.
+This cleanup belongs to **WooCommerce**, not to the plugin: once a day it moves to the trash **pending**, **failed** and **cancelled** orders older than the period set. You edit the three periods in the **WooCommerce order cleanup periods** card, each with its own number and unit (days, weeks, months or years). They are **the same settings as in WooCommerce > Settings > Accounts & Privacy**: changing them here changes them there, and the other way round. An empty period turns that cleanup off. **They are saved apart**: change the numbers and press **Save periods** in that same card (no confirmation window). **Save changes** of the other settings never touches these periods.
 
 If any period is empty, a notice appears with the **Activate 30 days** button, which fills in only the empty ones. Nothing is activated without your confirmation.
 

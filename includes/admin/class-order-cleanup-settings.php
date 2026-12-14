@@ -10,9 +10,8 @@ defined('ABSPATH') || exit;
  * in WooCommerce and the other way round. The plugin never trashes or deletes an order: WooCommerce
  * does it once a day, using these periods.
  *
- * They are never autosaved and never travel with the general settings: the card has its own button
- * and its own form (the fields point to it with the `form` attribute, so they stay out of the
- * general form that admin.js sends on every change).
+ * They never travel with the general settings: they have their own normal form and button, printed
+ * after the general settings form (the one saved without reloading).
  */
 final class WCCR_Order_Cleanup_Settings
 {
@@ -98,7 +97,9 @@ final class WCCR_Order_Cleanup_Settings
 	}
 
 	/**
-	 * Print the card with the three fields. It sits in the settings page, but its fields belong to its own form.
+	 * Print the three periods in their own normal form (kit pieces): number and unit on one line
+	 * for each status, the explanation and the "Save periods" button. It goes outside the general
+	 * settings form (a form inside another is dropped by the browser) and is never saved with it.
 	 */
 	public static function render_fields(): void
 	{
@@ -119,52 +120,48 @@ final class WCCR_Order_Cleanup_Settings
 			'years'  => __('Year(s)', 'woocommerce-cart-recovery'),
 		);
 		$trash   = WCCR_Order_Cleanup_Notice::get_trash_days();
-	?>
-		<div class="wccr-card wccr-order-cleanup-fields">
-			<div class="wccr-section-title"><?php esc_html_e('WooCommerce order cleanup periods', 'woocommerce-cart-recovery'); ?></div>
-			<p class="description"><?php esc_html_e('WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off.', 'woocommerce-cart-recovery'); ?></p>
-			<div class="wccr-settings-top-grid">
-				<?php foreach ($labels as $status => $label) : ?>
-					<div class="wccr-field-pair">
-						<label class="wccr-field-pair__label" for="wccr_trash_<?php echo esc_attr($status); ?>_number"><?php echo esc_html($label); ?></label>
-						<input class="wccr-field-pair__input" type="number" step="1" min="1" form="<?php echo esc_attr(self::FORM_ID); ?>" id="wccr_trash_<?php echo esc_attr($status); ?>_number" name="wccr_trash[<?php echo esc_attr($status); ?>][number]" value="<?php echo esc_attr((string) $periods[$status]['number']); ?>">
-						<select class="wccr-field-pair__select" form="<?php echo esc_attr(self::FORM_ID); ?>" name="wccr_trash[<?php echo esc_attr($status); ?>][unit]" aria-label="<?php echo esc_attr(sprintf(/* translators: %s: order status, e.g. "Pending orders" */ __('Unit of the period for: %s', 'woocommerce-cart-recovery'), $label)); ?>">
-							<?php foreach ($units as $unit => $unit_label) : ?>
-								<option value="<?php echo esc_attr($unit); ?>" <?php selected($periods[$status]['unit'], $unit); ?>><?php echo esc_html($unit_label); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
-				<?php endforeach; ?>
-			</div>
-			<p class="description"><?php esc_html_e('Cancelled orders include those cancelled by hand, even if they had been paid before.', 'woocommerce-cart-recovery'); ?> <?php esc_html_e('These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass.', 'woocommerce-cart-recovery'); ?></p>
-			<?php if ($trash <= 0) : ?>
-				<p class="description"><strong><?php esc_html_e('The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently.', 'woocommerce-cart-recovery'); ?></strong></p>
-			<?php else : ?>
-				<p class="description">
-					<?php
-					/* translators: %d: number of days orders stay in the trash */
-					echo esc_html(sprintf(_n('The trash is emptied automatically: after %d day those orders are deleted permanently.', 'The trash is emptied automatically: after %d days those orders are deleted permanently.', $trash, 'woocommerce-cart-recovery'), $trash));
-					?>
-				</p>
-			<?php endif; ?>
-			<p><button type="submit" form="<?php echo esc_attr(self::FORM_ID); ?>" class="button button-primary"><?php esc_html_e('Save periods', 'woocommerce-cart-recovery'); ?></button></p>
-		</div>
-	<?php
-	}
 
-	/**
-	 * Print the card's own (empty) form that its fields and button point to. It must be printed
-	 * OUTSIDE the general settings form: browsers drop a form nested inside another.
-	 */
-	public static function render_form(): void
-	{
-		if (! current_user_can('manage_woocommerce')) {
-			return;
+		\VF_Admin_Kit::form_start(array('id' => self::FORM_ID, 'savebar' => false));
+		wp_nonce_field(self::NONCE_ACTION, self::NONCE_FIELD);
+		\VF_Admin_Kit::text(esc_html__('WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off.', 'woocommerce-cart-recovery'));
+
+		foreach ($labels as $status => $label) {
+			$id = 'wccr_trash_' . $status . '_number';
+			\VF_Admin_Kit::row_start($id, $label);
+			\VF_Admin_Kit::actions_start();
+			\VF_Admin_Kit::input(
+				array(
+					'id'    => $id,
+					'name'  => 'wccr_trash[' . $status . '][number]',
+					'type'  => 'number',
+					'value' => (string) $periods[$status]['number'],
+					'attrs' => array('min' => '1', 'step' => '1'),
+				)
+			);
+			\VF_Admin_Kit::select(
+				array(
+					'name'    => 'wccr_trash[' . $status . '][unit]',
+					'value'   => (string) $periods[$status]['unit'],
+					'options' => $units,
+					/* translators: %s: order status, e.g. "Pending orders" */
+					'attrs'   => array('aria-label' => sprintf(__('Unit of the period for: %s', 'woocommerce-cart-recovery'), $label)),
+				)
+			);
+			\VF_Admin_Kit::actions_end();
+			\VF_Admin_Kit::row_end();
 		}
-	?>
-		<form method="post" id="<?php echo esc_attr(self::FORM_ID); ?>">
-			<?php wp_nonce_field(self::NONCE_ACTION, self::NONCE_FIELD); ?>
-		</form>
-	<?php
+
+		\VF_Admin_Kit::text(esc_html__('Cancelled orders include those cancelled by hand, even if they had been paid before.', 'woocommerce-cart-recovery') . ' ' . esc_html__('These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass.', 'woocommerce-cart-recovery'));
+		if ($trash <= 0) {
+			\VF_Admin_Kit::note('<strong>' . esc_html__('The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently.', 'woocommerce-cart-recovery') . '</strong>', 'warning');
+		} else {
+			/* translators: %d: number of days orders stay in the trash */
+			\VF_Admin_Kit::text(esc_html(sprintf(_n('The trash is emptied automatically: after %d day those orders are deleted permanently.', 'The trash is emptied automatically: after %d days those orders are deleted permanently.', $trash, 'woocommerce-cart-recovery'), $trash)));
+		}
+
+		\VF_Admin_Kit::actions_start();
+		\VF_Admin_Kit::button(__('Save periods', 'woocommerce-cart-recovery'), array('type' => 'submit', 'variant' => 'primary'));
+		\VF_Admin_Kit::actions_end();
+		\VF_Admin_Kit::ajax_form_end();
 	}
 }

@@ -994,6 +994,8 @@ body.vf-modal-open { overflow: hidden; }
   .vf-row__label { padding: 0 0 var(--vf-space-xs); }
   .vf-cols, .vf-cols--3 { grid-template-columns: 1fr; }
   .vf-kit .vf-input, .vf-kit .vf-select, .vf-kit .vf-textarea, .vf-affix, .vf-pass, .vf-picker, .vf-slider { max-width: none; }
+  /* 2.1.0 (cr): un botón de texto largo parte la línea en vez de salirse a lo ancho. */
+  .vf-kit .vf-button { max-width: 100%; height: auto; padding-top: 8px; padding-bottom: 8px; line-height: 1.25; text-align: center; white-space: normal; }
   /* Tabla → fichas: cada celda enseña su nombre (atributo data-label) */
   .vf-kit .vf-table, .vf-kit .vf-table tbody, .vf-kit .vf-table tr, .vf-kit .vf-table td { display: block; }
   .vf-kit .vf-table thead { display: none; }

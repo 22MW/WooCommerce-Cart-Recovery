@@ -2,7 +2,7 @@
 
 [← Volver al índice](index.md)
 
-Los cambios **se guardan solos**: no hay botón de guardar. Espera el aviso de **Guardado**.
+Cuando cambias algo aparece abajo la barra **Hay cambios sin guardar**: pulsa **Guardar cambios**. Se guarda sin recargar la página y sale el aviso **Ajustes guardados**. Los plazos de limpieza de pedidos se guardan aparte, con su propio botón.
 
 ## Ajustes generales
 
@@ -43,7 +43,7 @@ Con WPML o Polylang se excluyen también las traducciones.
 
 ## Los tres emails
 
-Cada tarjeta (**Email 1**, **Email 2**, **Email 3**) se activa o desactiva con su interruptor.
+Cada email (**Email 1**, **Email 2**, **Email 3**) es un bloque plegable: ábrelo para cambiarlo. Se activa o desactiva con su interruptor, y la etiqueta de la cabecera dice si está **Activado** o **Desactivado**.
 
 | Opción | Qué hace |
 |---|---|
@@ -60,7 +60,7 @@ Los cupones son de **un solo uso**. Si el cliente compra o el carrito se cierra,
 
 ## Textos de los emails
 
-Cada idioma tiene su pestaña, con **Asunto** y **Contenido** para cada email. El cliente lo recibe en el idioma en el que navegaba.
+Cada email tiene su pestaña, con **Asunto** y **Contenido**; si la tienda tiene varios idiomas, cada idioma tiene además la suya. El cliente lo recibe en el idioma en el que navegaba.
 
 Puedes usar estas variables:
 
@@ -75,11 +75,11 @@ Puedes usar estas variables:
 
 El email añade solo la tabla de productos, el cupón (si lo hay), el botón para recuperar el carrito y el enlace para darse de baja.
 
-**Restablecer valores predeterminados traducidos** recupera los textos originales de ese idioma.
+**Restablecer valores predeterminados traducidos** pone en ese email los textos originales de ese idioma, después de preguntarte. Se quedan cuando pulsas **Guardar cambios**.
 
 ## Limpieza de pedidos antiguos (WooCommerce)
 
-Es una limpieza de **WooCommerce**, no del plugin: una vez al día manda a la papelera los pedidos **pendientes**, **fallidos** y **cancelados** que superen el plazo. Los tres plazos se editan en la tarjeta **Plazos de limpieza de pedidos de WooCommerce**, cada uno con su número y su unidad (días, semanas, meses o años). Son **los mismos ajustes que en WooCommerce > Ajustes > Cuentas y privacidad**: cambiarlos aquí los cambia allí, y al revés. Un plazo vacío desactiva esa limpieza. **No se guardan solos**: cambia los números y pulsa **Guardar plazos** en esa misma tarjeta (sin ventana de confirmación). El resto de ajustes sigue guardándose solo, y un guardado automático nunca toca estos plazos.
+Es una limpieza de **WooCommerce**, no del plugin: una vez al día manda a la papelera los pedidos **pendientes**, **fallidos** y **cancelados** que superen el plazo. Los tres plazos se editan en la tarjeta **Plazos de limpieza de pedidos de WooCommerce**, cada uno con su número y su unidad (días, semanas, meses o años). Son **los mismos ajustes que en WooCommerce > Ajustes > Cuentas y privacidad**: cambiarlos aquí los cambia allí, y al revés. Un plazo vacío desactiva esa limpieza. **Se guardan aparte**: cambia los números y pulsa **Guardar plazos** en esa misma tarjeta (sin ventana de confirmación). **Guardar cambios** del resto de ajustes nunca toca estos plazos.
 
 Si alguno está vacío aparece un aviso con el botón **Activar 30 días**, que rellena solo los vacíos. Nada se activa sin que tú lo confirmes.
 

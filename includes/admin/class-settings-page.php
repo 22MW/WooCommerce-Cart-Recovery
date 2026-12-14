@@ -88,7 +88,7 @@ final class WCCR_Settings_Page
 	{
 		wccr_licencia()->exigirAbiertoAjax();
 
-		check_ajax_referer('wccr_save_settings_ajax', 'nonce');
+		check_ajax_referer('wccr_save_settings_ajax'); // _ajax_nonce, sent by the kit form (ajax_form_start()).
 
 		if (! current_user_can('manage_woocommerce')) {
 			wp_send_json_error(array('message' => 'Forbidden'), 403);
@@ -174,13 +174,14 @@ final class WCCR_Settings_Page
 	}
 
 	/**
-	 * AJAX: return translated defaults for one step+locale without reloading.
+	 * AJAX: return translated defaults for one step+locale without reloading (they go into the
+	 * fields; nothing is saved until the settings are saved).
 	 */
 	public function ajax_reset_step_locale(): void
 	{
 		wccr_licencia()->exigirAbiertoAjax();
 
-		check_ajax_referer('wccr_reset_step_locale', 'nonce');
+		check_ajax_referer('wccr_reset_step_locale'); // _ajax_nonce, sent by the kit button (ajax_attrs()).
 
 		if (! current_user_can('manage_woocommerce')) {
 			wp_send_json_error(array('message' => 'Forbidden'), 403);
@@ -197,6 +198,7 @@ final class WCCR_Settings_Page
 		wp_send_json_success(array(
 			'subject' => $translation['subject'] ?? '',
 			'body'    => $translation['body'] ?? '',
+			'message' => __('Translated texts loaded. Save the changes to keep them.', 'woocommerce-cart-recovery'),
 		));
 	}
 
@@ -254,25 +256,10 @@ final class WCCR_Settings_Page
 	}
 
 	/**
-	 * Render the settings screen.
-	 */
-	public function render(): void
-	{
-		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
-		}
-
-?>
-		<div class="wrap wccr-admin">
-			<h1><?php esc_html_e('Cart Recovery Settings', 'woocommerce-cart-recovery'); ?></h1>
-			<?php settings_errors('wccr_settings'); ?>
-			<?php $this->render_content(); ?>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render the settings form without the page wrapper.
+	 * Render the settings section with the 22MW Admin Kit. The general settings are one form saved
+	 * without reloading (wccr_save_settings, with the kit save bar). The order cleanup notice and
+	 * periods go after it, with their own normal forms: they are WooCommerce settings, never saved
+	 * with the plugin ones.
 	 */
 	public function render_content(): void
 	{
@@ -288,27 +275,247 @@ final class WCCR_Settings_Page
 		$settings = $this->settings_repository->get();
 		$locales  = $this->locale_resolver->get_available_locales();
 
-		// Own form: it must stay outside the settings form.
-		WCCR_Order_Cleanup_Notice::render();
-	?>
-		<form method="post" id="wccr-settings-form">
-			<?php wp_nonce_field('wccr_save_settings', 'wccr_settings_nonce'); ?>
-			<div class="wccr-card">
-				<div class="wccr-settings-top-grid">
-					<p><label for="abandon_after_minutes"><?php esc_html_e('Mark cart as abandoned after (minutes)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="abandon_after_minutes" id="abandon_after_minutes" value="<?php echo esc_attr($settings['abandon_after_minutes']); ?>" min="1"></label><span class="description"><?php esc_html_e('2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200', 'woocommerce-cart-recovery'); ?></span></p>
-					<p><label for="cleanup_days"><?php esc_html_e('Delete data after (days)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="cleanup_days" id="cleanup_days" value="<?php echo esc_attr($settings['cleanup_days']); ?>" min="<?php echo esc_attr(WCCR_Settings_Limits::MIN_CLEANUP_DAYS); ?>"></label></p>
-					<p><label for="coupon_expiry_days"><?php esc_html_e('Coupon expiry (days)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="coupon_expiry_days" id="coupon_expiry_days" value="<?php echo esc_attr($settings['coupon_expiry_days']); ?>" min="1"></label></p>
-				</div>
-			</div>
+		\VF_Admin_Kit::panel_start(__('Settings', 'woocommerce-cart-recovery'), array('wide' => true));
 
-			<?php WCCR_Order_Cleanup_Settings::render_fields(); ?>
-			<?php $this->render_wc_cart_cleanup_settings($settings); ?>
-			<?php $this->render_exclusion_settings($settings); ?>
-			<?php $this->render_step_cards($settings); ?>
-			<?php $this->render_locale_tabs($settings, $locales); ?>
-		</form>
-		<?php WCCR_Order_Cleanup_Settings::render_form(); ?>
-	<?php
+		\VF_Admin_Kit::ajax_form_start('wccr_save_settings', 'wccr_save_settings_ajax', array('id' => 'wccr-settings-form'));
+		$this->render_general_settings($settings);
+		$this->render_wc_cart_cleanup_settings($settings);
+		$this->render_exclusion_settings($settings);
+		$this->render_step_settings($settings);
+		$this->render_locale_tabs($settings, $locales);
+		\VF_Admin_Kit::savebar(__('There are unsaved changes.', 'woocommerce-cart-recovery'), __('Save changes', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::ajax_form_end();
+
+		// WooCommerce order cleanup: its own forms, outside the general one.
+		\VF_Admin_Kit::card_start(__('WooCommerce order cleanup periods', 'woocommerce-cart-recovery'));
+		WCCR_Order_Cleanup_Notice::render();
+		WCCR_Order_Cleanup_Settings::render_fields();
+		\VF_Admin_Kit::card_end();
+
+		\VF_Admin_Kit::panel_end();
+	}
+
+	/**
+	 * Abandon time, data cleanup and coupon expiry.
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function render_general_settings(array $settings): void
+	{
+		\VF_Admin_Kit::card_start(__('General', 'woocommerce-cart-recovery'));
+
+		\VF_Admin_Kit::row_start('abandon_after_minutes', __('Mark cart as abandoned after (minutes)', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::input(
+			array(
+				'id'    => 'abandon_after_minutes',
+				'name'  => 'abandon_after_minutes',
+				'type'  => 'number',
+				'value' => (string) $settings['abandon_after_minutes'],
+				'hint'  => __('2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200', 'woocommerce-cart-recovery'),
+				'attrs' => array('min' => '1'),
+			)
+		);
+		\VF_Admin_Kit::row_end();
+
+		\VF_Admin_Kit::row_start('cleanup_days', __('Delete data after (days)', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::input(
+			array(
+				'id'    => 'cleanup_days',
+				'name'  => 'cleanup_days',
+				'type'  => 'number',
+				'value' => (string) $settings['cleanup_days'],
+				'attrs' => array('min' => (string) WCCR_Settings_Limits::MIN_CLEANUP_DAYS),
+			)
+		);
+		\VF_Admin_Kit::row_end();
+
+		\VF_Admin_Kit::row_start('coupon_expiry_days', __('Coupon expiry (days)', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::input(
+			array(
+				'id'    => 'coupon_expiry_days',
+				'name'  => 'coupon_expiry_days',
+				'type'  => 'number',
+				'value' => (string) $settings['coupon_expiry_days'],
+				'attrs' => array('min' => '1'),
+			)
+		);
+		\VF_Admin_Kit::row_end();
+
+		\VF_Admin_Kit::card_end();
+	}
+
+	/**
+	 * Render the switch and days of the WooCommerce carts cleanup.
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function render_wc_cart_cleanup_settings(array $settings): void
+	{
+		\VF_Admin_Kit::card_start(__('Delete WooCommerce carts without activity', 'woocommerce-cart-recovery'));
+
+		\VF_Admin_Kit::row_start('wc_cart_cleanup_enabled', __('Enabled', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::toggle(
+			array(
+				'id'      => 'wc_cart_cleanup_enabled',
+				'name'    => 'wc_cart_cleanup_enabled',
+				'value'   => '1',
+				'checked' => ! empty($settings['wc_cart_cleanup_enabled']),
+			)
+		);
+		\VF_Admin_Kit::row_end();
+
+		\VF_Admin_Kit::row_start('wc_cart_cleanup_days', __('Delete after (days without activity)', 'woocommerce-cart-recovery'), array('show_if' => 'wc_cart_cleanup_enabled'));
+		\VF_Admin_Kit::input(
+			array(
+				'id'    => 'wc_cart_cleanup_days',
+				'name'  => 'wc_cart_cleanup_days',
+				'type'  => 'number',
+				'value' => (string) $settings['wc_cart_cleanup_days'],
+				'attrs' => array('min' => (string) WCCR_Settings_Limits::MIN_WC_CART_DAYS),
+			)
+		);
+		\VF_Admin_Kit::row_end();
+
+		\VF_Admin_Kit::text(esc_html__('Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days.', 'woocommerce-cart-recovery'));
+		if (is_multisite()) {
+			\VF_Admin_Kit::text(esc_html__('On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site.', 'woocommerce-cart-recovery'));
+		}
+
+		\VF_Admin_Kit::card_end();
+	}
+
+	/**
+	 * Render the exclusion pickers used by capture and unpaid-order import. The kit draws the
+	 * picker; the search and the hidden fields of the chosen items are admin-screens.js.
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function render_exclusion_settings(array $settings): void
+	{
+		$selected_products = $this->get_selected_product_items(array_map('absint', $settings['excluded_product_ids'] ?? array()));
+		$selected_terms    = $this->get_selected_term_items(array_map('absint', $settings['excluded_term_ids'] ?? array()));
+
+		\VF_Admin_Kit::card_start(__('Recovery exclusions', 'woocommerce-cart-recovery'), __('If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery.', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::cols_start(2);
+		$this->render_exclusion_picker('wccr_search_excluded_products', __('Excluded products', 'woocommerce-cart-recovery'), __('Start typing a product name…', 'woocommerce-cart-recovery'), 'excluded_product_ids[]', $selected_products);
+		$this->render_exclusion_picker('wccr_search_excluded_terms', __('Excluded taxonomy terms', 'woocommerce-cart-recovery'), __('Start typing a taxonomy term…', 'woocommerce-cart-recovery'), 'excluded_term_ids[]', $selected_terms);
+		\VF_Admin_Kit::cols_end();
+		\VF_Admin_Kit::card_end();
+	}
+
+	/**
+	 * One exclusion picker: the kit picker with the chosen items and, next to it, their hidden fields
+	 * (what the form sends). A template with one chip lets the script add chips with the kit markup.
+	 *
+	 * @param array<int, array{id:int,label:string}> $selected_items Selected items.
+	 */
+	private function render_exclusion_picker(string $search_action, string $label, string $placeholder, string $input_name, array $selected_items): void
+	{
+		$chips = array();
+		foreach ($selected_items as $item) {
+			$chips[(string) $item['id']] = $item['label'];
+		}
+		$remove = __('Remove exclusion', 'woocommerce-cart-recovery');
+
+		\VF_Admin_Kit::group_start(
+			array(
+				'attrs' => array(
+					'data-wccr-exclusions' => $search_action,
+					'data-wccr-nonce'      => wp_create_nonce('wccr_exclusion_search'),
+					'data-wccr-name'       => $input_name,
+					'data-wccr-searching'  => __('Searching…', 'woocommerce-cart-recovery'),
+					'data-wccr-empty'      => __('No matches found.', 'woocommerce-cart-recovery'),
+				),
+			)
+		);
+		\VF_Admin_Kit::picker(
+			array(
+				'label'       => $label,
+				'chips'       => $chips,
+				'placeholder' => $placeholder,
+				'remove'      => $remove,
+				'field'       => $search_action,
+			)
+		);
+		foreach ($selected_items as $item) {
+			\VF_Admin_Kit::hidden($input_name, (string) $item['id']);
+		}
+		\VF_Admin_Kit::template_start(array('data-wccr-chip-template' => ''));
+		\VF_Admin_Kit::picker(array('chips' => array('0' => ''), 'remove' => $remove));
+		\VF_Admin_Kit::template_end();
+		\VF_Admin_Kit::group_end();
+	}
+
+	/**
+	 * One fold per email: on or off, delay and the discount. The amount and the minimum total only
+	 * show with a discount (the minimum only applies to emails with a coupon).
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function render_step_settings(array $settings): void
+	{
+		\VF_Admin_Kit::card_start(__('Recovery emails', 'woocommerce-cart-recovery'));
+
+		foreach (array(1, 2, 3) as $step) {
+			$step_settings = isset($settings['steps'][$step]) && is_array($settings['steps'][$step]) ? $settings['steps'][$step] : array();
+			$prefix        = 'wccr-step-' . $step;
+			$name          = 'steps[' . $step . ']';
+			$discount      = $prefix . '-discount-type=percent|fixed_cart';
+
+			\VF_Admin_Kit::fold_start(
+				/* translators: %d: email step number */
+				sprintf(__('Email %d', 'woocommerce-cart-recovery'), $step),
+				array(
+					'id'     => $prefix,
+					'badges' => array(
+						array('label' => __('Enabled', 'woocommerce-cart-recovery'), 'variant' => 'success', 'hidden' => empty($step_settings['enabled']), 'attrs' => array('data-vf-show-if' => $prefix . '-enabled')),
+						array('label' => __('Disabled', 'woocommerce-cart-recovery'), 'variant' => 'soft', 'hidden' => ! empty($step_settings['enabled']), 'attrs' => array('data-vf-hide-if' => $prefix . '-enabled')),
+					),
+				)
+			);
+
+			\VF_Admin_Kit::row_start($prefix . '-enabled', __('Enabled', 'woocommerce-cart-recovery'));
+			\VF_Admin_Kit::toggle(
+				array(
+					'id'      => $prefix . '-enabled',
+					'name'    => $name . '[enabled]',
+					'value'   => '1',
+					'checked' => ! empty($step_settings['enabled']),
+				)
+			);
+			\VF_Admin_Kit::row_end();
+
+			\VF_Admin_Kit::row_start($prefix . '-delay', __('Delay (minutes)', 'woocommerce-cart-recovery'));
+			\VF_Admin_Kit::input(array('id' => $prefix . '-delay', 'name' => $name . '[delay_minutes]', 'type' => 'number', 'value' => (string) ($step_settings['delay_minutes'] ?? 60), 'attrs' => array('min' => '1')));
+			\VF_Admin_Kit::row_end();
+
+			\VF_Admin_Kit::row_start($prefix . '-discount-type', __('Discount type', 'woocommerce-cart-recovery'));
+			\VF_Admin_Kit::select(
+				array(
+					'id'      => $prefix . '-discount-type',
+					'name'    => $name . '[discount_type]',
+					'value'   => (string) ($step_settings['discount_type'] ?? 'none'),
+					'options' => array(
+						'none'       => __('None', 'woocommerce-cart-recovery'),
+						'percent'    => __('Percentage', 'woocommerce-cart-recovery'),
+						'fixed_cart' => __('Fixed cart discount', 'woocommerce-cart-recovery'),
+					),
+				)
+			);
+			\VF_Admin_Kit::row_end();
+
+			\VF_Admin_Kit::row_start($prefix . '-discount-amount', __('Discount amount', 'woocommerce-cart-recovery'), array('show_if' => $discount));
+			\VF_Admin_Kit::input(array('id' => $prefix . '-discount-amount', 'name' => $name . '[discount_amount]', 'type' => 'number', 'value' => (string) ($step_settings['discount_amount'] ?? 0), 'attrs' => array('min' => '0', 'step' => '0.01')));
+			\VF_Admin_Kit::row_end();
+
+			\VF_Admin_Kit::row_start($prefix . '-min-total', __('Minimum cart total', 'woocommerce-cart-recovery'), array('show_if' => $discount));
+			\VF_Admin_Kit::input(array('id' => $prefix . '-min-total', 'name' => $name . '[min_cart_total]', 'type' => 'number', 'value' => (string) ($step_settings['min_cart_total'] ?? 0), 'attrs' => array('step' => '0.01')));
+			\VF_Admin_Kit::row_end();
+
+			\VF_Admin_Kit::fold_end();
+		}
+
+		\VF_Admin_Kit::card_end();
 	}
 
 	/**
@@ -380,128 +587,6 @@ final class WCCR_Settings_Page
 				)
 			)
 		);
-	}
-
-	/**
-	 * Render the switch and days of the WooCommerce carts cleanup.
-	 *
-	 * @param array<string, mixed> $settings Plugin settings.
-	 */
-	private function render_wc_cart_cleanup_settings(array $settings): void
-	{
-	?>
-		<div class="wccr-card wccr-wc-cart-cleanup">
-			<div class="wccr-step-card__header">
-				<div class="wccr-card-title"><?php esc_html_e('Delete WooCommerce carts without activity', 'woocommerce-cart-recovery'); ?></div>
-				<label class="wccr-step-card__toggle wccr-switch" aria-label="<?php esc_attr_e('Enabled', 'woocommerce-cart-recovery'); ?>"><input type="checkbox" name="wc_cart_cleanup_enabled" value="1" <?php checked(! empty($settings['wc_cart_cleanup_enabled'])); ?>><span class="wccr-switch-slider"></span></label>
-			</div>
-			<div class="wccr-settings-top-grid">
-				<p><label for="wc_cart_cleanup_days"><?php esc_html_e('Delete after (days without activity)', 'woocommerce-cart-recovery'); ?><br><input type="number" name="wc_cart_cleanup_days" id="wc_cart_cleanup_days" value="<?php echo esc_attr($settings['wc_cart_cleanup_days']); ?>" min="<?php echo esc_attr(WCCR_Settings_Limits::MIN_WC_CART_DAYS); ?>"></label></p>
-			</div>
-			<p class="description"><?php esc_html_e('Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days.', 'woocommerce-cart-recovery'); ?></p>
-			<?php if (is_multisite()) : ?>
-				<p class="description"><?php esc_html_e('On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site.', 'woocommerce-cart-recovery'); ?></p>
-			<?php endif; ?>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render the exclusion selectors used by capture and unpaid-order import.
-	 *
-	 * @param array<string, mixed> $settings Plugin settings.
-	 */
-	private function render_exclusion_settings(array $settings): void
-	{
-		$selected_products = $this->get_selected_product_items(array_map('absint', $settings['excluded_product_ids'] ?? array()));
-		$selected_terms    = $this->get_selected_term_items(array_map('absint', $settings['excluded_term_ids'] ?? array()));
-	?>
-		<div class="wccr-card">
-			<div class="wccr-section-title"><?php esc_html_e('Recovery exclusions', 'woocommerce-cart-recovery'); ?></div>
-			<p class="description"><?php esc_html_e('If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery.', 'woocommerce-cart-recovery'); ?></p>
-			<div class="wccr-exclusion-grid">
-				<?php $this->render_exclusion_autocomplete('products', __('Excluded products', 'woocommerce-cart-recovery'), __('Start typing a product name…', 'woocommerce-cart-recovery'), 'excluded_product_ids[]', $selected_products); ?>
-				<?php $this->render_exclusion_autocomplete('terms', __('Excluded taxonomy terms', 'woocommerce-cart-recovery'), __('Start typing a taxonomy term…', 'woocommerce-cart-recovery'), 'excluded_term_ids[]', $selected_terms); ?>
-			</div>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render global step cards shared across every language.
-	 *
-	 * @param array<string, mixed> $settings Plugin settings.
-	 */
-	private function render_step_cards(array $settings): void
-	{
-	?>
-		<div class="wccr-step-grid">
-			<?php
-			foreach (array(1, 2, 3) as $step) {
-				$step_settings = isset($settings['steps'][$step]) && is_array($settings['steps'][$step]) ? $settings['steps'][$step] : array();
-			?>
-				<div class="wccr-card">
-					<div class="wccr-step-card__header">
-						<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?></div>
-						<label class="wccr-step-card__toggle wccr-switch" aria-label="<?php esc_attr_e('Enabled', 'woocommerce-cart-recovery'); ?>"><input type="checkbox" name="steps[<?php echo esc_attr($step); ?>][enabled]" value="1" <?php checked(! empty($step_settings['enabled'])); ?>><span class="wccr-switch-slider"></span></label>
-					</div>
-					<div class="wccr-step-card__config">
-						<p><label><?php esc_html_e('Delay (minutes)', 'woocommerce-cart-recovery'); ?> <input type="number" name="steps[<?php echo esc_attr($step); ?>][delay_minutes]" value="<?php echo esc_attr($step_settings['delay_minutes'] ?? 60); ?>" min="1"></label></p>
-						<p><label><?php esc_html_e('Discount type', 'woocommerce-cart-recovery'); ?>
-								<select name="steps[<?php echo esc_attr($step); ?>][discount_type]">
-									<option value="none" <?php selected($step_settings['discount_type'] ?? 'none', 'none'); ?>><?php esc_html_e('None', 'woocommerce-cart-recovery'); ?></option>
-									<option value="percent" <?php selected($step_settings['discount_type'] ?? 'none', 'percent'); ?>><?php esc_html_e('Percentage', 'woocommerce-cart-recovery'); ?></option>
-									<option value="fixed_cart" <?php selected($step_settings['discount_type'] ?? 'none', 'fixed_cart'); ?>><?php esc_html_e('Fixed cart discount', 'woocommerce-cart-recovery'); ?></option>
-								</select>
-							</label></p>
-						<p><label><?php esc_html_e('Discount amount', 'woocommerce-cart-recovery'); ?> <input type="number" step="0.01" name="steps[<?php echo esc_attr($step); ?>][discount_amount]" value="<?php echo esc_attr($step_settings['discount_amount'] ?? 0); ?>" min="0"></label></p>
-						<p><label><?php esc_html_e('Minimum cart total', 'woocommerce-cart-recovery'); ?> <input type="number" step="0.01" name="steps[<?php echo esc_attr($step); ?>][min_cart_total]" value="<?php echo esc_attr($step_settings['min_cart_total'] ?? 0); ?>"></label></p>
-					</div>
-				</div>
-			<?php
-			}
-			?>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render one autocomplete selector with selected chips and hidden inputs.
-	 *
-	 * @param array<int, array{id:int,label:string}> $selected_items Selected items.
-	 */
-	private function render_exclusion_autocomplete(string $type, string $label, string $placeholder, string $input_name, array $selected_items): void
-	{
-	?>
-		<div class="wccr-exclusion-field" data-type="<?php echo esc_attr($type); ?>" data-input-name="<?php echo esc_attr($input_name); ?>">
-			<label for="wccr-exclusion-search-<?php echo esc_attr($type); ?>"><strong><?php echo esc_html($label); ?></strong></label>
-			<div class="wccr-exclusion-field__box">
-				<input type="search" id="wccr-exclusion-search-<?php echo esc_attr($type); ?>" class="wccr-exclusion-field__search" placeholder="<?php echo esc_attr($placeholder); ?>" autocomplete="off">
-				<div class="wccr-exclusion-field__results" hidden></div>
-				<div class="wccr-exclusion-field__selected">
-					<?php foreach ($selected_items as $item) : ?>
-						<?php $this->render_selected_exclusion_chip($input_name, $item); ?>
-					<?php endforeach; ?>
-				</div>
-			</div>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render one selected exclusion chip with its hidden input.
-	 *
-	 * @param array{id:int,label:string} $item Selected item.
-	 */
-	private function render_selected_exclusion_chip(string $input_name, array $item): void
-	{
-	?>
-		<span class="wccr-exclusion-chip" data-id="<?php echo esc_attr($item['id']); ?>">
-			<span class="wccr-exclusion-chip__label"><?php echo esc_html($item['label']); ?></span>
-			<button type="button" class="wccr-exclusion-chip__remove" aria-label="<?php esc_attr_e('Remove exclusion', 'woocommerce-cart-recovery'); ?>">×</button>
-			<input type="hidden" name="<?php echo esc_attr($input_name); ?>" value="<?php echo esc_attr($item['id']); ?>">
-		</span>
-	<?php
 	}
 
 	/**
@@ -581,7 +666,7 @@ final class WCCR_Settings_Page
 
 		$this->assert_exclusion_search_request();
 
-		$term     = isset($_GET['term']) ? sanitize_text_field(wp_unslash($_GET['term'])) : '';
+		$term     = isset($_REQUEST['term']) ? sanitize_text_field(wp_unslash($_REQUEST['term'])) : '';
 		$products = wc_get_products(
 			array(
 				'limit'   => 20,
@@ -617,7 +702,7 @@ final class WCCR_Settings_Page
 
 		$this->assert_exclusion_search_request();
 
-		$term = isset($_GET['term']) ? sanitize_text_field(wp_unslash($_GET['term'])) : '';
+		$term = isset($_REQUEST['term']) ? sanitize_text_field(wp_unslash($_REQUEST['term'])) : '';
 		$terms = get_terms(
 			array(
 				'taxonomy'   => $this->get_supported_product_taxonomies(),
@@ -649,7 +734,7 @@ final class WCCR_Settings_Page
 	 */
 	private function assert_exclusion_search_request(): void
 	{
-		check_ajax_referer('wccr_exclusion_search', 'nonce');
+		check_ajax_referer('wccr_exclusion_search'); // _ajax_nonce, sent by vfKit.ajax.
 
 		if (! current_user_can('manage_woocommerce')) {
 			wp_send_json_error(array(), 403);
@@ -676,114 +761,109 @@ final class WCCR_Settings_Page
 	}
 
 	/**
-	 * Render translated email content tabs by locale.
+	 * Subject and body of each email in each language: language tabs and, inside, email tabs, all
+	 * switched without reloading (kit tabs with panel).
 	 *
-	 * @param array<string, mixed>                $settings Plugin settings.
-	 * @param array<int, array{locale:string,label:string}> $locales Active locales.
+	 * @param array<string, mixed>                          $settings Plugin settings.
+	 * @param array<int, array{locale:string,label:string}> $locales  Active locales.
 	 */
 	private function render_locale_tabs(array $settings, array $locales): void
 	{
-	?>
-		<div class="wccr-settings-layout">
-			<div class="wccr-settings-layout__sidebar">
-				<div class="wccr-locale-tabs__nav" role="tablist" aria-label="<?php esc_attr_e('Email languages', 'woocommerce-cart-recovery'); ?>">
-					<?php foreach (array_values($locales) as $index => $locale) : ?>
-						<?php $this->render_locale_tab_button($locale, 0 === $index); ?>
-					<?php endforeach; ?>
-				</div>
-			</div>
-			<div class="wccr-settings-layout__content">
-				<div class="wccr-locale-tabs__panels">
-					<?php foreach (array_values($locales) as $index => $locale) : ?>
-						<?php $this->render_locale_tab_panel($settings, $locale, 0 === $index); ?>
-					<?php endforeach; ?>
-				</div>
-			</div>
-		</div>
-	<?php
+		$locales = array_values($locales);
+
+		\VF_Admin_Kit::card_start(__('Email texts', 'woocommerce-cart-recovery'), __('Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}', 'woocommerce-cart-recovery'));
+
+		if (count($locales) > 1) {
+			$tabs = array();
+			foreach ($locales as $index => $locale) {
+				$tabs[] = array(
+					'label'  => (string) $locale['label'],
+					'panel'  => $this->locale_panel_id((string) $locale['locale']),
+					'active' => 0 === $index,
+				);
+			}
+			\VF_Admin_Kit::tabs($tabs);
+		}
+
+		foreach ($locales as $index => $locale) {
+			$this->render_locale_tab_panel($settings, (string) $locale['locale'], 0 === $index);
+		}
+
+		\VF_Admin_Kit::card_end();
 	}
 
-	/**
-	 * Render one locale tab button.
-	 *
-	 * @param array{locale:string,label:string} $locale   Locale item.
-	 */
-	private function render_locale_tab_button(array $locale, bool $is_active): void
+	private function locale_panel_id(string $locale): string
 	{
-		$locale_key = sanitize_key(str_replace('-', '_', $locale['locale']));
-	?>
-		<button
-			type="button"
-			class="wccr-locale-tabs__button<?php echo esc_attr($is_active ? ' is-active' : ''); ?>"
-			data-locale-tab="<?php echo esc_attr($locale['locale']); ?>"
-			role="tab"
-			aria-selected="<?php echo esc_attr($is_active ? 'true' : 'false'); ?>"
-			aria-controls="wccr-locale-panel-<?php echo esc_attr($locale_key); ?>"
-			id="wccr-locale-tab-<?php echo esc_attr($locale_key); ?>"><?php echo esc_html($locale['label']); ?></button>
-	<?php
+		return 'wccr-locale-' . sanitize_key(str_replace('-', '_', $locale));
 	}
 
 	/**
-	 * Render one locale tab panel and its translated textareas.
-	 *
-	 * @param array<string, mixed> $settings Plugin settings.
-	 * @param array{locale:string,label:string} $locale Locale item.
-	 */
-	private function render_locale_tab_panel(array $settings, array $locale, bool $is_active): void
-	{
-		$locale_key = sanitize_key(str_replace('-', '_', $locale['locale']));
-	?>
-		<div
-			class="wccr-locale-tabs__panel<?php echo esc_attr($is_active ? ' is-active' : ''); ?>"
-			data-locale-panel="<?php echo esc_attr($locale['locale']); ?>"
-			id="wccr-locale-panel-<?php echo esc_attr($locale_key); ?>"
-			role="tabpanel"
-			aria-labelledby="wccr-locale-tab-<?php echo esc_attr($locale_key); ?>">
-			<div class="wccr-email-tabs__nav" role="tablist">
-				<?php foreach (array(1, 2, 3) as $step) :
-					$step_enabled = ! empty($settings['steps'][$step]['enabled']);
-				?>
-					<button
-						type="button"
-						class="wccr-email-tabs__button<?php echo esc_attr(1 === $step ? ' is-active' : ''); ?><?php echo esc_attr(! $step_enabled ? ' wccr-email-tab--disabled' : ''); ?>"
-						data-email-tab="<?php echo esc_attr($step); ?>"
-						data-step="<?php echo esc_attr($step); ?>"
-						<?php echo ! $step_enabled ? 'disabled aria-disabled="true"' : ''; ?>
-						role="tab"
-						aria-selected="<?php echo esc_attr(1 === $step ? 'true' : 'false'); ?>">
-						<?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?>
-					</button>
-				<?php endforeach; ?>
-			</div>
-			<div class="wccr-email-tabs__panels">
-				<?php foreach (array(1, 2, 3) as $step) : ?>
-					<div class="wccr-email-tabs__panel<?php echo esc_attr(1 === $step ? ' is-active' : ''); ?>" data-email-panel="<?php echo esc_attr($step); ?>">
-						<?php $this->render_locale_translation_card($settings, $step, (string) $locale['locale']); ?>
-					</div>
-				<?php endforeach; ?>
-			</div>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render one translated subject/body card for one locale and step.
+	 * One language: email tabs and the subject and body of each email.
 	 *
 	 * @param array<string, mixed> $settings Plugin settings.
 	 */
-	private function render_locale_translation_card(array $settings, int $step, string $locale): void
+	private function render_locale_tab_panel(array $settings, string $locale, bool $is_active): void
+	{
+		$panel = $this->locale_panel_id($locale);
+
+		\VF_Admin_Kit::group_start(array('id' => $panel, 'hidden' => ! $is_active));
+
+		$tabs = array();
+		foreach (array(1, 2, 3) as $step) {
+			$tabs[] = array(
+				/* translators: %d: email step number */
+				'label'  => sprintf(__('Email %d', 'woocommerce-cart-recovery'), $step),
+				'panel'  => $panel . '-' . $step,
+				'active' => 1 === $step,
+			);
+		}
+		\VF_Admin_Kit::tabs($tabs);
+
+		foreach (array(1, 2, 3) as $step) {
+			$this->render_locale_translation_fields($settings, $step, $locale, $panel . '-' . $step);
+		}
+
+		\VF_Admin_Kit::group_end();
+	}
+
+	/**
+	 * Subject and body of one email in one language, and the button that brings back the
+	 * translated texts of the plugin (into the fields: they are kept when the settings are saved).
+	 *
+	 * @param array<string, mixed> $settings Plugin settings.
+	 */
+	private function render_locale_translation_fields(array $settings, int $step, string $locale, string $id): void
 	{
 		$step_settings = $this->settings_repository->get_localized_step_settings($settings, $step, $locale);
-	?>
-		<div class="wccr-card">
-			<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?></div>
-			<p><label><?php esc_html_e('Subject', 'woocommerce-cart-recovery'); ?><br><input type="text" class="large-text" name="steps[<?php echo esc_attr($step); ?>][translations][<?php echo esc_attr($locale); ?>][subject]" value="<?php echo esc_attr($step_settings['subject'] ?? ''); ?>"></label></p>
-			<p><label><?php esc_html_e('Body', 'woocommerce-cart-recovery'); ?><br><textarea class="large-text" rows="6" name="steps[<?php echo esc_attr($step); ?>][translations][<?php echo esc_attr($locale); ?>][body]"><?php echo esc_textarea($step_settings['body'] ?? ''); ?></textarea></label></p>
-			<p class="description"><?php esc_html_e('Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}', 'woocommerce-cart-recovery'); ?></p>
-			<p>
-				<button type="button" class="button button-secondary wccr-reset-translation" data-step="<?php echo esc_attr($step); ?>" data-locale="<?php echo esc_attr($locale); ?>"><?php esc_html_e('Reset to translated defaults', 'woocommerce-cart-recovery'); ?></button>
-			</p>
-		</div>
-<?php
+		$name          = 'steps[' . $step . '][translations][' . $locale . ']';
+		$label         = __('Reset to translated defaults', 'woocommerce-cart-recovery');
+
+		\VF_Admin_Kit::group_start(array('id' => $id, 'hidden' => 1 !== $step, 'attrs' => array('data-wccr-step-texts' => '')));
+
+		\VF_Admin_Kit::stack_start($id . '-subject', __('Subject', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::input(array('id' => $id . '-subject', 'name' => $name . '[subject]', 'value' => (string) ($step_settings['subject'] ?? ''), 'full' => true, 'attrs' => array('data-wccr-field' => 'subject')));
+		\VF_Admin_Kit::stack_end();
+
+		\VF_Admin_Kit::stack_start($id . '-body', __('Body', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::textarea(array('id' => $id . '-body', 'name' => $name . '[body]', 'value' => (string) ($step_settings['body'] ?? ''), 'rows' => 6, 'full' => true, 'attrs' => array('data-wccr-field' => 'body')));
+		\VF_Admin_Kit::stack_end();
+
+		\VF_Admin_Kit::actions_start();
+		\VF_Admin_Kit::button(
+			$label,
+			array(
+				'attrs' => \VF_Admin_Kit::ajax_attrs('wccr_reset_step_locale', 'wccr_reset_step_locale', array('step' => $step, 'locale' => $locale))
+					+ \VF_Admin_Kit::confirm_attrs(
+						array(
+							'confirm'       => __('Replace the subject and body of this email with the translated texts of the plugin? Your own texts are lost when you save.', 'woocommerce-cart-recovery'),
+							'confirm_title' => $label,
+							'confirm_ok'    => __('Reset', 'woocommerce-cart-recovery'),
+						)
+					),
+			)
+		);
+		\VF_Admin_Kit::actions_end();
+
+		\VF_Admin_Kit::group_end();
 	}
 }

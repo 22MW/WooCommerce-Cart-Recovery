@@ -224,3 +224,216 @@
 		} );
 	} );
 }() );
+
+/* ---------- Settings: exclusions (kit picker) and translated texts ---------- */
+// Each picker sits in a [data-wccr-exclusions="ajax_action"] group, with the nonce, the name of
+// the hidden fields, the texts and a <template data-wccr-chip-template> holding an empty chip.
+// The kit draws the picker; the search, the chips and the hidden fields are the plugin's.
+( function () {
+	'use strict';
+
+	var kit = window.vfKit;
+	if ( ! kit ) {
+		return;
+	}
+
+	function form( group ) {
+		return group.closest( 'form' );
+	}
+
+	// Tell the save bar something changed (a hidden field does not fire events by itself).
+	function changed( group ) {
+		var f = form( group );
+		if ( f ) {
+			f.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		}
+	}
+
+	function selected( group, id ) {
+		return !! group.querySelector( '.vf-picker [data-vf-chip="' + String( id ) + '"]' );
+	}
+
+	function hideList( group ) {
+		var list = group.querySelector( '.vf-picker__list' );
+		if ( list ) {
+			list.hidden = true;
+			list.textContent = '';
+		}
+	}
+
+	function showMessage( group, text ) {
+		var list = group.querySelector( '.vf-picker__list' );
+		var li = document.createElement( 'li' );
+		li.setAttribute( 'aria-disabled', 'true' );
+		li.textContent = text;
+		list.textContent = '';
+		list.appendChild( li );
+		list.hidden = false;
+	}
+
+	function add( group, id, label ) {
+		var template = group.querySelector( 'template[data-wccr-chip-template]' );
+		var chip = template ? template.content.querySelector( '.vf-chip' ) : null;
+		var input = group.querySelector( '.vf-picker__input' );
+		if ( ! chip || ! input || selected( group, id ) ) {
+			return;
+		}
+		chip = chip.cloneNode( true );
+		chip.setAttribute( 'data-vf-chip', String( id ) );
+		// The chip of the template has no text: only its remove button.
+		chip.insertBefore( document.createTextNode( label ), chip.firstChild );
+		input.parentNode.insertBefore( chip, input );
+
+		var hidden = document.createElement( 'input' );
+		hidden.type = 'hidden';
+		hidden.name = group.getAttribute( 'data-wccr-name' );
+		hidden.value = String( id );
+		group.appendChild( hidden );
+		changed( group );
+	}
+
+	function remove( group, chip ) {
+		var id = chip.getAttribute( 'data-vf-chip' );
+		group.querySelectorAll( 'input[type="hidden"]' ).forEach( function ( hidden ) {
+			if ( hidden.name === group.getAttribute( 'data-wccr-name' ) && hidden.value === id ) {
+				hidden.remove();
+			}
+		} );
+		chip.remove();
+		changed( group );
+	}
+
+	function search( group, term ) {
+		var list = group.querySelector( '.vf-picker__list' );
+		var asked = String( term );
+		group._wccrTerm = asked;
+		if ( asked.length < 2 ) {
+			hideList( group );
+			return;
+		}
+		showMessage( group, group.getAttribute( 'data-wccr-searching' ) || '' );
+		kit.ajax( group.getAttribute( 'data-wccr-exclusions' ), { term: asked }, { nonce: group.getAttribute( 'data-wccr-nonce' ), quiet: true } ).then( function ( items ) {
+			if ( group._wccrTerm !== asked ) {
+				return; // An older answer.
+			}
+			items = Array.isArray( items ) ? items.filter( function ( item ) {
+				return ! selected( group, item.id );
+			} ) : [];
+			if ( ! items.length ) {
+				showMessage( group, group.getAttribute( 'data-wccr-empty' ) || '' );
+				return;
+			}
+			list.textContent = '';
+			items.forEach( function ( item ) {
+				var li = document.createElement( 'li' );
+				li.tabIndex = 0;
+				li.setAttribute( 'role', 'option' );
+				li.setAttribute( 'data-wccr-id', String( item.id ) );
+				li.textContent = String( item.label );
+				list.appendChild( li );
+			} );
+			list.hidden = false;
+		}, function () {
+			if ( group._wccrTerm === asked ) {
+				showMessage( group, kit.labels.error );
+			}
+		} );
+	}
+
+	function choose( group, li ) {
+		var input = group.querySelector( '.vf-picker__input' );
+		add( group, li.getAttribute( 'data-wccr-id' ), li.textContent );
+		hideList( group );
+		if ( input ) {
+			input.value = '';
+			input.focus();
+		}
+	}
+
+	document.querySelectorAll( '[data-wccr-exclusions]' ).forEach( function ( group ) {
+		var input = group.querySelector( '.vf-picker__input' );
+		if ( ! input ) {
+			return;
+		}
+		// Typing a search is not a change of the settings: the save bar must not see it.
+		[ 'input', 'change' ].forEach( function ( type ) {
+			input.addEventListener( type, function ( event ) {
+				event.stopPropagation();
+				if ( 'input' === type ) {
+					window.clearTimeout( group._wccrTimer );
+					group._wccrTimer = window.setTimeout( function () {
+						search( group, input.value.trim() );
+					}, 300 );
+				}
+			} );
+		} );
+		input.addEventListener( 'keydown', function ( event ) {
+			var first = group.querySelector( '.vf-picker__list li[data-wccr-id]' );
+			if ( 'Enter' === event.key ) {
+				event.preventDefault(); // Never sends the settings form.
+				if ( first ) {
+					choose( group, first );
+				}
+			} else if ( 'ArrowDown' === event.key && first ) {
+				event.preventDefault();
+				first.focus();
+			} else if ( 'Escape' === event.key ) {
+				hideList( group );
+			}
+		} );
+		group.addEventListener( 'click', function ( event ) {
+			var li = event.target.closest( '.vf-picker__list li[data-wccr-id]' );
+			var x = event.target.closest( '[data-vf-chip-remove]' );
+			if ( li ) {
+				choose( group, li );
+			} else if ( x && x.closest( '.vf-chip' ) ) {
+				event.preventDefault();
+				remove( group, x.closest( '.vf-chip' ) );
+			}
+		} );
+		group.addEventListener( 'keydown', function ( event ) {
+			var li = event.target.closest ? event.target.closest( '.vf-picker__list li[data-wccr-id]' ) : null;
+			if ( ! li ) {
+				return;
+			}
+			if ( 'Enter' === event.key || ' ' === event.key ) {
+				event.preventDefault();
+				choose( group, li );
+			} else if ( 'ArrowDown' === event.key && li.nextElementSibling ) {
+				event.preventDefault();
+				li.nextElementSibling.focus();
+			} else if ( 'ArrowUp' === event.key ) {
+				event.preventDefault();
+				( li.previousElementSibling || input ).focus();
+			} else if ( 'Escape' === event.key ) {
+				hideList( group );
+				input.focus();
+			}
+		} );
+	} );
+
+	// A click outside an open list closes it.
+	document.addEventListener( 'click', function ( event ) {
+		document.querySelectorAll( '[data-wccr-exclusions]' ).forEach( function ( group ) {
+			if ( ! group.contains( event.target ) ) {
+				hideList( group );
+			}
+		} );
+	} );
+
+	// "Reset to translated defaults": the kit asks, sends and shows the message; the texts go in here.
+	document.addEventListener( 'vf:ajax:done', function ( event ) {
+		var detail = event.detail || {};
+		var box = event.target.closest ? event.target.closest( '[data-wccr-step-texts]' ) : null;
+		if ( 'wccr_reset_step_locale' !== detail.action || ! box || ! detail.data ) {
+			return;
+		}
+		[ 'subject', 'body' ].forEach( function ( key ) {
+			var field = box.querySelector( '[data-wccr-field="' + key + '"]' );
+			if ( field && 'string' === typeof detail.data[ key ] ) {
+				field.value = detail.data[ key ];
+				field.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+			}
+		} );
+	} );
+}() );

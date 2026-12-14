@@ -329,8 +329,8 @@ final class WcCartCleanupTest extends TestCase
 		$page = $read('includes/admin/class-settings-page.php');
 		$this->assertStringContainsString("'wc_cart_cleanup_enabled' => ! empty(\$_POST['wc_cart_cleanup_enabled']) ? 1 : 0", $page);
 		$this->assertStringContainsString("\$_POST['wc_cart_cleanup_days']", $page);
-		$this->assertStringContainsString('name="wc_cart_cleanup_enabled"', $page);
-		$this->assertStringContainsString('name="wc_cart_cleanup_days"', $page);
+		$this->assertStringContainsString("'name'    => 'wc_cart_cleanup_enabled'", $page);
+		$this->assertStringContainsString("'name'  => 'wc_cart_cleanup_days'", $page);
 		$this->assertStringNotContainsString('would delete', strtolower($page), 'No preview of what would be deleted (P33).');
 	}
 }

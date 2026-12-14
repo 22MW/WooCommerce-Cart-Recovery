@@ -13,6 +13,8 @@ Development version, not released. Includes the license changes listed under Unr
 - The whole admin uses the 22MW Admin Kit 2.1.0 (`22mw-admin-kit/`, minimum version `WCCR_Admin_Menu::KIT_MIN`; if another plugin loaded an older copy first, the screen says so). Header with the plugin name and the license status dot, the version and the sections as buttons (Carts · Settings · License; with the admin locked, only License), day and night mode and the logo.
 - The documentation opens in the kit side panel from the header button.
 - **License** with the kit: status card (badge, masked key, expiry, explanation) with only the buttons of the current state. Each button is still a normal form that works without JavaScript; with JavaScript it works without reloading (`vfKit.ajax`, the card comes back built by `wccr_license_card`). Change key and Deactivate ask first with the kit confirmation. Same core logic and gates.
+- **Settings** with the kit: no more autosave. Changes show the save bar (**Save changes**), which sends the same `wccr_save_settings` AJAX action (now with its own nonce, `wccr_save_settings_ajax`). One folding block per email with its Enabled/Disabled badge; the discount amount and minimum total only show with a discount; email texts with tabs per language (only with more than one) and per email. Exclusions with the kit picker and the plugin search. "Reset to translated defaults" asks first with the kit confirmation and only fills the fields (saved with **Save changes**).
+- WooCommerce order cleanup periods in their own normal form (number and unit on one line) after the settings form; the "Activate 30 days" notice is a kit warning with a button that asks first with the kit confirmation.
 
 ## [Unreleased]
 
