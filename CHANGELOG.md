@@ -13,7 +13,7 @@ Development version, not released. Includes the license changes listed under Unr
 - Night logo (`assets/img/logo-night.svg`, the same logo in the kit night text colour).
 - From the kit 2.1.0: if the header does not fit on one line, the section buttons drop to a second line and the logo, day and night and Documentation stay on top; a table that does not fit becomes cards at any width. No horizontal scroll.
 - Complete translations (es_ES, ca, de_DE, en_US) for every new admin text; the nine wrong "fuzzy" entries are fixed. The `.mo` files are not compiled yet.
-- Footer with **Documentation** (opens the general guide in the side panel), **Support** (22MW support desk) and «© 22MW · year». The **Documentation** header button is also on **License** (general guide).
+- Footer with **Documentation** (the public guide on 22mw.online), **Support** (22MW support desk) and «© 22MW · year». The **Documentation** header button is also on **License** (general guide).
 - From the kit 2.1.0: the figures are shared out in equal rows (6 figures: 6 or 3 + 3, never 5 + 1); the open second-level tab is violet like the open header section; inside the window and the side panel, links and the close button use the kit focus ring.
 
 ### Changed
