@@ -11,6 +11,9 @@ final class WCCR_Abandoned_Carts_Page
 	 */
 	public const PER_PAGE = 20;
 
+	/** Id of the list form: the cards or rows and, tied to it from above, the bulk action. */
+	private const BULK_FORM = 'wccr-bulk-form';
+
 	public function __construct(
 		private WCCR_Cart_Repository $cart_repository,
 		private WCCR_Email_Log_Repository $email_log_repository,
@@ -59,16 +62,13 @@ final class WCCR_Abandoned_Carts_Page
 		$this->render_stats_grid($stats);
 		$this->render_dashboard_actions();
 
-		// Sort and view, the bulk action, the list and the pages in one grey block (white cards inside).
+		// The bulk action, sort and view, the list and the pages in one grey block (white cards inside).
 		\VF_Admin_Kit::card_start();
-		$this->render_toolbar($sort, $view);
 
-		if (empty($carts)) {
-			\VF_Admin_Kit::empty_state(__('There are no carts to recover yet.', 'woocommerce-cart-recovery'));
-		} else {
-			// One form for the whole list: the boxes of the cards or rows and the bulk action.
-			\VF_Admin_Kit::form_start(array('id' => 'wccr-bulk-form', 'savebar' => false));
-			wp_nonce_field('wccr_bulk_delete', 'wccr_bulk_nonce');
+		// One row of controls: on the left the bulk action (it belongs to the list form below, through
+		// 'form'), on the right sort and view (a GET form that applies itself when they change).
+		\VF_Admin_Kit::listbar_start();
+		if (! empty($carts)) {
 			\VF_Admin_Kit::bulk_actions(
 				array(
 					'options'    => array('delete' => __('Delete', 'woocommerce-cart-recovery')),
@@ -76,8 +76,20 @@ final class WCCR_Abandoned_Carts_Page
 					'button'     => __('Apply', 'woocommerce-cart-recovery'),
 					'select_all' => __('Select all', 'woocommerce-cart-recovery'),
 					'confirm'    => __('Are you sure you want to delete the selected carts?', 'woocommerce-cart-recovery'),
+					'form'       => self::BULK_FORM,
 				)
 			);
+		}
+		\VF_Admin_Kit::listbar_side();
+		$this->render_toolbar($sort, $view);
+		\VF_Admin_Kit::listbar_end();
+
+		if (empty($carts)) {
+			\VF_Admin_Kit::empty_state(__('There are no carts to recover yet.', 'woocommerce-cart-recovery'));
+		} else {
+			// One form for the whole list: the boxes of the cards or rows (the bulk action is above, tied by 'form').
+			\VF_Admin_Kit::form_start(array('id' => self::BULK_FORM, 'savebar' => false));
+			wp_nonce_field('wccr_bulk_delete', 'wccr_bulk_nonce');
 			\VF_Admin_Kit::hint(__('Recovery emails will not be sent to deleted carts.', 'woocommerce-cart-recovery'));
 			if ('list' === $view) {
 				$this->render_list($carts);
@@ -260,11 +272,12 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
-	 * Sort and view: a GET form that reloads the page.
+	 * Sort and view: a GET form that reloads the page. It applies itself when one of them changes
+	 * (kit autosubmit); without JavaScript the "Apply" button shows and works.
 	 */
 	private function render_toolbar(string $sort, string $view): void
 	{
-		\VF_Admin_Kit::toolbar_start(array('hidden' => array('page' => 'wccr-cart-recovery')));
+		\VF_Admin_Kit::toolbar_start(array('hidden' => array('page' => 'wccr-cart-recovery'), 'autosubmit' => true));
 		\VF_Admin_Kit::toolbar_field_start('wccr-sort', __('Sort by', 'woocommerce-cart-recovery'));
 		\VF_Admin_Kit::select(array('id' => 'wccr-sort', 'name' => 'sort', 'value' => $sort, 'options' => $this->get_sort_options()));
 		\VF_Admin_Kit::toolbar_field_end();

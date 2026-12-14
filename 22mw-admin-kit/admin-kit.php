@@ -1148,10 +1148,12 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		/**
 		 * Abre la barra de filtros de una lista: un formulario que busca recargando la página.
 		 *
-		 * @param array $args hidden (nombre => valor de los datos que viajan con la búsqueda), id, attrs.
+		 * @param array $args hidden (nombre => valor de los datos que viajan con la búsqueda), id, attrs,
+		 *                    autosubmit (2.1.0: al cambiar un desplegable o una casilla, el formulario se envía solo y su
+		 *                    botón de enviar se esconde; sin JavaScript el botón se ve y funciona).
 		 */
 		public static function toolbar_start( array $args = array() ): void {
-			echo '<form class="vf-toolbar" method="get"' . self::attr( 'id', $args['id'] ?? '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
+			echo '<form class="vf-toolbar" method="get"' . self::attr( 'id', $args['id'] ?? '' ) . ( ! empty( $args['autosubmit'] ) ? ' data-vf-autosubmit' : '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
 			foreach ( (array) ( $args['hidden'] ?? array() ) as $name => $value ) {
 				self::hidden( (string) $name, (string) $value );
 			}
@@ -1180,6 +1182,30 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 */
 		public static function toolbar_end(): void {
 			echo '</form>';
+		}
+
+		/**
+		 * Fila de mandos de una lista con dos zonas (2.1.0): a la izquierda y a la derecha, en una línea; por debajo
+		 * de 782 px, una debajo de otra. Para poner juntos dos formularios distintos, por ejemplo la acción en lote
+		 * (bulk_actions() con 'form') y la barra de filtros (toolbar_start()). Se cierra con listbar_end(); entre las
+		 * dos zonas va listbar_side().
+		 */
+		public static function listbar_start(): void {
+			echo '<div class="vf-listbar"><div class="vf-listbar__side">';
+		}
+
+		/**
+		 * Pasa a la zona de la derecha de la fila de mandos.
+		 */
+		public static function listbar_side(): void {
+			echo '</div><div class="vf-listbar__side vf-listbar__side--end">';
+		}
+
+		/**
+		 * Cierra la fila de mandos.
+		 */
+		public static function listbar_end(): void {
+			echo '</div></div>';
 		}
 
 		/**
@@ -1320,14 +1346,18 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *
 		 * @param array $args options (valor => texto; la primera opción vacía la pone el kit), name (por defecto
 		 *                    'bulk_action'), label (texto de la opción vacía y del desplegable), button (texto del
-		 *                    botón), select_all (texto: añade una casilla «todas», útil en el móvil), confirm, id.
+		 *                    botón), select_all (texto: añade una casilla «todas», útil en el móvil), confirm, id,
+		 *                    form (2.1.0: id del formulario del plugin cuando la acción va fuera de él, por ejemplo en
+		 *                    listbar_start(); el desplegable, el botón y la casilla «todas» van con ese formulario).
 		 */
 		public static function bulk_actions( array $args ): void {
 			$id    = (string) ( $args['id'] ?? 'vf-bulk-' . ( ++self::$uid ) );
 			$label = (string) ( $args['label'] ?? self::$labels['bulk'] );
+			$form  = (string) ( $args['form'] ?? '' );
+			$owner = '' !== $form ? array( 'form' => $form ) : array();
 			echo '<div class="vf-bulk">';
 			if ( ! empty( $args['select_all'] ) ) {
-				echo '<label class="vf-check"><input type="checkbox" data-vf-select-all> ' . esc_html( (string) $args['select_all'] ) . '</label>';
+				echo '<label class="vf-check"><input type="checkbox" data-vf-select-all' . self::attr( 'form', $form ) . '> ' . esc_html( (string) $args['select_all'] ) . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() escapa.
 			}
 			echo '<label class="vf-sr" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
 			self::select(
@@ -1335,9 +1365,10 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 					'id'      => $id,
 					'name'    => (string) ( $args['name'] ?? 'bulk_action' ),
 					'options' => array( '' => $label ) + (array) ( $args['options'] ?? array() ),
+					'attrs'   => $owner,
 				)
 			);
-			$attrs = array();
+			$attrs = $owner;
 			if ( ! empty( $args['confirm'] ) ) {
 				$attrs['data-vf-confirm'] = (string) $args['confirm'];
 			}

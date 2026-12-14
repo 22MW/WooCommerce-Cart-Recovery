@@ -543,7 +543,8 @@
 
   // 2.0.0 · Selección en lote: casilla de cada fila (data-vf-select) y casilla «todas» (data-vf-select-all).
   // La «todas» de la cabecera manda en su tabla; la de la barra de acciones en lote, en su formulario.
-  function selectScope(node) { return node.closest('table') || node.closest('form') || node.closest('.vf-panel') || document; }
+  // 2.1.0 (C9): la casilla «todas» de bulk_actions( form ) va con su formulario aunque esté fuera de él.
+  function selectScope(node) { return node.closest('table') || node.form || node.closest('form') || node.closest('.vf-panel') || document; }
   function syncSelectAll() {
     document.querySelectorAll('[data-vf-select-all]').forEach(function (all) {
       var boxes = selectScope(all).querySelectorAll('[data-vf-select]');
@@ -553,6 +554,14 @@
       all.indeterminate = on > 0 && on < boxes.length;
     });
   }
+  // 2.1.0 (C9): un formulario con data-vf-autosubmit se envía solo al cambiar un desplegable o una casilla.
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    var form = t && t.form;
+    if (!form || !form.hasAttribute('data-vf-autosubmit') || !t.matches('select, input[type="checkbox"], input[type="radio"]')) { return; }
+    if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+  });
+
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t.matches) { return; }
@@ -680,6 +689,7 @@
     root.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
     root.querySelectorAll('.vf-table').forEach(fitTable); // 2.1.0 (cr)
     root.querySelectorAll('.vf-stats').forEach(fitStats); // 2.1.0 (M5)
+    root.querySelectorAll('form[data-vf-autosubmit]').forEach(function (f) { f.classList.add('is-autosubmit'); }); // 2.1.0 (C9)
   }
 
   // 2.1.0 (cr): una tabla que no cabe a lo ancho pasa a fichas (clase is-cards), como por debajo de 782 px.
@@ -738,6 +748,7 @@
     document.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
     document.querySelectorAll('.vf-kit .vf-table').forEach(fitTable);
     document.querySelectorAll('.vf-kit .vf-stats').forEach(fitStats);
+    document.querySelectorAll('form[data-vf-autosubmit]').forEach(function (f) { f.classList.add('is-autosubmit'); }); // 2.1.0 (C9)
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

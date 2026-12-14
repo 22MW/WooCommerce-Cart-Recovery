@@ -764,6 +764,14 @@ html[data-vf-theme="dark"] .vf-icon--line img { filter: invert(1); }
 .vf-kit .vf-toolbar label { display: block; margin: 0 0 3px; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
 .vf-kit .vf-toolbar .vf-input,
 .vf-kit .vf-toolbar .vf-select { max-width: none; }
+/* 2.1.0 (C9): barra que se envía sola (toolbar_start( autosubmit )): con JavaScript su botón de enviar no se ve. */
+.vf-kit form[data-vf-autosubmit].is-autosubmit [type="submit"] { display: none; }
+/* 2.1.0 (C9): fila de mandos de una lista (listbar_start()): dos zonas en una línea, a la izquierda y a la derecha. */
+.vf-listbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--vf-space-sm) var(--vf-space-lg); margin: 0 0 var(--vf-space-md); }
+.vf-listbar__side { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--vf-space-sm); min-width: 0; }
+.vf-listbar__side--end { margin-left: auto; justify-content: flex-end; }
+.vf-listbar .vf-toolbar,
+.vf-listbar .vf-bulk { margin: 0; }
 /* Páginas */
 .vf-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--vf-space-sm); }
 .vf-pager__pages { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs); }
@@ -901,7 +909,7 @@ body.vf-modal-open { overflow: hidden; }
   background: var(--vf-bg);
   color: var(--vf-primary);
   font-family: var(--vf-font-display);
-  font-size: var(--vf-size-sm);
+  font-size: var(--vf-size-xs); /* 2.1.0 (cr): decisión del usuario, 2026-12-14 */
   font-weight: 500;
   letter-spacing: 1px;
   line-height: 1.75;
@@ -918,14 +926,22 @@ body.vf-modal-open { overflow: hidden; }
 .vf-app__pill.is-active .vf-app__pill-count { background: var(--vf-surface); color: var(--vf-accent); }
 /* 2.1.0 (cr): con los botones en la cabecera, los botones de header_extra (p. ej. «Documentación») miden como una
    sección sin marcar: mismo alto, misma letra y mayúsculas. Nunca van en violeta salvo al pasar el ratón. */
-.vf-kit.vf-app--header .vf-app__extra .vf-button { height: auto; min-height: 0; padding: 1px var(--vf-space-md); background: var(--vf-bg); color: var(--vf-primary); font-size: var(--vf-size-sm); font-weight: 500; letter-spacing: 1px; line-height: 1.75; text-transform: uppercase; }
+.vf-kit.vf-app--header .vf-app__extra .vf-button { height: auto; min-height: 0; padding: 1px var(--vf-space-md); background: var(--vf-bg); color: var(--vf-primary); font-size: var(--vf-size-xs); font-weight: 500; letter-spacing: 1px; line-height: 1.75; text-transform: uppercase; }
 .vf-kit.vf-app--header .vf-app__extra .vf-button:hover,
 .vf-kit.vf-app--header .vf-app__extra .vf-button:focus { background: var(--vf-accent); color: var(--vf-surface); }
 /* 2.1.0 (cr): si la cabecera no cabe en una línea (clase is-stacked, la pone el script), las secciones bajan a una
    segunda línea, como por debajo de 782 px, y el logo, el día y noche y lo de header_extra siguen arriba a la derecha.
    Si aun así no cabe, el nombre de la píldora se corta con «…»: el logo no baja nunca. */
+/* 2.1.0 (C8): a la izquierda solo el nombre y la versión; a la derecha, juntos y por este orden, las secciones, lo
+   de header_extra, el día y noche y el logo. Si no caben (is-stacked), las secciones bajan a una segunda línea, a la
+   derecha. Por debajo de 782 px, como estaba. */
 @media (min-width: 783px) {
-  .vf-app--header .vf-app__header.is-stacked .vf-app__pills { order: 3; flex: 1 1 100%; }
+  .vf-app--header .vf-app__header > .vf-app__spacer { display: block; order: 1; }
+  .vf-app--header .vf-app__pills { order: 2; }
+  .vf-app--header .vf-app__extra { order: 3; margin-left: 0; }
+  .vf-app--header .vf-app__theme { order: 4; }
+  .vf-app--header .vf-app__logo { order: 5; }
+  .vf-app--header .vf-app__header.is-stacked .vf-app__pills { order: 10; flex: 1 1 100%; justify-content: flex-end; }
   .vf-kit.vf-app--header .vf-app__header.is-stacked .vf-app__brand { display: block; flex: 1 1 0; min-width: 0; max-width: max-content; overflow: hidden; text-overflow: ellipsis; }
   .vf-app--header .vf-app__header.is-stacked .vf-app__brand--ok::before,
   .vf-app--header .vf-app__header.is-stacked .vf-app__brand--error::before { margin-right: 8px; vertical-align: middle; }
@@ -1020,6 +1036,8 @@ body.vf-modal-open { overflow: hidden; }
 
 @media (max-width: 782px) {
   .vf-app.wrap { margin: 0 var(--vf-space-sm) 0 0; }
+  .vf-listbar { flex-direction: column; align-items: stretch; } /* 2.1.0 (C9): las dos zonas, una debajo de otra */
+  .vf-listbar__side--end { margin-left: 0; justify-content: flex-start; }
   .vf-app__header { min-height: 56px; padding: var(--vf-space-sm); }
   .vf-app__logo, html[data-vf-theme="dark"] .vf-app__logo--night, .vf-app__version, .vf-app__spacer { display: none; }
   .vf-kit .vf-app__theme { margin-left: auto; }
@@ -1075,8 +1093,8 @@ body.vf-modal-open { overflow: hidden; }
      siguen en otra línea (nunca desplazamiento a lo ancho). Lo de header_extra, debajo, a la derecha (K39).
      Sin mayúsculas y con la letra de las tablas: así caben 4 secciones a 390 px. */
   .vf-app--header .vf-app__pills { order: 3; flex: 1 1 100%; }
-  .vf-kit .vf-app__pill { flex: 1 1 auto; padding: 1px var(--vf-space-xs); font-size: var(--vf-size-table); letter-spacing: 0; line-height: 2; text-transform: none; }
-  .vf-kit.vf-app--header .vf-app__extra .vf-button { padding: 1px var(--vf-space-sm); font-size: var(--vf-size-table); letter-spacing: 0; line-height: 2; text-transform: none; } /* 2.1.0 (cr): como las secciones */
+  .vf-kit .vf-app__pill { flex: 1 1 auto; padding: 1px var(--vf-space-xs); font-size: var(--vf-size-xs); letter-spacing: 0; line-height: 2; text-transform: none; }
+  .vf-kit.vf-app--header .vf-app__extra .vf-button { padding: 1px var(--vf-space-sm); font-size: var(--vf-size-xs); letter-spacing: 0; line-height: 2; text-transform: none; } /* 2.1.0 (cr): como las secciones */
   .vf-app__foot { padding: 0 var(--vf-space-sm); }
   .vf-cards__item { padding: var(--vf-space-md); }
 }

@@ -27,6 +27,8 @@ Development version, not released. Includes the license changes listed under Unr
 
 - **Carts** (review of the kit screens): sort, bulk action, list and pages in one grey block with white cards; the Abandoned badge is orange (red only for errors); dates in the site date and time format and numbers in the site format (rate «9,09 %»); the card date label is «Created»; the «Run now» and «Import unpaid orders» blocks have titles (Scheduled tasks, Unpaid orders).
 - **License:** status, masked key and expiry as read-only kit facts (the key is still masked).
+- **Carts:** the list controls in one row: Select all and the bulk action on the left; sort and view on the right, applied as soon as they change (same GET reload; without JavaScript the Apply button shows and works). On mobile, one above the other.
+- Header (kit 2.1.0): only the name and the version on the left; on the right, together, the sections, Documentation, day and night and the logo. If they do not fit, the sections drop to a second line on the right. Header buttons use the small text size.
 - Spanish name in the header: «Recuperar carritos».
 
 ### Removed
