@@ -19,21 +19,21 @@ Aquí ves los resultados y cada carrito guardado.
 
 - **Ejecutar ahora:** revisa al momento los carritos abandonados y los pedidos sin pagar, y envía los emails a los que ya les toca. Útil para hacer pruebas.
 - **Importar pedidos impagados:** incorpora pedidos pendientes y fallidos, también los antiguos. **Esos clientes pueden recibir emails.** Al terminar te dice cuántos ha revisado, importado y omitido. Revisa hasta 200 por pulsación.
-- **Eliminación masiva:** activa la selección. Marca carritos (o usa **Seleccionar todos**) y pulsa **Eliminar seleccionados**.
+- **Borrar varios a la vez:** marca la casilla de cada carrito (o **Seleccionar todos**), elige **Borrar** en **Acciones en lote** y pulsa **Aplicar**. Te pide confirmación.
 
 Al borrar un carrito no recibe más emails. Si venía de un pedido, **el pedido no se toca** y no se vuelve a importar.
 
 ## Ordenar y cambiar la vista
 
-Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**) y pulsa **Aplicar**. La vista elegida se recuerda. La lista se reparte en páginas de 20 carritos; usa **Anterior** y **Siguiente** bajo la lista. Al ordenar por estado, los **En espera** salen al final.
+Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**) y pulsa **Aplicar**. La vista elegida se recuerda. La lista se reparte en páginas de 20 carritos; los números de página están bajo la lista. Al ordenar por estado, los **En espera** salen al final.
 
 ## La ficha de un carrito
 
 Muestra el cliente, el total, el origen (**Capturado** en la página de pago o **Importado** de un pedido), las fechas, el **Próximo email**, el pedido enlazado y el último error de envío, si lo hubo.
 
-- **Ver detalle de emails:** enseña qué pasó con cada recordatorio: si se envió, cuándo, si hubo clic y qué cupón llevaba.
+- **Ver detalle de emails:** enseña qué pasó con cada recordatorio: si se envió, cuándo, si hubo clic y qué cupón llevaba. En la vista **Lista** abre también los datos del carrito bajo su fila.
 - **Copiar URL:** copia el enlace de recuperación de ese email, para probarlo o mandarlo tú.
-- **Borrar:** elimina ese carrito.
+- **Borrar:** elimina ese carrito, después de preguntarte.
 
 ## Estados
 

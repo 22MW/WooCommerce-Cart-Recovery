@@ -19,21 +19,21 @@ Here you see the results and every saved cart.
 
 - **Run now:** checks abandoned carts and unpaid orders right away, and sends the emails that are due. Handy for testing.
 - **Import unpaid orders:** adds pending and failed orders, including old ones. **Those customers may receive emails.** When it finishes, it tells you how many it reviewed, imported and skipped. It reviews up to 200 per click.
-- **Bulk delete:** turns on selection. Tick carts (or use **Select all**) and click **Delete selected**.
+- **Deleting several at once:** tick each cart's box (or **Select all**), choose **Delete** in **Bulk actions** and click **Apply**. It asks you to confirm.
 
 A deleted cart gets no more emails. If it came from an order, **the order is left untouched** and is not imported again.
 
 ## Sorting and changing the view
 
-Choose **Sort by** and **View** (**Cards** or **List**) and click **Apply**. Your choice of view is remembered. The list is split into pages of 20 carts; use **Previous** and **Next** under the list. When sorting by status, **Waiting** carts come last.
+Choose **Sort by** and **View** (**Cards** or **List**) and click **Apply**. Your choice of view is remembered. The list is split into pages of 20 carts; the page numbers are under the list. When sorting by status, **Waiting** carts come last.
 
 ## A cart's record
 
 It shows the customer, the total, the source (**Captured** at checkout or **Imported** from an order), the dates, the **Next email**, the linked order and the last sending error, if there was one.
 
-- **View email details:** shows what happened with each reminder: whether it was sent, when, whether it was clicked and which coupon it had.
+- **View email details:** shows what happened with each reminder: whether it was sent, when, whether it was clicked and which coupon it had. In the **List** view it also opens the cart's data under its row.
 - **Copy URL:** copies the recovery link of that email, to test it or send it yourself.
-- **Delete:** removes that cart.
+- **Delete:** removes that cart, after asking you.
 
 ## Statuses
 

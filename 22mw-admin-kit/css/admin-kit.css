@@ -696,6 +696,7 @@ html[data-vf-theme="dark"] .vf-icon--line img { filter: invert(1); }
 
 /* --- Tabla: en el móvil cada fila pasa a ser una ficha -------------------- */
 .vf-kit .vf-table { width: 100%; margin: 0 0 var(--vf-space-md); border: 0; border-collapse: separate; border-spacing: 0; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); overflow: hidden; }
+.vf-kit .vf-table { --vf-table-bg: var(--vf-field-bg); } /* 2.1.0 (cr): el color de la tabla, para el detalle con piezas */
 .vf-kit .vf-table th { padding: var(--vf-space-sm) var(--vf-space-md); background: var(--vf-accent-soft); font-family: var(--vf-font-display); font-size: var(--vf-size-xs); font-weight: 500; letter-spacing: 1px; text-align: left; text-transform: uppercase; }
 .vf-kit .vf-table td { padding: var(--vf-space-sm) var(--vf-space-md); border-top: 2px solid var(--vf-under-bg); font-size: var(--vf-size-table); vertical-align: middle; }
 .vf-kit .vf-table .vf-table__num { text-align: right; white-space: nowrap; }
@@ -716,6 +717,12 @@ html[data-vf-theme="dark"] .vf-icon--line img { filter: invert(1); }
 /* Fila de detalle: la abre una insignia */
 .vf-kit .vf-table tr.vf-table__detail td { padding-top: 0; border-top: 0; color: var(--vf-text-muted); font-size: var(--vf-size-xs); white-space: pre-line; overflow-wrap: anywhere; }
 .vf-kit .vf-table tr.vf-table__detail[hidden] { display: none; }
+/* 2.1.0 (cr): detalle con piezas del kit (table_row( [ detail => Closure ] )). Las cajas, del color de la celda;
+   lo de dentro, del de la tabla. */
+.vf-kit .vf-table tr.vf-table__detail td.vf-table__pieces { --vf-pieces-box: var(--vf-field-bg); color: var(--vf-text); font-size: var(--vf-size-table); white-space: normal; }
+.vf-kit .vf-table__pieces .vf-subcard { margin: 0 0 var(--vf-space-sm); padding: var(--vf-space-md); background: var(--vf-pieces-box); --vf-under-bg: var(--vf-pieces-box); --vf-field-bg: var(--vf-table-bg); }
+.vf-kit .vf-table__pieces > :last-child,
+.vf-kit .vf-table__pieces .vf-cols > :last-child { margin-bottom: 0; }
 /* K-18 (aikb): la fila con el ratón encima toma el violeta suave y, dentro de ella, lo que ya era violeta suave (casilla
    sin marcar, insignia suave…) pasa al color de la tabla, para que se siga viendo. */
 .vf-kit .vf-table tbody tr:hover { --vf-row-hover: var(--vf-accent-soft); }

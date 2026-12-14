@@ -223,7 +223,7 @@ final class LicenseTest extends TestCase
 
 		$_POST = array('wccr_delete_cart_id' => '7', 'wccr_delete_nonce' => 'nonce-wccr_delete_cart_7');
 		$single->invoke($page);
-		$_POST = array('wccr_bulk_nonce' => 'nonce-wccr_bulk_delete', 'wccr_cart_ids' => array('7', '8'));
+		$_POST = array('wccr_bulk_nonce' => 'nonce-wccr_bulk_delete', 'wccr_bulk_action' => 'delete', 'wccr_cart_ids' => array('7', '8'));
 		$bulk->invoke($page);
 
 		$this->assertSame(array('wccr_license_locked', 'wccr_license_locked'), array_column($GLOBALS['wccr_test']['settings_errors'], 0));

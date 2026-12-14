@@ -33,24 +33,8 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
-	 * Render the unified recovery dashboard.
-	 */
-	public function render(): void
-	{
-		if (! current_user_can('manage_woocommerce')) {
-			wp_die(esc_html__('You do not have permission to access this page.', 'woocommerce-cart-recovery'));
-		}
-
-?>
-		<div class="wrap wccr-admin">
-			<h1><?php esc_html_e('Cart Recovery', 'woocommerce-cart-recovery'); ?></h1>
-			<?php $this->render_content(); ?>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render the carts dashboard content without the page wrapper.
+	 * Carts screen with kit pieces: statistics, "Run now" and "Import", sort and view, the list (cards or
+	 * a table) inside one bulk form, and the pages.
 	 */
 	public function render_content(): void
 	{
@@ -69,21 +53,40 @@ final class WCCR_Abandoned_Carts_Page
 		$pages    = max(1, (int) ceil($total / self::PER_PAGE));
 		$paged    = min($this->get_current_page(), $pages);
 		$carts    = $this->cart_repository->list_recovery_items($sort, self::PER_PAGE, ($paged - 1) * self::PER_PAGE);
-		$settings = $this->settings_repository->get();
 		$stats    = $this->stats_service->get_stats();
 
-	?>
-		<?php $this->render_deleted_notice(); ?>
-		<?php $this->render_stats_grid($stats); ?>
-		<?php $this->render_dashboard_actions(); ?>
-		<form id="wccr-bulk-form" method="post">
-			<?php wp_nonce_field('wccr_bulk_delete', 'wccr_bulk_nonce'); ?>
-			<?php $this->render_bulk_bar(); ?>
-		</form>
-		<?php $this->render_toolbar($sort, $view); ?>
-		<?php $this->render_cards_grid($carts, $settings, $view); ?>
-		<?php $this->render_pagination($paged, $pages, $total); ?>
-	<?php
+		\VF_Admin_Kit::panel_start(__('Carts', 'woocommerce-cart-recovery'), array('wide' => true));
+		$this->render_deleted_notice();
+		$this->render_stats_grid($stats);
+		$this->render_dashboard_actions();
+		$this->render_toolbar($sort, $view);
+
+		if (empty($carts)) {
+			\VF_Admin_Kit::empty_state(__('There are no carts to recover yet.', 'woocommerce-cart-recovery'));
+		} else {
+			// One form for the whole list: the boxes of the cards or rows and the bulk action.
+			\VF_Admin_Kit::form_start(array('id' => 'wccr-bulk-form', 'savebar' => false));
+			wp_nonce_field('wccr_bulk_delete', 'wccr_bulk_nonce');
+			\VF_Admin_Kit::bulk_actions(
+				array(
+					'options'    => array('delete' => __('Delete', 'woocommerce-cart-recovery')),
+					'name'       => 'wccr_bulk_action',
+					'button'     => __('Apply', 'woocommerce-cart-recovery'),
+					'select_all' => __('Select all', 'woocommerce-cart-recovery'),
+					'confirm'    => __('Are you sure you want to delete the selected carts?', 'woocommerce-cart-recovery'),
+				)
+			);
+			\VF_Admin_Kit::hint(__('Recovery emails will not be sent to deleted carts.', 'woocommerce-cart-recovery'));
+			if ('list' === $view) {
+				$this->render_list($carts);
+			} else {
+				$this->render_cards_grid($carts);
+			}
+			\VF_Admin_Kit::ajax_form_end();
+		}
+
+		$this->render_pagination($paged, $pages, $total);
+		\VF_Admin_Kit::panel_end();
 	}
 
 	/**
@@ -92,6 +95,11 @@ final class WCCR_Abandoned_Carts_Page
 	private function maybe_handle_bulk_delete(): void
 	{
 		if (! isset($_POST['wccr_bulk_nonce'], $_POST['wccr_cart_ids'])) {
+			return;
+		}
+
+		// The only bulk action of the kit selector.
+		if ('delete' !== sanitize_key(wp_unslash($_POST['wccr_bulk_action'] ?? ''))) {
 			return;
 		}
 
@@ -170,7 +178,7 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
-	 * Render a success notice after delete.
+	 * Success notice after deleting.
 	 */
 	private function render_deleted_notice(): void
 	{
@@ -178,324 +186,316 @@ final class WCCR_Abandoned_Carts_Page
 		if ('' === $deleted) {
 			return;
 		}
-	?>
-		<div class="notice notice-success is-dismissible">
-			<p>
-				<?php
-				if ('bulk' === $deleted) {
-					$bulk_count = absint($_GET['wccr_deleted_count'] ?? 0);
-					echo esc_html(
-						/* translators: %d: number of deleted items */
-						sprintf(_n('%d item deleted.', '%d items deleted.', $bulk_count, 'woocommerce-cart-recovery'), $bulk_count)
-					);
-				} else {
-					echo esc_html__('Recovery item deleted.', 'woocommerce-cart-recovery');
-				}
-				?>
-			</p>
-		</div>
-	<?php
+
+		if ('bulk' === $deleted) {
+			$bulk_count = absint($_GET['wccr_deleted_count'] ?? 0);
+			/* translators: %d: number of deleted items */
+			$text = sprintf(_n('%d item deleted.', '%d items deleted.', $bulk_count, 'woocommerce-cart-recovery'), $bulk_count);
+		} else {
+			$text = __('Recovery item deleted.', 'woocommerce-cart-recovery');
+		}
+
+		\VF_Admin_Kit::note(esc_html($text), 'success');
 	}
 
 	/**
-	 * Render the bulk actions bar.
-	 *
-	 * Phase 1 (normal): "Bulk delete" button + warning text.
-	 * Phase 2 (bulk mode, revealed by JS): buttons visible, Bulk delete hidden.
-	 */
-	private function render_bulk_bar(): void
-	{
-	?>
-		<div class="wccr-bulk-bar wccr-toolbar">
-			<button type="button" id="wccr-bulk-mode-btn" class="button">
-				<?php esc_html_e('Bulk delete', 'woocommerce-cart-recovery'); ?>
-			</button>
-			<div id="wccr-bulk-controls" hidden>
-				<button type="button" id="wccr-select-all" class="button button-secondary">
-					<?php esc_html_e('Select all', 'woocommerce-cart-recovery'); ?>
-				</button>
-				<button type="submit" name="wccr_bulk_action" value="delete" id="wccr-bulk-delete-btn" class="button button-link-delete" hidden>
-					<?php esc_html_e('Delete selected', 'woocommerce-cart-recovery'); ?>
-				</button>
-			</div>
-			<p class="description wccr-bulk-description">
-				<?php esc_html_e('Recovery emails will not be sent to deleted carts.', 'woocommerce-cart-recovery'); ?>
-			</p>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render the statistics cards.
+	 * The statistics, one kit figure each.
 	 *
 	 * @param array<string, float|int> $stats Statistics payload.
 	 */
 	private function render_stats_grid(array $stats): void
 	{
-	?>
-		<div class="wccr-stats-grid">
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['abandoned']); ?></strong><span><?php esc_html_e('Abandoned carts', 'woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['clicked']); ?></strong><span><?php esc_html_e('Recovery clicks', 'woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['recovered']); ?></strong><span><?php esc_html_e('Recovered carts', 'woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['recovery_rate']); ?>%</strong><span><?php esc_html_e('Recovery rate', 'woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo wp_kses_post(wc_price((float) $stats['revenue'])); ?></strong><span><?php esc_html_e('Recovered revenue', 'woocommerce-cart-recovery'); ?></span></div>
-			<div class="wccr-card"><strong><?php echo esc_html((string) $stats['emails_sent']); ?></strong><span><?php esc_html_e('Emails sent', 'woocommerce-cart-recovery'); ?></span></div>
-		</div>
-	<?php
+		\VF_Admin_Kit::stats_start();
+		\VF_Admin_Kit::stat((string) $stats['abandoned'], __('Abandoned carts', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat((string) $stats['clicked'], __('Recovery clicks', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat((string) $stats['recovered'], __('Recovered carts', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat($stats['recovery_rate'] . '%', __('Recovery rate', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat($this->format_money((float) $stats['revenue']), __('Recovered revenue', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat((string) $stats['emails_sent'], __('Emails sent', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stats_end();
 	}
 
 	/**
-	 * Render the run/import action cards under the statistics grid.
+	 * "Run now" and "Import unpaid orders": each its own normal form (works without JavaScript),
+	 * handled by WCCR_Settings_Page::maybe_run_now() and maybe_import_unpaid_orders().
 	 */
 	private function render_dashboard_actions(): void
 	{
-	?>
-		<div class="wccr-dashboard-actions">
-			<form method="post" class="wccr-run-now-form">
-				<?php wp_nonce_field('wccr_run_now', 'wccr_run_now_nonce'); ?>
-				<p class="description"><?php esc_html_e('Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately.', 'woocommerce-cart-recovery'); ?></p>
-				<div class="wccr-run-now-form__actions">
-					<?php submit_button(__('Run now', 'woocommerce-cart-recovery'), 'secondary', 'wccr_run_now', false); ?>
-				</div>
-			</form>
-			<form method="post" class="wccr-run-now-form">
-				<?php wp_nonce_field('wccr_import_unpaid_orders', 'wccr_import_unpaid_nonce'); ?>
-				<p class="description"><?php esc_html_e('Imports existing pending and failed WooCommerce orders that match the recovery rules.', 'woocommerce-cart-recovery'); ?></p>
-				<div class="wccr-run-now-form__actions">
-					<?php submit_button(__('Import unpaid orders', 'woocommerce-cart-recovery'), 'secondary', 'wccr_import_unpaid', false); ?>
-				</div>
-			</form>
-		</div>
-	<?php
+		$url = $this->get_dashboard_url();
+
+		\VF_Admin_Kit::cols_start(2);
+		\VF_Admin_Kit::card_start();
+		\VF_Admin_Kit::text(esc_html__('Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately.', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::post_button(
+			__('Run now', 'woocommerce-cart-recovery'),
+			array(
+				'form'   => true,
+				'url'    => $url,
+				'fields' => array(
+					'wccr_run_now_nonce' => wp_create_nonce('wccr_run_now'),
+					'wccr_run_now'       => '1',
+				),
+			)
+		);
+		\VF_Admin_Kit::card_end();
+		\VF_Admin_Kit::card_start();
+		\VF_Admin_Kit::text(esc_html__('Imports existing pending and failed WooCommerce orders that match the recovery rules.', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::post_button(
+			__('Import unpaid orders', 'woocommerce-cart-recovery'),
+			array(
+				'form'   => true,
+				'url'    => $url,
+				'fields' => array(
+					'wccr_import_unpaid_nonce' => wp_create_nonce('wccr_import_unpaid_orders'),
+					'wccr_import_unpaid'       => '1',
+				),
+			)
+		);
+		\VF_Admin_Kit::card_end();
+		\VF_Admin_Kit::cols_end();
 	}
 
 	/**
-	 * Render the sorting toolbar.
+	 * Sort and view: a GET form that reloads the page.
 	 */
 	private function render_toolbar(string $sort, string $view): void
 	{
-	?>
-		<form method="get" class="wccr-toolbar">
-			<input type="hidden" name="page" value="wccr-cart-recovery">
-			<label for="wccr-sort"><?php esc_html_e('Sort by', 'woocommerce-cart-recovery'); ?></label>
-			<select id="wccr-sort" name="sort">
-				<?php foreach ($this->get_sort_options() as $value => $label) : ?>
-					<option value="<?php echo esc_attr($value); ?>" <?php selected($sort, $value); ?>><?php echo esc_html($label); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<label for="wccr-view"><?php esc_html_e('View', 'woocommerce-cart-recovery'); ?></label>
-			<select id="wccr-view" name="view">
-				<?php foreach ($this->get_view_options() as $value => $label) : ?>
-					<option value="<?php echo esc_attr($value); ?>" <?php selected($view, $value); ?>><?php echo esc_html($label); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<?php submit_button(__('Apply', 'woocommerce-cart-recovery'), 'secondary', '', false); ?>
-		</form>
-	<?php
+		\VF_Admin_Kit::toolbar_start(array('hidden' => array('page' => 'wccr-cart-recovery')));
+		\VF_Admin_Kit::toolbar_field_start('wccr-sort', __('Sort by', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::select(array('id' => 'wccr-sort', 'name' => 'sort', 'value' => $sort, 'options' => $this->get_sort_options()));
+		\VF_Admin_Kit::toolbar_field_end();
+		\VF_Admin_Kit::toolbar_field_start('wccr-view', __('View', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::select(array('id' => 'wccr-view', 'name' => 'view', 'value' => $view, 'options' => $this->get_view_options()));
+		\VF_Admin_Kit::toolbar_field_end();
+		\VF_Admin_Kit::button(__('Apply', 'woocommerce-cart-recovery'), array('type' => 'submit'));
+		\VF_Admin_Kit::toolbar_end();
 	}
 
 	/**
-	 * Render all recovery cards.
+	 * Cards view: one kit card per cart, with its box for the bulk action.
 	 *
-	 * @param array<int, array<string, mixed>> $carts    Recovery rows.
-	 * @param array<string, mixed>             $settings Plugin settings.
+	 * @param array<int, array<string, mixed>> $carts Recovery rows.
 	 */
-	private function render_cards_grid(array $carts, array $settings, string $view): void
+	private function render_cards_grid(array $carts): void
 	{
-	?>
-		<div class="wccr-recovery-grid wccr-recovery-grid--<?php echo esc_attr($view); ?>">
-			<?php foreach ($carts as $cart) : ?>
-				<?php $this->render_recovery_card($cart, $settings); ?>
-			<?php endforeach; ?>
-		</div>
-	<?php
+		\VF_Admin_Kit::cards_start(array('select' => 'wccr_cart_ids', 'select_label' => __('Select item', 'woocommerce-cart-recovery')));
+		foreach ($carts as $cart) {
+			$cart_id = absint($cart['id']);
+			\VF_Admin_Kit::cards_item(
+				array(
+					'id'           => 'wccr-cart-' . $cart_id,
+					'select'       => (string) $cart_id,
+					'badges'       => $this->get_badges($cart),
+					'title'        => $this->get_card_title($cart),
+					'subtitle'     => $this->get_card_subtitle($cart),
+					'amount'       => $this->format_cart_total_label($cart),
+					'facts'        => $this->get_card_facts($cart),
+					'detail_label' => __('View email details', 'woocommerce-cart-recovery'),
+					'detail'       => function () use ($cart): void {
+						$this->render_email_steps($cart, false);
+					},
+					'actions'      => function () use ($cart): void {
+						$this->render_delete_button($cart);
+					},
+				)
+			);
+		}
+		\VF_Admin_Kit::cards_end();
 	}
 
 	/**
-	 * Render a single recovery card.
+	 * List view: a kit table with a box per row; the details (data and emails) open under the row.
 	 *
-	 * @param array<string, mixed> $cart     Recovery row.
-	 * @param array<string, mixed> $settings Plugin settings.
+	 * @param array<int, array<string, mixed>> $carts Recovery rows.
 	 */
-	private function render_recovery_card(array $cart, array $settings): void
+	private function render_list(array $carts): void
 	{
-	?>
-		<article class="wccr-recovery-item">
-			<label class="wccr-switch wccr-cart-switch" aria-label="<?php esc_attr_e('Select item', 'woocommerce-cart-recovery'); ?>" hidden>
-				<input type="checkbox" class="wccr-cart-checkbox" name="wccr_cart_ids[]" value="<?php echo esc_attr(absint($cart['id'])); ?>" form="wccr-bulk-form">
-				<span class="wccr-switch-slider"></span>
-			</label>
-			<?php $this->render_card_header($cart); ?>
-			<div class="wccr-recovery-item__body">
-				<?php $this->render_card_meta($cart); ?>
-				<?php $this->render_email_steps($cart); ?>
-			</div>
-			<?php $this->render_card_actions($cart); ?>
-		</article>
-	<?php
-	}
-
-	/**
-	 * Render the card header.
-	 *
-	 * @param array<string, mixed> $cart Recovery row.
-	 */
-	private function render_card_header(array $cart): void
-	{
-		$title  = $this->get_card_title($cart);
-		$email  = ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'woocommerce-cart-recovery');
-		$total  = $this->format_cart_total_label($cart);
-		$status = (string) $cart['status'];
-	?>
-		<div class="wccr-recovery-item__header">
-			<div class="wccr-recovery-item__badges">
-				<span class="wccr-status-badge wccr-status-badge--<?php echo esc_attr(sanitize_html_class($status)); ?>">
-					<?php echo esc_html($this->get_status_label($status)); ?>
-				</span>
-				<span class="wccr-status-badge wccr-status-badge--source">
-					<?php echo esc_html($this->get_source_badge_label($cart)); ?>
-				</span>
-			</div>
-			<div class="wccr-recovery-item__headline">
-				<p class="wccr-recovery-item__title-line">
-					<span class="wccr-recovery-item__title"><?php echo esc_html($title); ?></span>
-					<span class="wccr-recovery-item__separator">|</span>
-					<span class="wccr-recovery-item__subtitle"><?php echo esc_html($email); ?></span>
-					<span class="wccr-recovery-item__separator">|</span>
-					<span class="wccr-recovery-item__total"><?php echo esc_html($total); ?></span>
-				</p>
-			</div>
-		</div>
-	<?php
-	}
-
-	/**
-	 * Render the card metadata list.
-	 *
-	 * @param array<string, mixed> $cart Recovery row.
-	 */
-	private function render_card_meta(array $cart): void
-	{
-		$meta = array_filter(
-			array(
-				$this->build_meta_item(__('Source', 'woocommerce-cart-recovery'), $this->get_source_label($cart)),
-				$this->build_meta_item(__('Linked order', 'woocommerce-cart-recovery'), $this->get_order_link_html(absint($cart['linked_order_id'] ?? 0))),
-				$this->build_meta_item(__('Order', 'woocommerce-cart-recovery'), $this->get_order_link_html(absint($cart['recovered_order_id'] ?? 0))),
-				$this->build_meta_item(__('Last error', 'woocommerce-cart-recovery'), $this->get_last_error_label($cart)),
-				$this->build_meta_item(__('Abandoned cart created', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['abandoned_at_gmt'] ?? ''))),
-				'order' === ($cart['primary_source'] ?? '') ? $this->build_meta_item(__('Order date', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['created_at_gmt'] ?? ''))) : null,
-				$this->build_meta_item(__('Last update', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) ($cart['updated_at_gmt'] ?? ''))),
-				! empty($cart['next_email_at_gmt']) ? $this->build_meta_item(__('Next email', 'woocommerce-cart-recovery'), $this->email_eligibility_service->format_gmt_for_display((string) $cart['next_email_at_gmt'])) : null,
-				'' !== (string) ($cart['closed_reason'] ?? '') ? $this->build_meta_item(__('Closed because', 'woocommerce-cart-recovery'), $this->get_closed_reason_label((string) $cart['closed_reason'])) : null,
-			)
+		$columns = array(
+			'status'   => __('Status', 'woocommerce-cart-recovery'),
+			'customer' => __('Customer', 'woocommerce-cart-recovery'),
+			'total'    => array('label' => __('Total', 'woocommerce-cart-recovery'), 'num' => true),
+			'updated'  => __('Last update', 'woocommerce-cart-recovery'),
+			'actions'  => __('Actions', 'woocommerce-cart-recovery'),
 		);
 
-		if (empty($meta)) {
-			return;
+		\VF_Admin_Kit::table_start($columns, array('select' => 'wccr_cart_ids', 'select_label' => __('Select item', 'woocommerce-cart-recovery'), 'select_all_label' => __('Select all', 'woocommerce-cart-recovery')));
+		foreach ($carts as $cart) {
+			$badges = $this->get_badges($cart);
+			$email  = $this->get_card_subtitle($cart);
+			\VF_Admin_Kit::table_row(
+				$columns,
+				array(
+					'status'   => \VF_Admin_Kit::capture(
+						static function () use ($badges): void {
+							foreach ($badges as $badge) {
+								\VF_Admin_Kit::badge($badge['label'], $badge['variant']);
+								echo ' ';
+							}
+						}
+					),
+					'customer' => '<strong>' . esc_html($this->get_card_title($cart)) . '</strong>' . ('' !== $email ? '<br>' . esc_html($email) : ''),
+					'total'    => esc_html($this->format_cart_total_label($cart)),
+					'updated'  => esc_html($this->email_eligibility_service->format_gmt_for_display((string) ($cart['updated_at_gmt'] ?? ''))),
+					'actions'  => function () use ($cart): void {
+						\VF_Admin_Kit::badge(__('View email details', 'woocommerce-cart-recovery'), 'soft', array('toggle' => true));
+						echo ' ';
+						$this->render_delete_button($cart);
+					},
+				),
+				array(
+					'select' => (string) absint($cart['id']),
+					'detail' => function () use ($cart): void {
+						\VF_Admin_Kit::facts($this->get_card_facts($cart));
+						$this->render_email_steps($cart, true);
+					},
+				)
+			);
 		}
-	?>
-		<div class="wccr-meta-line">
-			<?php foreach (array_values($meta) as $index => $item) : ?>
-				<div class="wccr-meta-line__item">
-					<span class="wccr-meta-line__label"><?php echo esc_html((string) $item['label']); ?></span>
-					<span class="wccr-meta-line__separator">-</span>
-					<span class="wccr-meta-line__value">
-						<?php echo ! empty($item['is_html']) ? wp_kses_post((string) $item['value']) : esc_html((string) $item['value']); ?>
-					</span>
-				</div>
-				<?php if ($index < count($meta) - 1) : ?>
-					<span class="wccr-meta-line__pipe">|</span>
-				<?php endif; ?>
-			<?php endforeach; ?>
-		</div>
-	<?php
+		\VF_Admin_Kit::table_end();
 	}
 
 	/**
-	 * Render the action area for a card.
+	 * Status and origin badges of a cart.
 	 *
 	 * @param array<string, mixed> $cart Recovery row.
+	 * @return array<int, array{label:string, variant:string}>
 	 */
-	private function render_card_actions(array $cart): void
+	private function get_badges(array $cart): array
 	{
-	?>
-		<div class="wccr-actions">
-			<?php $this->render_email_steps_toggle($cart); ?>
-			<form method="post" class="wccr-delete-form">
-				<?php wp_nonce_field('wccr_delete_cart_' . absint($cart['id']), 'wccr_delete_nonce'); ?>
-				<input type="hidden" name="wccr_delete_cart_id" value="<?php echo esc_attr(absint($cart['id'])); ?>">
-				<button type="submit" class="button button-link-delete"><?php esc_html_e('Delete', 'woocommerce-cart-recovery'); ?></button>
-			</form>
-		</div>
-	<?php
+		$status = (string) $cart['status'];
+
+		return array(
+			array('label' => $this->get_status_label($status), 'variant' => $this->get_status_variant($status)),
+			array('label' => $this->get_source_badge_label($cart), 'variant' => 'soft'),
+		);
 	}
 
 	/**
-	 * Render the toggle button used to show or hide email steps.
-	 *
-	 * @param array<string, mixed> $cart Recovery row.
+	 * Kit badge tone of a status (same meaning as the colours of the old screen).
 	 */
-	private function render_email_steps_toggle(array $cart): void
+	private function get_status_variant(string $status): string
 	{
-	?>
-		<div class="wccr-email-steps-toggle">
-			<button type="button" class="button button-secondary wccr-email-toggle" data-target="wccr-email-steps-<?php echo esc_attr(absint($cart['id'])); ?>" aria-expanded="false">
-				<?php esc_html_e('View email details', 'woocommerce-cart-recovery'); ?>
-			</button>
-		</div>
-	<?php
+		$variants = array(
+			'abandoned' => 'danger',
+			'clicked'   => 'primary',
+			'recovered' => 'success',
+		);
+
+		return $variants[$status] ?? 'soft';
 	}
 
 	/**
-	 * Render per-email-step tracking blocks.
+	 * The data of a cart, "name: value" (the empty ones are not shown).
+	 *
+	 * @param array<string, mixed> $cart Recovery row.
+	 * @return array<int, array<string, string>>
+	 */
+	private function get_card_facts(array $cart): array
+	{
+		$date = fn(string $key): string => $this->display_value($this->email_eligibility_service->format_gmt_for_display((string) ($cart[$key] ?? '')));
+
+		return array(
+			array('label' => __('Source', 'woocommerce-cart-recovery'), 'value' => $this->get_source_label($cart)),
+			$this->get_order_fact(__('Linked order', 'woocommerce-cart-recovery'), absint($cart['linked_order_id'] ?? 0)),
+			$this->get_order_fact(__('Order', 'woocommerce-cart-recovery'), absint($cart['recovered_order_id'] ?? 0)),
+			array('label' => __('Last error', 'woocommerce-cart-recovery'), 'value' => $this->display_value($this->get_last_error_label($cart))),
+			array('label' => __('Abandoned cart created', 'woocommerce-cart-recovery'), 'value' => $date('abandoned_at_gmt')),
+			array('label' => __('Order date', 'woocommerce-cart-recovery'), 'value' => 'order' === ($cart['primary_source'] ?? '') ? $date('created_at_gmt') : ''),
+			array('label' => __('Last update', 'woocommerce-cart-recovery'), 'value' => $date('updated_at_gmt')),
+			array('label' => __('Next email', 'woocommerce-cart-recovery'), 'value' => $date('next_email_at_gmt')),
+			array('label' => __('Closed because', 'woocommerce-cart-recovery'), 'value' => '' !== (string) ($cart['closed_reason'] ?? '') ? $this->get_closed_reason_label((string) $cart['closed_reason']) : ''),
+		);
+	}
+
+	/**
+	 * An order as a fact: "#123" linked to its edit screen, or nothing without an order.
+	 *
+	 * @return array<string, string>
+	 */
+	private function get_order_fact(string $label, int $order_id): array
+	{
+		if (! $order_id) {
+			return array('label' => $label, 'value' => '');
+		}
+
+		return array(
+			'label' => $label,
+			'value' => '#' . $order_id,
+			'url'   => (string) get_edit_post_link($order_id, 'raw'),
+		);
+	}
+
+	/**
+	 * "-" means no value: the facts leave it out.
+	 */
+	private function display_value(string $value): string
+	{
+		return '-' === trim($value) ? '' : $value;
+	}
+
+	/**
+	 * "Delete" of one cart: a normal POST built by the kit after its confirmation (it sits inside the
+	 * bulk form, so it cannot be a form of its own).
 	 *
 	 * @param array<string, mixed> $cart Recovery row.
 	 */
-	private function render_email_steps(array $cart): void
+	private function render_delete_button(array $cart): void
+	{
+		$cart_id = absint($cart['id']);
+
+		\VF_Admin_Kit::post_button(
+			__('Delete', 'woocommerce-cart-recovery'),
+			array(
+				'url'            => $this->get_dashboard_url(),
+				'fields'         => array(
+					'wccr_delete_cart_id' => (string) $cart_id,
+					'wccr_delete_nonce'   => wp_create_nonce('wccr_delete_cart_' . $cart_id),
+				),
+				'small'          => true,
+				'variant'        => 'danger',
+				'confirm'        => __('Delete this recovery item?', 'woocommerce-cart-recovery'),
+				'confirm_title'  => __('Delete', 'woocommerce-cart-recovery'),
+				'confirm_ok'     => __('Delete', 'woocommerce-cart-recovery'),
+				'confirm_danger' => true,
+			)
+		);
+	}
+
+	/**
+	 * The three emails of a cart, one box each: its data and the button that copies its recovery URL.
+	 *
+	 * @param array<string, mixed> $cart    Recovery row.
+	 * @param bool                 $columns Three boxes in one line (list view) or one under another (cards).
+	 */
+	private function render_email_steps(array $cart, bool $columns): void
 	{
 		$sent_logs = $this->email_log_repository->get_sent_logs_for_cart(absint($cart['id']));
-	?>
-		<div class="wccr-email-steps" id="wccr-email-steps-<?php echo esc_attr(absint($cart['id'])); ?>" hidden>
-			<?php foreach (array(1, 2, 3) as $step) : ?>
-				<?php $this->render_email_step_card($cart, $step, $sent_logs[$step] ?? array()); ?>
-			<?php endforeach; ?>
-		</div>
-	<?php
+
+		if ($columns) {
+			\VF_Admin_Kit::cols_start(3);
+		}
+		foreach (array(1, 2, 3) as $step) {
+			$log = $sent_logs[$step] ?? array();
+			\VF_Admin_Kit::subcard_start();
+			/* translators: %d: email step number */
+			\VF_Admin_Kit::text('<strong>' . esc_html(sprintf(__('Email %d', 'woocommerce-cart-recovery'), $step)) . '</strong>');
+			\VF_Admin_Kit::facts($this->get_email_step_items($cart, $step, $log));
+			\VF_Admin_Kit::button(
+				__('Copy URL', 'woocommerce-cart-recovery'),
+				array(
+					'small' => true,
+					'attrs' => array('data-vf-copy' => $this->recovery_service->build_recovery_url(absint($cart['id']), (string) ($log['coupon_code'] ?? '') ?: null, $step)),
+				)
+			);
+			\VF_Admin_Kit::subcard_end();
+		}
+		if ($columns) {
+			\VF_Admin_Kit::cols_end();
+		}
 	}
 
 	/**
-	 * Render the tracking card for one email step.
-	 *
-	 * @param array<string, mixed> $cart Recovery row.
-	 * @param array<string, mixed> $log  Step log row.
-	 */
-	private function render_email_step_card(array $cart, int $step, array $log): void
-	{
-		$items = $this->get_email_step_items($cart, $step, $log);
-	?>
-		<div class="wccr-email-step-card">
-			<div class="wccr-card-title"><?php echo esc_html(sprintf( /* translators: %d: email step number */__('Email %d', 'woocommerce-cart-recovery'), $step)); ?></div>
-			<?php if (! empty($items)) : ?>
-				<div class="wccr-email-step-card__meta">
-					<?php foreach (array_values($items) as $index => $item) : ?>
-						<div class="wccr-email-step-card__item">
-							<span class="wccr-email-step-card__label"><?php echo esc_html((string) $item['label']); ?></span>
-							<span class="wccr-email-step-card__separator">-</span>
-							<span class="<?php echo esc_attr($this->get_email_step_value_class($item)); ?>"><?php echo esc_html((string) $item['value']); ?></span>
-						</div>
-						<?php if ($index < count($items) - 1) : ?>
-							<span class="wccr-email-step-card__pipe">|</span>
-						<?php endif; ?>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-			<?php echo wp_kses_post($this->get_step_recovery_url_html($cart, $step, (string) ($log['coupon_code'] ?? ''))); ?>
-		</div>
-<?php
-	}
-
-	/**
-	 * Render the page navigation under the list (hidden with a single page).
+	 * The pages under the list (nothing with a single page).
 	 */
 	private function render_pagination(int $paged, int $pages, int $total): void
 	{
@@ -503,19 +503,16 @@ final class WCCR_Abandoned_Carts_Page
 			return;
 		}
 
-	?>
-		<nav class="wccr-pagination" aria-label="<?php esc_attr_e('Pages', 'woocommerce-cart-recovery'); ?>">
-			<p class="wccr-pagination__info">
-				<?php echo esc_html(sprintf( /* translators: 1: current page, 2: total pages, 3: total items */ __('Page %1$d of %2$d (%3$d items)', 'woocommerce-cart-recovery'), $paged, $pages, $total)); ?>
-			</p>
-			<?php if ($paged > 1) : ?>
-				<a class="button button-secondary wccr-pagination__link" href="<?php echo esc_url($this->get_dashboard_url(array('paged' => $paged - 1))); ?>"><?php esc_html_e('Previous', 'woocommerce-cart-recovery'); ?></a>
-			<?php endif; ?>
-			<?php if ($paged < $pages) : ?>
-				<a class="button button-secondary wccr-pagination__link" href="<?php echo esc_url($this->get_dashboard_url(array('paged' => $paged + 1))); ?>"><?php esc_html_e('Next', 'woocommerce-cart-recovery'); ?></a>
-			<?php endif; ?>
-		</nav>
-	<?php
+		\VF_Admin_Kit::pager(
+			array(
+				'current' => $paged,
+				'total'   => $pages,
+				// The kit puts the number where %d is; a placeholder first, so no URL encoding turns it into %25d.
+				'url'     => str_replace('wccr_page_number', '%d', $this->get_dashboard_url(array('paged' => 'wccr_page_number'))),
+				/* translators: 1: current page, 2: total pages, 3: total items */
+				'summary' => sprintf(__('Page %1$d of %2$d (%3$d items)', 'woocommerce-cart-recovery'), $paged, $pages, $total),
+			)
+		);
 	}
 
 	/**
@@ -606,23 +603,6 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
-	 * Get the order link or a fallback label.
-	 */
-	private function get_order_link_html(int $order_id): string
-	{
-		if (! $order_id) {
-			return '-';
-		}
-
-		$url = get_edit_post_link($order_id);
-		if (! $url) {
-			return '#' . $order_id;
-		}
-
-		return sprintf('<a href="%s">#%d</a>', esc_url($url), $order_id);
-	}
-
-	/**
 	 * Get a human-friendly purchase label.
 	 *
 	 * @param array<string, mixed> $cart Recovery row.
@@ -635,6 +615,18 @@ final class WCCR_Abandoned_Carts_Page
 		}
 
 		return ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'woocommerce-cart-recovery');
+	}
+
+	/**
+	 * The email under the title, unless the title already is the email (a cart without a name).
+	 *
+	 * @param array<string, mixed> $cart Recovery row.
+	 */
+	private function get_card_subtitle(array $cart): string
+	{
+		$email = ! empty($cart['email']) ? (string) $cart['email'] : __('No email', 'woocommerce-cart-recovery');
+
+		return $email === $this->get_card_title($cart) ? '' : $email;
 	}
 
 	/**
@@ -702,24 +694,6 @@ final class WCCR_Abandoned_Carts_Page
 	}
 
 	/**
-	 * Build one compact meta item when it has meaningful content.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function build_meta_item(string $label, string $value): ?array
-	{
-		if ('' === trim(wp_strip_all_tags($value)) || '-' === trim($value)) {
-			return null;
-		}
-
-		return array(
-			'label'   => $label,
-			'value'   => $value,
-			'is_html' => str_contains($value, '<a '),
-		);
-	}
-
-	/**
 	 * Return the latest email error for one cart when available.
 	 *
 	 * @param array<string, mixed> $cart Recovery row.
@@ -728,26 +702,6 @@ final class WCCR_Abandoned_Carts_Page
 	{
 		$error = trim($this->email_log_repository->get_last_error_for_cart(absint($cart['id'])));
 		return '' !== $error ? $error : '-';
-	}
-
-	/**
-	 * Build the copy-url button for a specific email step.
-	 *
-	 * @param array<string, mixed> $cart Recovery row.
-	 */
-	private function get_step_recovery_url_html(array $cart, int $step, string $coupon_code): string
-	{
-		if (empty($cart['id'])) {
-			return '-';
-		}
-
-		$recovery_url = $this->recovery_service->build_recovery_url(absint($cart['id']), $coupon_code ?: null, $step);
-
-		return sprintf(
-			'<button type="button" class="button button-secondary wccr-copy-url" data-url="%s">%s</button>',
-			esc_attr($recovery_url),
-			esc_html__('Copy URL', 'woocommerce-cart-recovery')
-		);
 	}
 
 	/**
@@ -809,24 +763,16 @@ final class WCCR_Abandoned_Carts_Page
 			'value' => $this->get_step_clicked_label($cart, $step, $log),
 		);
 
-		$items[] = array(
+		$resolved = array(
 			'label' => __('Resolved', 'woocommerce-cart-recovery'),
 			'value' => $this->get_step_resolved_label($cart, $step),
-			'value_class' => $this->is_resolved_step($cart, $step) ? 'wccr-email-step-card__value wccr-status-badge wccr-status-badge--recovered' : 'wccr-email-step-card__value',
 		);
+		if ($this->is_resolved_step($cart, $step)) {
+			$resolved['badge'] = 'success';
+		}
+		$items[] = $resolved;
 
 		return $items;
-	}
-
-	/**
-	 * Get the CSS class list for one step value.
-	 *
-	 * @param array<string, mixed> $item Step item payload.
-	 */
-	private function get_email_step_value_class(array $item): string
-	{
-		$value_class = isset($item['value_class']) ? trim((string) $item['value_class']) : '';
-		return '' !== $value_class ? $value_class : 'wccr-email-step-card__value';
 	}
 
 	/**
@@ -876,5 +822,13 @@ final class WCCR_Abandoned_Carts_Page
 		);
 
 		return trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(html_entity_decode($formatted, ENT_QUOTES, 'UTF-8'))));
+	}
+
+	/**
+	 * A plain-text money amount (for the statistics).
+	 */
+	private function format_money(float $amount): string
+	{
+		return trim(preg_replace('/\s+/', ' ', wp_strip_all_tags(html_entity_decode(wc_price($amount), ENT_QUOTES, 'UTF-8'))));
 	}
 }

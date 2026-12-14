@@ -1251,7 +1251,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *                       ficha, sin el nombre de la columna, y las celdas vacías no salen), cont (la fila sigue a la de arriba:
 		 *                       mismo grupo, sin línea entre ellas), same (claves de las celdas que repiten la de arriba: solo se ven en
 		 *                       el móvil, donde cada fila es una ficha), detail (texto de una fila de detalle escondida, que abre una
-		 *                       insignia con toggle), allowed (etiquetas admitidas, formato de wp_kses(); sin él, las de una entrada),
+		 *                       insignia con toggle; 2.1.0: o una función (Closure) que escribe piezas del kit), allowed (etiquetas admitidas, formato de wp_kses(); sin él, las de una entrada),
 		 *                       select (valor de la casilla de la fila, si la tabla la lleva), select_label (texto de esa casilla),
 		 *                       class, attrs (atributos de la fila: data-*…).
 		 */
@@ -1293,8 +1293,12 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 				echo '<td data-label="' . esc_attr( $label ) . '"' . ( '' !== $classes ? ' class="' . esc_attr( $classes ) . '"' : '' ) . '><span>' . $html . '</span></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() o los ayudantes del kit.
 			}
 			echo '</tr>';
-			if ( isset( $args['detail'] ) && '' !== trim( (string) $args['detail'] ) ) {
-				echo '<tr class="vf-table__detail" hidden><td colspan="' . ( count( $columns ) + ( '' !== $select ? 1 : 0 ) ) . '">' . esc_html( (string) $args['detail'] ) . '</td></tr>';
+			$colspan = count( $columns ) + ( '' !== $select ? 1 : 0 );
+			if ( ( $args['detail'] ?? null ) instanceof \Closure ) {
+				// 2.1.0: un detalle con piezas del kit (subcard(), facts(), botones…), como el de una tarjeta.
+				echo '<tr class="vf-table__detail" hidden><td class="vf-table__pieces" colspan="' . (int) $colspan . '">' . self::capture( $args['detail'] ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Lo escriben los ayudantes del kit.
+			} elseif ( isset( $args['detail'] ) && '' !== trim( (string) $args['detail'] ) ) {
+				echo '<tr class="vf-table__detail" hidden><td colspan="' . (int) $colspan . '">' . esc_html( (string) $args['detail'] ) . '</td></tr>';
 			}
 		}
 

@@ -257,10 +257,7 @@ final class WCCR_Admin_Menu
 		} elseif ('settings' === $tab) {
 			$this->settings_page->render_content();
 		} else {
-			// Temporary: the carts screen still uses the old styles until it moves to the kit.
-			echo '<div class="wccr-admin">';
 			$this->carts_page->render_content();
-			echo '</div>';
 		}
 	}
 

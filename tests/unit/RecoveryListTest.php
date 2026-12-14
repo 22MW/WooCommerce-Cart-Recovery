@@ -90,41 +90,53 @@ final class RecoveryListTest extends TestCase
 		$this->assertSame('', $this->pagination(1, 1, 12));
 	}
 
-	public function test_pagination_links_follow_the_current_page(): void
+	public function test_pagination_is_the_kit_pager_with_links_to_every_page(): void
 	{
 		$middle = $this->pagination(2, 3, 50);
-		$this->assertStringContainsString('wccr-pagination', $middle);
-		$this->assertStringContainsString('paged=1', $middle);
-		$this->assertStringContainsString('paged=3', $middle);
-
-		$first = $this->pagination(1, 3, 50);
-		$this->assertStringNotContainsString('Previous', $first);
-		$this->assertStringContainsString('Next', $first);
-
-		$last = $this->pagination(3, 3, 50);
-		$this->assertStringContainsString('Previous', $last);
-		$this->assertStringNotContainsString('Next', $last);
+		$this->assertStringContainsString('<div class="vf-pager"><span>Page 2 of 3 (50 items)</span>', $middle);
+		$this->assertStringContainsString('<span class="vf-pager__page is-current" aria-current="page">2</span>', $middle);
+		$this->assertMatchesRegularExpression('/<a class="vf-pager__page" href="[^"]*paged=1[^"]*">1<\/a>/', $middle);
+		$this->assertMatchesRegularExpression('/<a class="vf-pager__page" href="[^"]*paged=3[^"]*">3<\/a>/', $middle);
+		$this->assertStringNotContainsString('%d', $middle);
 	}
 
-	public function test_the_page_info_is_a_paragraph_so_it_gets_the_framework_text_size(): void
+	public function test_status_badges_keep_their_meaning_with_kit_tones(): void
 	{
-		// The framework sets the normal text size (18px) on `.wccr-admin p`, not on a bare span.
-		$info = $this->pagination(1, 2, 23);
-		$this->assertStringContainsString('<p class="wccr-pagination__info">', $info);
-		$this->assertStringContainsString('Page 1 of 2 (23 items)', $info);
-		$this->assertStringNotContainsString('<span class="wccr-pagination__info"', $info);
-
-		$css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/css/admin.css');
-		$this->assertMatchesRegularExpression('/\.wccr-admin p,[^{]*\{[^}]*font-size:\s*18px/s', $css);
-		preg_match('/\.wccr-pagination__info \{([^}]*)\}/', $css, $rule);
-		$this->assertStringNotContainsString('font-size', $rule[1], 'No size of its own: it inherits the framework one.');
-		$this->assertStringContainsString('margin: 0 auto 0 0', $rule[1]);
+		$this->assertSame('soft', $this->call('get_status_variant', array('active')));
+		$this->assertSame('danger', $this->call('get_status_variant', array('abandoned')));
+		$this->assertSame('primary', $this->call('get_status_variant', array('clicked')));
+		$this->assertSame('success', $this->call('get_status_variant', array('recovered')));
+		$this->assertSame('soft', $this->call('get_status_variant', array('closed')));
 	}
 
-	public function test_framework_has_the_new_components(): void
+	public function test_the_email_is_not_repeated_under_a_title_that_already_is_the_email(): void
 	{
-		$css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/css/admin.css');
-		$this->assertStringContainsString('.wccr-status-badge--active', $css);
-		$this->assertStringContainsString('.wccr-pagination {', $css);
+		$this->assertSame('', $this->call('get_card_subtitle', array(array('customer_name' => '', 'email' => 'a@b.test'))));
+		$this->assertSame('a@b.test', $this->call('get_card_subtitle', array(array('customer_name' => 'Ana', 'email' => 'a@b.test'))));
+	}
+
+	public function test_the_bulk_form_only_deletes_with_the_delete_action(): void
+	{
+		// No repositories: reaching them would fail, so a pass means nothing was touched.
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST = array('wccr_bulk_nonce' => 'nonce-wccr_bulk_delete', 'wccr_cart_ids' => array('7'));
+		$this->call('maybe_handle_bulk_delete');
+		$_POST['wccr_bulk_action'] = '';
+		$this->call('maybe_handle_bulk_delete');
+		$_POST['wccr_bulk_action'] = 'other';
+		$this->call('maybe_handle_bulk_delete');
+		$this->assertSame(array(), $GLOBALS['wccr_test']['settings_errors']);
+		$_POST = array();
+	}
+
+	public function test_the_screen_uses_kit_pieces_only(): void
+	{
+		$source = (string) file_get_contents(dirname(__DIR__, 2) . '/includes/admin/class-abandoned-carts-page.php');
+		foreach (array('class="wccr-', 'class="button', 'wccr-switch', 'form="wccr-bulk-form"', 'style=') as $old) {
+			$this->assertStringNotContainsString($old, $source, $old);
+		}
+		foreach (array('stats_start', 'cards_item', 'table_start', 'bulk_actions', 'toolbar_start', 'post_button', 'data-vf-copy', 'pager') as $piece) {
+			$this->assertStringContainsString($piece, $source, $piece);
+		}
 	}
 }
