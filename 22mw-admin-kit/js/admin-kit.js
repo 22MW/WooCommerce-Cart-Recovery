@@ -351,6 +351,32 @@
     if (window.ResizeObserver) { new ResizeObserver(measure).observe(header); }
     else { window.addEventListener('resize', measure); }
 
+    // 2.1.0 (cr): con los botones en la cabecera, si no cabe todo en una línea, bajan las secciones a la segunda
+    // (clase is-stacked); el logo, el día y noche y lo de header_extra siguen juntos a la derecha en la primera.
+    // Se mide sin la clase: así vale para cualquier nombre, número de secciones o traducción.
+    if (app.classList.contains('vf-app--header')) {
+      var lastWidth = -1;
+      var stack = function () {
+        var first = header.firstElementChild;
+        if (!first) { return; }
+        header.classList.remove('is-stacked');
+        var bottom = first.getBoundingClientRect().bottom;
+        var wrapped = Array.prototype.some.call(header.children, function (c) {
+          var r = c.getBoundingClientRect();
+          return r.height > 0 && r.top >= bottom - 1;
+        });
+        header.classList.toggle('is-stacked', wrapped);
+      };
+      stack();
+      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(stack); }
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+          var w = app.clientWidth;
+          if (w !== lastWidth) { lastWidth = w; stack(); }
+        }).observe(app);
+      } else { window.addEventListener('resize', stack); }
+    }
+
     // 2.0.0 (K-2): en el móvil el menú se abre justo debajo del borde real de la cabecera. Por debajo de 600 px la
     // barra de WordPress no es fija y la cabecera baja con ella al principio de la página.
     function placeNav() { app.style.setProperty('--vf-shell-nav-top', Math.max(0, Math.round(header.getBoundingClientRect().bottom + 6)) + 'px'); }
@@ -652,6 +678,28 @@
   function mount(root) {
     if (!root || !root.querySelectorAll) { return; }
     root.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
+    root.querySelectorAll('.vf-table').forEach(fitTable); // 2.1.0 (cr)
+  }
+
+  // 2.1.0 (cr): una tabla que no cabe a lo ancho pasa a fichas (clase is-cards), como por debajo de 782 px.
+  // Se mide sin la clase cada vez que cambia el ancho de su caja: vale para cualquier número de columnas.
+  function fitTable(table) {
+    if (!table || table.getAttribute('data-vf-fit') === '1') { return; }
+    table.setAttribute('data-vf-fit', '1');
+    var box = table.parentElement;
+    var lastWidth = -1;
+    function fit() {
+      table.classList.remove('is-cards');
+      if (!box || box.clientWidth === 0) { return; }
+      table.classList.toggle('is-cards', table.offsetWidth > box.clientWidth + 1);
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+    if (window.ResizeObserver && box) {
+      new ResizeObserver(function () {
+        if (box.clientWidth !== lastWidth) { lastWidth = box.clientWidth; fit(); }
+      }).observe(box);
+    } else { window.addEventListener('resize', fit); }
   }
 
   function init() {
@@ -660,6 +708,7 @@
     openFoldFromHash();
     document.querySelectorAll('.vf-app').forEach(initShell);
     document.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
+    document.querySelectorAll('.vf-kit .vf-table').forEach(fitTable);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

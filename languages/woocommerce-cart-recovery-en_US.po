@@ -51,7 +51,7 @@ msgstr "Carts"
 
 #: includes/admin/class-abandoned-carts-page.php:64
 msgid "There are no carts to recover yet."
-msgstr ""
+msgstr "There are no carts to recover yet."
 
 #: includes/admin/class-abandoned-carts-page.php:71
 #: includes/admin/class-abandoned-carts-page.php:446
@@ -167,7 +167,7 @@ msgstr "Status"
 
 #: includes/admin/class-abandoned-carts-page.php:314
 msgid "Customer"
-msgstr ""
+msgstr "Customer"
 
 #: includes/admin/class-abandoned-carts-page.php:315
 #: includes/domain/class-email-renderer.php:266
@@ -180,9 +180,8 @@ msgid "Last update"
 msgstr "Last update"
 
 #: includes/admin/class-abandoned-carts-page.php:317
-#, fuzzy
 msgid "Actions"
-msgstr "Active"
+msgstr "Actions"
 
 #: includes/admin/class-abandoned-carts-page.php:397
 msgid "Source"
@@ -359,67 +358,63 @@ msgstr "Yes (%s)"
 
 #: includes/admin/class-admin-menu.php:79
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: includes/admin/class-admin-menu.php:80
 msgid "Help"
-msgstr ""
+msgstr "Help"
 
 #: includes/admin/class-admin-menu.php:81
-#, fuzzy
 msgid "Close"
-msgstr "Closed"
+msgstr "Close"
 
 #: includes/admin/class-admin-menu.php:82
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: includes/admin/class-admin-menu.php:83
 msgid "Cancel"
-msgstr ""
+msgstr "Cancel"
 
 #: includes/admin/class-admin-menu.php:84
-#, fuzzy
 msgid "Copied."
-msgstr "Copied"
+msgstr "Copied."
 
 #: includes/admin/class-admin-menu.php:85
 msgid "Show"
-msgstr ""
+msgstr "Show"
 
 #: includes/admin/class-admin-menu.php:86
 msgid "Hide"
-msgstr ""
+msgstr "Hide"
 
 #: includes/admin/class-admin-menu.php:87
 msgid "Remove"
-msgstr ""
+msgstr "Remove"
 
 #: includes/admin/class-admin-menu.php:88
 msgid "Something went wrong. Please try again."
-msgstr ""
+msgstr "Something went wrong. Please try again."
 
 #: includes/admin/class-admin-menu.php:89
 msgid "Day or night mode"
-msgstr ""
+msgstr "Day or night mode"
 
 #: includes/admin/class-admin-menu.php:91
-#, fuzzy
 msgid "Select"
-msgstr "Select all"
+msgstr "Select"
 
 #: includes/admin/class-admin-menu.php:92
 msgid "Bulk actions"
-msgstr ""
+msgstr "Bulk actions"
 
 #: includes/admin/class-admin-menu.php:94
-#, fuzzy
 msgid "Loading…"
-msgstr "Saving…"
+msgstr "Loading…"
 
 #: includes/admin/class-admin-menu.php:95
 msgid "Details"
-msgstr ""
+msgstr "Details"
 
 #: includes/admin/class-admin-menu.php:127
 msgid ""
@@ -459,7 +454,7 @@ msgstr "License"
 
 #: includes/admin/class-admin-menu.php:233
 msgid "This screen cannot be shown in full."
-msgstr ""
+msgstr "This screen cannot be shown in full."
 
 #. translators: 1: version of the 22MW Admin Kit that is loaded, 2: minimum version
 #: includes/admin/class-admin-menu.php:237
@@ -467,7 +462,7 @@ msgid ""
 "Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and "
 "Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a "
 "moment to work here."
-msgstr ""
+msgstr "Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a moment to work here."
 
 #: includes/admin/class-documentation.php:35
 #: includes/admin/class-documentation.php:40
@@ -487,7 +482,7 @@ msgid ""
 "The license opens the Cart Recovery settings and lets you install updates. "
 "The shop, the recovery emails and the scheduled tasks work the same with or "
 "without a license."
-msgstr ""
+msgstr "The license opens the Cart Recovery settings and lets you install updates. The shop, the recovery emails and the scheduled tasks work the same with or without a license."
 
 #: includes/admin/class-license-page.php:124
 msgid ""
@@ -498,9 +493,8 @@ msgstr ""
 "Upload Plugin"
 
 #: includes/admin/class-license-page.php:185
-#, fuzzy
 msgid "License status"
-msgstr "License"
+msgstr "License status"
 
 #: includes/admin/class-license-page.php:192
 msgid "Key"
@@ -750,7 +744,7 @@ msgstr "Translated defaults restored."
 
 #: includes/admin/class-settings-page.php:201
 msgid "Translated texts loaded. Save the changes to keep them."
-msgstr ""
+msgstr "Translated texts loaded. Save the changes to keep them."
 
 #: includes/admin/class-settings-page.php:227
 msgid "Recovery detector and email queue executed manually."
@@ -758,11 +752,11 @@ msgstr "Recovery detector and email queue executed manually."
 
 #: includes/admin/class-settings-page.php:286
 msgid "There are unsaved changes."
-msgstr ""
+msgstr "There are unsaved changes."
 
 #: includes/admin/class-settings-page.php:286
 msgid "Save changes"
-msgstr ""
+msgstr "Save changes"
 
 #: includes/admin/class-settings-page.php:290
 msgid "WooCommerce order cleanup periods"
@@ -770,7 +764,7 @@ msgstr "WooCommerce order cleanup periods"
 
 #: includes/admin/class-settings-page.php:305
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #: includes/admin/class-settings-page.php:307
 msgid "Mark cart as abandoned after (minutes)"
@@ -867,14 +861,12 @@ msgid "No matches found."
 msgstr "No matches found."
 
 #: includes/admin/class-settings-page.php:457
-#, fuzzy
 msgid "Recovery emails"
-msgstr "Recovery clicks"
+msgstr "Recovery emails"
 
 #: includes/admin/class-settings-page.php:472
-#, fuzzy
 msgid "Disabled"
-msgstr "Step disabled"
+msgstr "Disabled"
 
 #: includes/admin/class-settings-page.php:488
 msgid "Delay (minutes)"
@@ -918,9 +910,8 @@ msgstr ""
 "Skipped: %5$d."
 
 #: includes/admin/class-settings-page.php:774
-#, fuzzy
 msgid "Email texts"
-msgstr "Emails sent"
+msgstr "Email texts"
 
 #: includes/admin/class-settings-page.php:774
 msgid ""
@@ -946,11 +937,11 @@ msgstr "Body"
 msgid ""
 "Replace the subject and body of this email with the translated texts of the "
 "plugin? Your own texts are lost when you save."
-msgstr ""
+msgstr "Replace the subject and body of this email with the translated texts of the plugin? Your own texts are lost when you save."
 
 #: includes/admin/class-settings-page.php:860
 msgid "Reset"
-msgstr ""
+msgstr "Reset"
 
 #: includes/class-requirements.php:29
 msgid ""

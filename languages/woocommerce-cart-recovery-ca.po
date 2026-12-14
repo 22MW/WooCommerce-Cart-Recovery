@@ -23,7 +23,7 @@ msgstr "WooCommerce Cart Recovery"
 
 #. Plugin URI of the plugin
 msgid "https://github.com/22MW/WooCommerce-Cart-Recovery"
-msgstr ""
+msgstr "https://github.com/22MW/WooCommerce-Cart-Recovery"
 
 #. Description of the plugin
 msgid ""
@@ -35,7 +35,7 @@ msgstr ""
 
 #. Author of the plugin
 msgid "22MW"
-msgstr ""
+msgstr "22MW"
 
 #: includes/admin/class-abandoned-carts-page.php:41
 #: includes/admin/class-admin-menu.php:157
@@ -51,7 +51,7 @@ msgstr "Carrets"
 
 #: includes/admin/class-abandoned-carts-page.php:64
 msgid "There are no carts to recover yet."
-msgstr ""
+msgstr "Encara no hi ha carrets per recuperar."
 
 #: includes/admin/class-abandoned-carts-page.php:71
 #: includes/admin/class-abandoned-carts-page.php:446
@@ -167,7 +167,7 @@ msgstr "Estat"
 
 #: includes/admin/class-abandoned-carts-page.php:314
 msgid "Customer"
-msgstr ""
+msgstr "Client"
 
 #: includes/admin/class-abandoned-carts-page.php:315
 #: includes/domain/class-email-renderer.php:266
@@ -180,9 +180,8 @@ msgid "Last update"
 msgstr "Última actualització"
 
 #: includes/admin/class-abandoned-carts-page.php:317
-#, fuzzy
 msgid "Actions"
-msgstr "Activa"
+msgstr "Accions"
 
 #: includes/admin/class-abandoned-carts-page.php:397
 msgid "Source"
@@ -359,67 +358,63 @@ msgstr "Sí (%s)"
 
 #: includes/admin/class-admin-menu.php:79
 msgid "Menu"
-msgstr ""
+msgstr "Menú"
 
 #: includes/admin/class-admin-menu.php:80
 msgid "Help"
-msgstr ""
+msgstr "Ajuda"
 
 #: includes/admin/class-admin-menu.php:81
-#, fuzzy
 msgid "Close"
-msgstr "Tancat"
+msgstr "Tanca"
 
 #: includes/admin/class-admin-menu.php:82
 msgid "OK"
-msgstr ""
+msgstr "D'acord"
 
 #: includes/admin/class-admin-menu.php:83
 msgid "Cancel"
-msgstr ""
+msgstr "Cancel·la"
 
 #: includes/admin/class-admin-menu.php:84
-#, fuzzy
 msgid "Copied."
-msgstr "Copiat"
+msgstr "Copiat."
 
 #: includes/admin/class-admin-menu.php:85
 msgid "Show"
-msgstr ""
+msgstr "Mostra"
 
 #: includes/admin/class-admin-menu.php:86
 msgid "Hide"
-msgstr ""
+msgstr "Amaga"
 
 #: includes/admin/class-admin-menu.php:87
 msgid "Remove"
-msgstr ""
+msgstr "Treu"
 
 #: includes/admin/class-admin-menu.php:88
 msgid "Something went wrong. Please try again."
-msgstr ""
+msgstr "Alguna cosa ha fallat. Torna-ho a provar."
 
 #: includes/admin/class-admin-menu.php:89
 msgid "Day or night mode"
-msgstr ""
+msgstr "Mode dia o nit"
 
 #: includes/admin/class-admin-menu.php:91
-#, fuzzy
 msgid "Select"
-msgstr "Seleccionar tots"
+msgstr "Selecciona"
 
 #: includes/admin/class-admin-menu.php:92
 msgid "Bulk actions"
-msgstr ""
+msgstr "Accions en bloc"
 
 #: includes/admin/class-admin-menu.php:94
-#, fuzzy
 msgid "Loading…"
-msgstr "Desant…"
+msgstr "S'està carregant…"
 
 #: includes/admin/class-admin-menu.php:95
 msgid "Details"
-msgstr ""
+msgstr "Detalls"
 
 #: includes/admin/class-admin-menu.php:127
 msgid ""
@@ -459,7 +454,7 @@ msgstr "Llicència"
 
 #: includes/admin/class-admin-menu.php:233
 msgid "This screen cannot be shown in full."
-msgstr ""
+msgstr "Aquesta pantalla no es pot mostrar sencera."
 
 #. translators: 1: version of the 22MW Admin Kit that is loaded, 2: minimum version
 #: includes/admin/class-admin-menu.php:237
@@ -467,7 +462,7 @@ msgid ""
 "Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and "
 "Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a "
 "moment to work here."
-msgstr ""
+msgstr "Un altre plugin ha carregat abans una còpia més antiga del 22MW Admin Kit (versió %1$s) i Cart Recovery necessita la %2$s o posterior. Actualitza aquest altre plugin o desactiva'l un moment per treballar aquí."
 
 #: includes/admin/class-documentation.php:35
 #: includes/admin/class-documentation.php:40
@@ -487,7 +482,7 @@ msgid ""
 "The license opens the Cart Recovery settings and lets you install updates. "
 "The shop, the recovery emails and the scheduled tasks work the same with or "
 "without a license."
-msgstr ""
+msgstr "La llicència obre els ajustos de Cart Recovery i permet instal·lar actualitzacions. La botiga, els correus de recuperació i les tasques programades funcionen igual amb llicència o sense."
 
 #: includes/admin/class-license-page.php:124
 msgid ""
@@ -498,9 +493,8 @@ msgstr ""
 "Puja una extensió"
 
 #: includes/admin/class-license-page.php:185
-#, fuzzy
 msgid "License status"
-msgstr "Llicència"
+msgstr "Estat de la llicència"
 
 #: includes/admin/class-license-page.php:192
 msgid "Key"
@@ -751,7 +745,7 @@ msgstr "S’han restaurat els valors predeterminats traduïts."
 
 #: includes/admin/class-settings-page.php:201
 msgid "Translated texts loaded. Save the changes to keep them."
-msgstr ""
+msgstr "Textos traduïts carregats. Desa els canvis per conservar-los."
 
 #: includes/admin/class-settings-page.php:227
 msgid "Recovery detector and email queue executed manually."
@@ -760,11 +754,11 @@ msgstr ""
 
 #: includes/admin/class-settings-page.php:286
 msgid "There are unsaved changes."
-msgstr ""
+msgstr "Hi ha canvis sense desar."
 
 #: includes/admin/class-settings-page.php:286
 msgid "Save changes"
-msgstr ""
+msgstr "Desa els canvis"
 
 #: includes/admin/class-settings-page.php:290
 msgid "WooCommerce order cleanup periods"
@@ -772,7 +766,7 @@ msgstr "Terminis de neteja de comandes de WooCommerce"
 
 #: includes/admin/class-settings-page.php:305
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #: includes/admin/class-settings-page.php:307
 msgid "Mark cart as abandoned after (minutes)"
@@ -870,14 +864,12 @@ msgid "No matches found."
 msgstr "No s’han trobat coincidències."
 
 #: includes/admin/class-settings-page.php:457
-#, fuzzy
 msgid "Recovery emails"
-msgstr "Clics de recuperació"
+msgstr "Correus de recuperació"
 
 #: includes/admin/class-settings-page.php:472
-#, fuzzy
 msgid "Disabled"
-msgstr "Pas desactivat"
+msgstr "Desactivat"
 
 #: includes/admin/class-settings-page.php:488
 msgid "Delay (minutes)"
@@ -921,9 +913,8 @@ msgstr ""
 "Actualitzades: %4$d. Omeses: %5$d."
 
 #: includes/admin/class-settings-page.php:774
-#, fuzzy
 msgid "Email texts"
-msgstr "Emails enviats"
+msgstr "Textos dels correus"
 
 #: includes/admin/class-settings-page.php:774
 msgid ""
@@ -949,11 +940,11 @@ msgstr "Cos"
 msgid ""
 "Replace the subject and body of this email with the translated texts of the "
 "plugin? Your own texts are lost when you save."
-msgstr ""
+msgstr "Vols canviar l'assumpte i el cos d'aquest correu pels textos traduïts del plugin? Els teus textos es perden en desar."
 
 #: includes/admin/class-settings-page.php:860
 msgid "Reset"
-msgstr ""
+msgstr "Restableix"
 
 #: includes/class-requirements.php:29
 msgid ""

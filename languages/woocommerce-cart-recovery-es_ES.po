@@ -51,7 +51,7 @@ msgstr "Carritos"
 
 #: includes/admin/class-abandoned-carts-page.php:64
 msgid "There are no carts to recover yet."
-msgstr ""
+msgstr "Todavía no hay carritos que recuperar."
 
 #: includes/admin/class-abandoned-carts-page.php:71
 #: includes/admin/class-abandoned-carts-page.php:446
@@ -167,7 +167,7 @@ msgstr "Estado"
 
 #: includes/admin/class-abandoned-carts-page.php:314
 msgid "Customer"
-msgstr ""
+msgstr "Cliente"
 
 #: includes/admin/class-abandoned-carts-page.php:315
 #: includes/domain/class-email-renderer.php:266
@@ -180,9 +180,8 @@ msgid "Last update"
 msgstr "Última actualización"
 
 #: includes/admin/class-abandoned-carts-page.php:317
-#, fuzzy
 msgid "Actions"
-msgstr "Activa"
+msgstr "Acciones"
 
 #: includes/admin/class-abandoned-carts-page.php:397
 msgid "Source"
@@ -359,67 +358,63 @@ msgstr "Sí (%s)"
 
 #: includes/admin/class-admin-menu.php:79
 msgid "Menu"
-msgstr ""
+msgstr "Menú"
 
 #: includes/admin/class-admin-menu.php:80
 msgid "Help"
-msgstr ""
+msgstr "Ayuda"
 
 #: includes/admin/class-admin-menu.php:81
-#, fuzzy
 msgid "Close"
-msgstr "Cerrado"
+msgstr "Cerrar"
 
 #: includes/admin/class-admin-menu.php:82
 msgid "OK"
-msgstr ""
+msgstr "Aceptar"
 
 #: includes/admin/class-admin-menu.php:83
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #: includes/admin/class-admin-menu.php:84
-#, fuzzy
 msgid "Copied."
-msgstr "Copiado"
+msgstr "Copiado."
 
 #: includes/admin/class-admin-menu.php:85
 msgid "Show"
-msgstr ""
+msgstr "Mostrar"
 
 #: includes/admin/class-admin-menu.php:86
 msgid "Hide"
-msgstr ""
+msgstr "Ocultar"
 
 #: includes/admin/class-admin-menu.php:87
 msgid "Remove"
-msgstr ""
+msgstr "Quitar"
 
 #: includes/admin/class-admin-menu.php:88
 msgid "Something went wrong. Please try again."
-msgstr ""
+msgstr "Algo ha salido mal. Vuelve a intentarlo."
 
 #: includes/admin/class-admin-menu.php:89
 msgid "Day or night mode"
-msgstr ""
+msgstr "Modo día o noche"
 
 #: includes/admin/class-admin-menu.php:91
-#, fuzzy
 msgid "Select"
-msgstr "Seleccionar todos"
+msgstr "Seleccionar"
 
 #: includes/admin/class-admin-menu.php:92
 msgid "Bulk actions"
-msgstr ""
+msgstr "Acciones en lote"
 
 #: includes/admin/class-admin-menu.php:94
-#, fuzzy
 msgid "Loading…"
-msgstr "Guardando…"
+msgstr "Cargando…"
 
 #: includes/admin/class-admin-menu.php:95
 msgid "Details"
-msgstr ""
+msgstr "Detalles"
 
 #: includes/admin/class-admin-menu.php:127
 msgid ""
@@ -459,7 +454,7 @@ msgstr "Licencia"
 
 #: includes/admin/class-admin-menu.php:233
 msgid "This screen cannot be shown in full."
-msgstr ""
+msgstr "Esta pantalla no se puede mostrar entera."
 
 #. translators: 1: version of the 22MW Admin Kit that is loaded, 2: minimum version
 #: includes/admin/class-admin-menu.php:237
@@ -467,7 +462,7 @@ msgid ""
 "Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and "
 "Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a "
 "moment to work here."
-msgstr ""
+msgstr "Otro plugin ha cargado antes una copia más antigua del 22MW Admin Kit (versión %1$s) y Cart Recovery necesita la %2$s o posterior. Actualiza ese otro plugin o desactívalo un momento para trabajar aquí."
 
 #: includes/admin/class-documentation.php:35
 #: includes/admin/class-documentation.php:40
@@ -487,7 +482,7 @@ msgid ""
 "The license opens the Cart Recovery settings and lets you install updates. "
 "The shop, the recovery emails and the scheduled tasks work the same with or "
 "without a license."
-msgstr ""
+msgstr "La licencia abre los ajustes de Cart Recovery y permite instalar actualizaciones. La tienda, los emails de recuperación y las tareas programadas funcionan igual con o sin licencia."
 
 #: includes/admin/class-license-page.php:124
 msgid ""
@@ -498,9 +493,8 @@ msgstr ""
 "Subir plugin"
 
 #: includes/admin/class-license-page.php:185
-#, fuzzy
 msgid "License status"
-msgstr "Licencia"
+msgstr "Estado de la licencia"
 
 #: includes/admin/class-license-page.php:192
 msgid "Key"
@@ -751,7 +745,7 @@ msgstr "Se han restaurado los valores predeterminados traducidos."
 
 #: includes/admin/class-settings-page.php:201
 msgid "Translated texts loaded. Save the changes to keep them."
-msgstr ""
+msgstr "Textos traducidos cargados. Guarda los cambios para quedártelos."
 
 #: includes/admin/class-settings-page.php:227
 msgid "Recovery detector and email queue executed manually."
@@ -760,11 +754,11 @@ msgstr ""
 
 #: includes/admin/class-settings-page.php:286
 msgid "There are unsaved changes."
-msgstr ""
+msgstr "Hay cambios sin guardar."
 
 #: includes/admin/class-settings-page.php:286
 msgid "Save changes"
-msgstr ""
+msgstr "Guardar cambios"
 
 #: includes/admin/class-settings-page.php:290
 msgid "WooCommerce order cleanup periods"
@@ -772,7 +766,7 @@ msgstr "Plazos de limpieza de pedidos de WooCommerce"
 
 #: includes/admin/class-settings-page.php:305
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #: includes/admin/class-settings-page.php:307
 msgid "Mark cart as abandoned after (minutes)"
@@ -870,14 +864,12 @@ msgid "No matches found."
 msgstr "No se han encontrado coincidencias."
 
 #: includes/admin/class-settings-page.php:457
-#, fuzzy
 msgid "Recovery emails"
-msgstr "Clics de recuperación"
+msgstr "Emails de recuperación"
 
 #: includes/admin/class-settings-page.php:472
-#, fuzzy
 msgid "Disabled"
-msgstr "Paso desactivado"
+msgstr "Desactivado"
 
 #: includes/admin/class-settings-page.php:488
 msgid "Delay (minutes)"
@@ -921,9 +913,8 @@ msgstr ""
 "Actualizados: %4$d. Omitidos: %5$d."
 
 #: includes/admin/class-settings-page.php:774
-#, fuzzy
 msgid "Email texts"
-msgstr "Emails enviados"
+msgstr "Textos de los emails"
 
 #: includes/admin/class-settings-page.php:774
 msgid ""
@@ -949,11 +940,11 @@ msgstr "Contenido"
 msgid ""
 "Replace the subject and body of this email with the translated texts of the "
 "plugin? Your own texts are lost when you save."
-msgstr ""
+msgstr "¿Cambiar el asunto y el contenido de este email por los textos traducidos del plugin? Tus textos se pierden al guardar."
 
 #: includes/admin/class-settings-page.php:860
 msgid "Reset"
-msgstr ""
+msgstr "Restablecer"
 
 #: includes/class-requirements.php:29
 msgid ""

@@ -717,6 +717,26 @@ html[data-vf-theme="dark"] .vf-icon--line img { filter: invert(1); }
 /* Fila de detalle: la abre una insignia */
 .vf-kit .vf-table tr.vf-table__detail td { padding-top: 0; border-top: 0; color: var(--vf-text-muted); font-size: var(--vf-size-xs); white-space: pre-line; overflow-wrap: anywhere; }
 .vf-kit .vf-table tr.vf-table__detail[hidden] { display: none; }
+/* 2.1.0 (cr): una tabla que no cabe a lo ancho pasa a fichas, como por debajo de 782 px (clase is-cards, la pone
+   el script). Mismas reglas que en el móvil: nunca hay desplazamiento a lo ancho. */
+.vf-kit .vf-table.is-cards, .vf-kit .vf-table.is-cards tbody, .vf-kit .vf-table.is-cards tr, .vf-kit .vf-table.is-cards td { display: block; }
+.vf-kit .vf-table.is-cards thead { display: none; }
+.vf-kit .vf-table.is-cards { background: transparent; }
+.vf-kit .vf-table.is-cards tr { margin: 0 0 var(--vf-space-sm); padding: 6px 0; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); overflow: hidden; }
+.vf-kit .vf-table.is-cards td { display: flex; justify-content: space-between; gap: var(--vf-space-sm); padding: var(--vf-space-xs) var(--vf-space-md); border: 0; text-align: right; }
+.vf-kit .vf-table.is-cards .vf-table__ctrl > span,
+.vf-kit .vf-table.is-cards td > span:has(> :is(.vf-button, .vf-inline-form, .vf-icon-btn, .vf-input, .vf-select)) { justify-content: flex-end; } /* K-17 */
+.vf-kit .vf-table.is-cards td::before { content: attr(data-label); color: var(--vf-text-muted); font-size: var(--vf-size-xs); text-align: left; }
+.vf-table.is-cards .vf-table__same > span { visibility: visible; }
+.vf-kit .vf-table.is-cards tr.vf-table__detail { margin-top: calc(-1 * var(--vf-space-sm)); }
+.vf-kit .vf-table.is-cards tr.vf-table__detail td { display: block; text-align: left; }
+.vf-kit .vf-table.is-cards tr.vf-table__detail td::before { content: none; }
+.vf-kit .vf-table.is-cards tr.vf-table__total td::before { font-weight: 400; }
+.vf-kit .vf-table.is-cards tr.vf-table__total td.vf-table__title { justify-content: flex-start; text-align: left; }
+.vf-kit .vf-table.is-cards tr.vf-table__total td.vf-table__title::before { content: none; }
+.vf-kit .vf-table.is-cards tr.vf-table__total td.vf-table__empty { display: none; }
+.vf-kit .vf-table.is-cards td:has(> span:empty) { display: none; } /* K-10: en la ficha, una celda vacía no enseña su nombre solo */
+.vf-kit .vf-table.is-cards .vf-table__select { width: auto; padding-right: var(--vf-space-md); } /* 2.0.0 */
 /* 2.1.0 (cr): detalle con piezas del kit (table_row( [ detail => Closure ] )). Las cajas, del color de la celda;
    lo de dentro, del de la tabla. */
 .vf-kit .vf-table tr.vf-table__detail td.vf-table__pieces { --vf-pieces-box: var(--vf-field-bg); color: var(--vf-text); font-size: var(--vf-size-table); white-space: normal; }
@@ -892,6 +912,15 @@ body.vf-modal-open { overflow: hidden; }
 .vf-kit.vf-app--header .vf-app__extra .vf-button { height: auto; min-height: 0; padding: 1px var(--vf-space-md); background: var(--vf-bg); color: var(--vf-primary); font-size: var(--vf-size-sm); font-weight: 500; letter-spacing: 1px; line-height: 1.75; text-transform: uppercase; }
 .vf-kit.vf-app--header .vf-app__extra .vf-button:hover,
 .vf-kit.vf-app--header .vf-app__extra .vf-button:focus { background: var(--vf-accent); color: var(--vf-surface); }
+/* 2.1.0 (cr): si la cabecera no cabe en una línea (clase is-stacked, la pone el script), las secciones bajan a una
+   segunda línea, como por debajo de 782 px, y el logo, el día y noche y lo de header_extra siguen arriba a la derecha.
+   Si aun así no cabe, el nombre de la píldora se corta con «…»: el logo no baja nunca. */
+@media (min-width: 783px) {
+  .vf-app--header .vf-app__header.is-stacked .vf-app__pills { order: 3; flex: 1 1 100%; }
+  .vf-kit.vf-app--header .vf-app__header.is-stacked .vf-app__brand { display: block; flex: 1 1 0; min-width: 0; max-width: max-content; overflow: hidden; text-overflow: ellipsis; }
+  .vf-app--header .vf-app__header.is-stacked .vf-app__brand--ok::before,
+  .vf-app--header .vf-app__header.is-stacked .vf-app__brand--error::before { margin-right: 8px; vertical-align: middle; }
+}
 /* Pie: enlaces (documentación, soporte) y la firma, en una línea bajo el contenido. */
 .vf-app__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--vf-space-xs) var(--vf-space-lg); max-width: var(--vf-content-max); margin: 0 0 var(--vf-shell-gap); padding: 0 var(--vf-space-lg); }
 .vf-kit .vf-app__foot-credit { margin: 0 0 0 auto; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }

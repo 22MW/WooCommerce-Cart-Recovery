@@ -169,6 +169,7 @@ final class WCCR_Admin_Menu
 				'state'        => $this->get_brand_state($open),
 				'version'      => 'v' . WCCR_VERSION,
 				'logo_url'     => WCCR_PLUGIN_URL . 'assets/img/logo.svg',
+				'logo_dark_url' => WCCR_PLUGIN_URL . 'assets/img/logo-night.svg', // Same logo in the kit night text colour.
 				'logo_alt'     => __('Plugin logo', 'woocommerce-cart-recovery'),
 				'nav_style'    => 'header',
 				'nav'          => $this->get_nav($tab, $open),
