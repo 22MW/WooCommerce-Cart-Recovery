@@ -2,11 +2,36 @@
 
 ## Última actualización
 
-2026-12-12
+2026-12-14
 
 ## Resumen humano
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
+
+## Actualización 2026-12-14 · Admin con el 22MW Admin Kit 2.1.0 (0.2.8.1, desarrollo)
+
+- **Rama `wcrDev`, con push.** Commits:
+  - `09b1027`: licencia v2, kit y cabecera; versión 0.2.8.1.
+  - `08b008e`: Licencia.
+  - `f5447bb`: Ajustes.
+  - `b8a4054`: Carritos.
+  - `0f1fa6c`: limpieza de `admin.css`, `admin.js` y `WCCR_Stats_Page`, y botón Documentation.
+  - `214001a`: arreglos de la revisión visual (logo de noche, cabecera `is-stacked`, tablas a fichas, `.po` completos).
+  - El commit de documentación de este punto.
+- **Versión 0.2.8.1 (desarrollo), sin publicar.** `Stable tag` sigue en 0.2.8.
+- **Cómo es el admin ahora:** detalle en `DOCUMENTATION.md` 2.12 y en `CHANGELOG.md` 0.2.8.1. La licencia v2 de abajo ya está dentro de `09b1027`; su `admin.js` y sus clases `wccr-*` ya no existen.
+- **Comprobado** (registros en el workspace):
+  - Registro del plan: `temp/sin-parar-2026-12-14.md`.
+  - Pruebas T5: `temp/pruebas-t5-cr.md`. 105 pruebas: 99 bien, 3 fallos (A13 y A13b, J13; ver roadmap) y 3 sin probar (pestañas de idioma sin WPML ni Polylang, estado vacío y tres nonces que no salen en pantalla).
+  - phpunit: 242/242 en el árbol de cada commit.
+  - Cabecera y lista comprobadas de 783 a 1280 px, con el menú de WordPress abierto y plegado, y a 390 px. Sin desplazamiento a lo ancho.
+  - Sin JavaScript: las preguntas del kit no salen (ver `DOCUMENTATION.md` 3.7).
+- **Queda:**
+  - Compilar los `.mo` (los compila el usuario).
+  - OK del usuario a los textos: los españoles y el catalán y el alemán escritos por el agente (`temp/textos-nuevos-cr.md` del workspace).
+  - OK del usuario a las capturas (`temp/capturas-kit-cr/`).
+  - Mejoras M1 a M8 y decisiones D1 a D4 de la revisión visual (`temp/revision-fidelidad-cr.md` del workspace).
+  - A13 y J13 del roadmap.
 
 ## Actualización 2026-12-12 · Licencia 22MW v2 (núcleo 1.1.0), sin commit ni versión
 

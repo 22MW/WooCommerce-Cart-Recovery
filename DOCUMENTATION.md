@@ -1,8 +1,8 @@
-# WooCommerce Cart Recovery · Documentación (v0.2.8)
+# WooCommerce Cart Recovery · Documentación (v0.2.8.1, desarrollo)
 
 Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
 
-Versión documentada: 0.2.8 (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5).
+Versión documentada: 0.2.8.1, de desarrollo (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5). El admin usa el 22MW Admin Kit 2.1.0: ver 2.12.
 
 ---
 
@@ -81,7 +81,7 @@ Un invitado que compra con **otro email** no se puede detectar. Es un límite co
 - Cada pedido revisado queda marcado con el dato interno `_wccr_reviewed`. Ninguna marca del plugin en un pedido (`_wccr_*`: revisado, importado, bloqueado, enlazado o compra comprobada) guarda el pedido: no cambia su estado, sus datos ni su fecha de modificación, ni avisa a otros plugins de un «pedido actualizado». La sincronización automática solo pide los no marcados, 50 por ronda del más antiguo al más nuevo. Un pedido demasiado reciente, o cuyo caso no se pudo guardar, no se marca. Un pedido omitido (por ejemplo, porque ese email ya tiene un caso abierto) no se vuelve a mirar solo; si pasa a *Failed* se intenta capturar igualmente.
 - **Import unpaid orders** (200 por pulsación, del más nuevo al más antiguo) deja fuera los ya importados y los bloqueados, empieza por los nunca revisados y, si le sobra cupo, repasa los revisados (útil tras cambiar las exclusiones).
 - Reglas: como mucho **1 caso por email**, se saltan los clientes que ya tienen una compra posterior pagada y los que contienen productos excluidos.
-- **El plugin nunca borra un pedido de WooCommerce**, ni lo manda a la papelera, ni lo cancela, ni le cambia el estado. Al borrar un carrito (botón **Delete**, **Bulk delete**, limpieza diaria o *Borrar datos personales*) se borra solo el caso del plugin; el pedido sigue en WooCommerce tal cual.
+- **El plugin nunca borra un pedido de WooCommerce**, ni lo manda a la papelera, ni lo cancela, ni le cambia el estado. Al borrar un carrito (botón **Delete**, acción en lote **Delete**, limpieza diaria o *Borrar datos personales*) se borra solo el caso del plugin; el pedido sigue en WooCommerce tal cual.
 - Al pedido de ese caso se le añade el dato interno `_wccr_import_blocked` para que ni la sincronización automática ni **Import unpaid orders** lo vuelvan a traer.
 - Para quitar los pedidos viejos sin pagar está la limpieza propia de WooCommerce; los ajustes del plugin permiten activarla (ver 2.5, **Activate 30 days**).
 
@@ -98,7 +98,7 @@ Un invitado que compra con **otro email** no se puede detectar. Es un límite co
 
 ## Parte 2 · Referencia de opciones
 
-Ruta: **WooCommerce > Cart Recovery**. Dos pestañas: **Carts** (carritos y estadísticas) y **Settings** (ajustes).
+Ruta: **WooCommerce > Cart Recovery**. Tres botones en la cabecera: **Carts** (carritos y estadísticas), **Settings** (ajustes) y **License** (con el admin cerrado, solo License). En **Settings**, lo que se cambia se guarda con la barra **Save changes**, que aparece al cambiar algo; los plazos de pedidos tienen su propio botón (2.5.1).
 
 ### 2.1 Ajustes generales
 
@@ -108,7 +108,7 @@ Ruta: **WooCommerce > Cart Recovery**. Dos pestañas: **Carts** (carritos y esta
 | **Delete data after (days)** | Días tras los que se borran carritos y registros antiguos. | 90 | Se ejecuta una vez al día, en tandas de 200 carritos y como mucho unos 20 segundos; lo que no quepa se borra al día siguiente. Los carritos con emails pendientes antiguos de más de este plazo se pierden. |
 | **Coupon expiry (days)** | Días de validez del cupón **y** del enlace de recuperación. | 7 | Pasado ese plazo, el enlace deja de funcionar. |
 
-| **WooCommerce order cleanup periods** | Plazo de cada limpieza de pedidos de WooCommerce: **pendientes**, **fallidos** y **cancelados**, cada uno con número y unidad (días, semanas, meses o años). | Los de WooCommerce | Se guarda **solo con su botón «Save periods»** (no con el guardado automático). Lee y guarda **las mismas opciones de WooCommerce** (`woocommerce_trash_pending_orders`, `woocommerce_trash_failed_orders`, `woocommerce_trash_cancelled_orders`), sin copia propia: cambiarlas aquí es cambiarlas en *WooCommerce > Ajustes > Cuentas y privacidad* y al revés. Vacío o 0 desactiva esa limpieza. Ver 2.5.1. |
+| **WooCommerce order cleanup periods** | Plazo de cada limpieza de pedidos de WooCommerce: **pendientes**, **fallidos** y **cancelados**, cada uno con número y unidad (días, semanas, meses o años). | Los de WooCommerce | Se guarda **solo con su botón «Save periods»** (nunca con **Save changes**). Lee y guarda **las mismas opciones de WooCommerce** (`woocommerce_trash_pending_orders`, `woocommerce_trash_failed_orders`, `woocommerce_trash_cancelled_orders`), sin copia propia: cambiarlas aquí es cambiarlas en *WooCommerce > Ajustes > Cuentas y privacidad* y al revés. Vacío o 0 desactiva esa limpieza. Ver 2.5.1. |
 | **Delete WooCommerce carts without activity** | Interruptor y días. Una vez al día vacía los carritos que WooCommerce guarda por su cuenta. | Nueva instalación: activado, 30 días. Actualización: **desactivado**, 30 días | Ver 2.1.1. |
 
 **Mínimos:** 1 minuto para el abandono y para cada **Delay**, y 1 día para **Coupon expiry**: un campo vacío o por debajo se guarda con el mínimo. En **Delete data after**, vacío, no numérico o 0 son **90 días** y de 1 a 6 se guardan como **7**. Lo mismo se aplica a un valor así guardado por una versión anterior. **Discount amount** no baja de 0 y, en porcentaje, no pasa de 100.
@@ -138,23 +138,24 @@ Sirven para que ciertos productos nunca entren en el flujo.
 
 - Se eligen con un buscador que va completando; cada elección queda como una etiqueta que se puede quitar.
 - Con **WPML o Polylang**, al elegir un producto o término se excluyen **también sus traducciones**.
-- Los cambios se guardan solos al añadir o quitar etiquetas.
+- Al añadir o quitar una etiqueta aparece la barra de guardar: se guarda con **Save changes**.
+- Fallo conocido: el buscador de **productos** no filtra por lo escrito y enseña todos los productos (A13 del roadmap). El de términos funciona.
 
-### 2.3 Los tres emails (tarjetas «Email 1», «Email 2», «Email 3»)
+### 2.3 Los tres emails (bloque «Recovery emails», un plegable por email)
 
 | Opción | Qué hace | Por defecto |
 |---|---|---|
-| **Interruptor Enabled** | Activa o desactiva ese paso. Un paso desactivado no se envía. | Activado |
+| **Interruptor Enabled** | Activa o desactiva ese paso. Un paso desactivado no se envía y su plegable lleva la insignia «Disabled». | Activado |
 | **Delay (minutes)** | Minutos tras el **abandono** en los que sale el email. | 60 · 1440 · 2880 |
 | **Discount type** | **None** (sin cupón), **Percentage** (porcentaje) o **Fixed cart discount** (importe fijo sobre el carrito). | None |
-| **Discount amount** | Importe del descuento (porcentaje o cantidad fija). | 0 |
-| **Minimum cart total** | Si el paso tiene descuento y el carrito vale menos, **no se envía ese email**. Sin descuento, no se aplica. | 0 |
+| **Discount amount** | Importe del descuento (porcentaje o cantidad fija). Solo sale con un tipo de descuento. | 0 |
+| **Minimum cart total** | Si el paso tiene descuento y el carrito vale menos, **no se envía ese email**. Sin descuento, no se aplica ni sale. | 0 |
 
 **Cupones:** son de **un solo uso**, caducan según *Coupon expiry (days)*. Si el cliente compra, si se cierra el caso o si el envío falla, los que **no se han usado** van a la **papelera** (WordPress la vacía sola pasado un tiempo); un cupón ya usado en un pedido no se toca. El código tiene la forma `CartRecover-10P-XXXXXXXXXXXX` (P = porcentaje).
 
-### 2.4 Textos por idioma (pestañas de idioma)
+### 2.4 Textos de los emails (bloque «Email texts»)
 
-Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto).
+Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto). Pestañas por idioma (solo con más de uno) y, dentro, por email.
 
 **Variables disponibles:**
 
@@ -168,7 +169,7 @@ Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto
 | `{cart_total}` | Total del carrito |
 | `{unsubscribe_link}` | Enlace de baja (el pie con el enlace se añade siempre; esta variable es para colocarlo a mano en el texto) |
 
-- El botón **Reset to translated defaults** restaura los textos de ese idioma.
+- El botón **Reset to translated defaults** pregunta antes y pone en el asunto y el texto de ese email, en ese idioma, los textos traducidos del plugin. No guarda: se guarda con **Save changes**.
 - El email incluye **automáticamente** la tabla de productos (con imagen, variación, cantidad y total), el cupón si lo hay, el botón «Recover your cart» y el pie con el enlace de baja.
 - Si el asunto o el texto quedan vacíos tras sustituir las variables, el email no se envía y se registra el error.
 
@@ -179,27 +180,27 @@ Cada idioma tiene, para cada email, un **Subject** (asunto) y un **Body** (texto
 | **Run now** | Carts | Lanza a mano el detector, la sincronización de pedidos y los emails que ya tocan. Útil para pruebas. |
 | **Import unpaid orders** | Carts | Importa pedidos Pending y Failed, también los anteriores a la instalación o actualización. Al terminar muestra cuántos revisó, importó, fusionó, actualizó y omitió. |
 | **Activate 30 days** | Settings, en un aviso | Ver 2.5.1. |
-| **Apply / Sort by** | Carts | Ordena la lista: reciente, antiguo, fecha de abandono, email, estado o comprados. La lista se pagina de 20 en 20 (Previous / Next bajo la lista), con los carritos en espera incluidos; por email se ordena toda la lista antes de paginar. |
-| **Bulk delete** | Carts | Activa la selección múltiple. Luego **Select all** y **Delete selected** borran los carritos elegidos, y no se les enviarán más emails. |
-| **Delete** | Carts, en cada ficha | Borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
-| **View / Hide email details** | Carts, en cada ficha | Despliega el detalle de cada paso (enviado, pendiente, fallido, clic). |
+| **Sort by / View / Apply** | Carts | Ordena la lista (reciente, antiguo, fecha de abandono, email, estado o comprados) y elige la vista: **Cards** (tarjetas) o **List** (tabla). La vista se recuerda para cada usuario. La lista se pagina de 20 en 20 (páginas bajo la lista), con los carritos en espera incluidos; por email se ordena toda la lista antes de paginar. |
+| **Bulk actions › Delete + Apply** | Carts | Borra los carritos marcados (casilla en cada tarjeta o fila, y **Select all**). Pregunta antes. No se les enviarán más emails. |
+| **Delete** | Carts, en cada tarjeta o fila | Pregunta antes y borra ese carrito (nunca el pedido de WooCommerce; ver 1.7). |
+| **View email details** | Carts, en cada tarjeta o fila | Despliega los datos y el detalle de cada paso (enviado, pendiente, fallido, clic). |
 | **Copy URL** | Carts, en cada paso | Copia el enlace de recuperación de ese email, para probarlo o enviarlo a mano. |
 
 #### 2.5.1 Limpieza de pedidos viejos (WooCommerce)
 
 El aviso sale solo mientras esté vacío alguno de los plazos de *WooCommerce > Ajustes > Cuentas y privacidad* para pedidos **pendientes**, **fallidos** o **cancelados**. Con los tres puestos no aparece.
 
-- **Activate 30 days** pide confirmación y pone 30 días **solo en los plazos vacíos**; los que ya tengan valor no se tocan. Nada se activa solo, ni al instalar ni al actualizar.
+- **Activate 30 days** pregunta antes y pone 30 días **solo en los plazos vacíos**; los que ya tengan valor no se tocan. Nada se activa solo, ni al instalar ni al actualizar.
 - La limpieza la hace WooCommerce, una vez al día: manda a la papelera los pedidos en esos estados **creados** hace más del plazo, también los antiguos y los que no pasaron por el plugin. Un pedido cancelado a mano entra aunque antes se hubiera pagado. No afecta a pedidos en proceso, en espera, completados ni reembolsados.
 - La papelera se vacía sola pasados `EMPTY_TRASH_DAYS` días (30 por defecto): entonces el borrado es definitivo. Necesita que corran las tareas programadas (3.4).
 - Si `EMPTY_TRASH_DAYS` es 0 no hay botón: el aviso lo explica (la limpieza podría borrar definitivamente).
 - Para cambiar o quitar los plazos, el aviso enlaza a los ajustes de WooCommerce.
 
-**Plazos editables (P24).** En *Settings* hay una tarjeta **WooCommerce order cleanup periods** con los tres plazos, cada uno con número y unidad. Sustituye a la antigua línea resumen. Se guarda solo con el botón **Save periods** de la tarjeta (P35), nunca con el guardado automático ni con el guardado general: los campos y el botón apuntan a su propio formulario (atributo `form`, impreso justo después del formulario general porque un formulario anidado se descarta), con su nonce `wccr_save_order_periods` y la capacidad `manage_woocommerce`; funciona con y sin JS (envío normal) y `admin.js` ignora los cambios de campos de otro formulario. Escribe en las mismas opciones de WooCommerce, en su formato (`array('number' => int|'', 'unit' => ...)`) y saneadas con `wc_parse_relative_date_option()`; solo se escriben los estados que llegan en la petición. Guardar no pide confirmación. Con `EMPTY_TRASH_DAYS` a 0 la tarjeta solo avisa de que WooCommerce borraría definitivamente; los campos siguen editables. Bajar un plazo puede mandar a la papelera, en la siguiente pasada diaria de WooCommerce, muchos pedidos existentes. El plugin sigue sin borrar ningún pedido. Si WooCommerce manda a la papelera el pedido vinculado a un caso, el caso no cambia: sigue con su estado, se lee del pedido en la papelera (que sigue existiendo) y, cuando WooCommerce vacía la papelera, queda solo con la copia del carrito que guarda el plugin.
+**Plazos editables (P24).** En *Settings* hay una tarjeta **WooCommerce order cleanup periods** con los tres plazos, cada uno con número y unidad. Sustituye a la antigua línea resumen. Se guarda solo con el botón **Save periods** de la tarjeta (P35), nunca con **Save changes**: los campos y el botón van en su propio formulario normal (`wccr-order-periods-form`), impreso después del formulario general y fuera de él (un formulario dentro de otro se descarta), con su nonce `wccr_save_order_periods` (campo `wccr_order_periods_nonce`) y la capacidad `manage_woocommerce`; funciona con y sin JS. Escribe en las mismas opciones de WooCommerce, en su formato (`array('number' => int|'', 'unit' => ...)`) y saneadas con `wc_parse_relative_date_option()`; solo se escriben los estados que llegan en la petición. Guardar no pide confirmación. Con `EMPTY_TRASH_DAYS` a 0 la tarjeta solo avisa de que WooCommerce borraría definitivamente; los campos siguen editables. Bajar un plazo puede mandar a la papelera, en la siguiente pasada diaria de WooCommerce, muchos pedidos existentes. El plugin sigue sin borrar ningún pedido. Si WooCommerce manda a la papelera el pedido vinculado a un caso, el caso no cambia: sigue con su estado, se lee del pedido en la papelera (que sigue existiendo) y, cuando WooCommerce vacía la papelera, queda solo con la copia del carrito que guarda el plugin.
 
 ### 2.6 La ficha de cada carrito
 
-Muestra email y nombre, estado, origen (carrito o pedido), total, fecha de abandono, última actualización, **Next email** (hora del siguiente envío), motivo de cierre, pedido vinculado y el último error de envío.
+En tarjetas o en tabla (vista **List**), según la vista elegida. Muestra email y nombre, estado, origen (carrito o pedido), total, fecha de abandono, última actualización, **Next email** (hora del siguiente envío), motivo de cierre, pedido vinculado y el último error de envío.
 
 ### 2.7 Estadísticas
 
@@ -220,20 +221,20 @@ WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Proba
 
 ### 2.10 Documentación en el panel
 
-El botón **Read documentation** (en las dos pestañas) abre un panel lateral con los Markdown de la carpeta `docs/` del plugin (`includes/admin/class-documentation.php`).
+El botón **Documentation** de la cabecera (en Carts y Settings; en License no sale) abre el panel lateral del kit con los Markdown de la carpeta `docs/` del plugin (`includes/admin/class-documentation.php`). Los documentos se imprimen en `<template data-wccr-doc-template>` y `assets/js/admin-screens.js` los enseña; un enlace a otro documento cambia el contenido del panel y **Back** vuelve al anterior.
 
 - **Idioma** según el del usuario en el admin: español y catalán leen `docs/`; el resto, `docs/en_US/` (y `docs/` si falta el archivo inglés).
 - **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*) y `preguntas.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
 - **Markdown admitido:** títulos `#` a `####`, párrafos, listas de un nivel (`-`, `*`, `1.`), tablas con fila `|---|`, `**negrita**`, `` `código` `` y enlaces (`otro.md`, `otro.md#titulo`, `#titulo`, `http(s)`). Lo demás, HTML incluido, se muestra como texto.
 
-### 2.11 Licencia y actualizaciones (sin versión, pendiente de release)
+### 2.11 Licencia y actualizaciones (0.2.8.1, desarrollo)
 
 Licencia 22MW con el **núcleo común 1.1.0** copiado en `includes/licencia-22mw/` (namespace `WCCR\Licencia22mw`, dominio `woocommerce-cart-recovery`). El núcleo no se edita salvo `wp/Textos.php` (textos en inglés, traducidos en los `.po`). Contrato completo: `license-22mw/_dev/cliente-sdk/nucleo/README.md`. El plugin habla solo con el **Bridge** de la tienda (`{tienda}/wp-json/mwlwb/v1/...`), nunca con el Licenser ni con GitHub.
 
 - **Arranque** (archivo principal): `wccr_licencia()` (una instancia por petición) con prefijo `wccr`, `producto_slug` = `WCCR_PRODUCT_SLUG`, `version` = `WCCR_VERSION`, capacidad `manage_woocommerce` y la clave pública `k73s0t5b`. `registrar()` al cargar; `enlaceFilaPlugins()` a `admin.php?page=wccr-cart-recovery&tab=license`; al desactivar el plugin, `limpiarCron()`. Al desinstalar, `borrarTodo()` (no libera la web en la tienda).
 - **Guardado:** una opción `wccr_lic22_estado` (clave, código de tienda y la última prueba firmada), candado `wccr_lic22_bloqueo`, caché de actualizaciones `wccr_lic22_act`, crons `wccr_lic22_diaria` y `wccr_lic22_reintento`. Sin migración: la integración anterior nunca se publicó.
 - **Perfil B:** una pantalla (submenú de WooCommerce `wccr-cart-recovery`) con pestañas. La licencia es la pestaña **License** (`includes/admin/class-license-page.php`). Con el admin cerrado, la misma URL enseña solo esa pestaña, sea cual sea `tab`.
-- **Pantalla:** datos de `datosPantalla()` (nunca la clave). Cerrada sin clave: campo y **Activate**. Cerrada con clave: clave enmascarada, **Check** y **Change key** (con confirmación). Abierta: clave enmascarada, caducidad, **Check**, **Check for updates** y **Deactivate** (con confirmación). Se imprimen todos los estados y `admin.js` enseña el que toca tras cada acción; si cambia abierto/cerrado, recarga. Sin JavaScript, cada botón es un formulario a `admin-post.php` y el resultado sale con `mensajePendiente()`. El tono del aviso sale del estado (verde activa, naranja abierta sin comprobar, rojo cerrada), no de `ok`.
+- **Pantalla:** tarjeta de estado del kit con datos de `datosPantalla()` (nunca la clave) y solo los botones del estado actual. Cerrada sin clave: campo y **Activate**. Cerrada con clave: clave enmascarada, **Check** y **Change key**. Abierta: clave enmascarada, caducidad, **Check**, **Check for updates** y **Deactivate**. **Change key** y **Deactivate** preguntan antes con la confirmación del kit. Cada botón es un formulario normal a `admin-post.php` (sin JavaScript funciona así y el resultado sale con `mensajePendiente()`); con JavaScript, `admin-screens.js` lo envía con `vfKit.ajax` sin recargar, una acción cada vez, y el servidor devuelve la tarjeta ya construida (AJAX `wccr_license_card`); si cambia abierto/cerrado, recarga (cambian los botones de la cabecera) y el mensaje sale después. El tono del aviso sale del estado (verde activa, naranja abierta sin comprobar, rojo cerrada), no de `ok`.
 - **Puertas** (todas en el servidor, repartidas a propósito):
 
 | Superficie | Puerta |
@@ -245,9 +246,20 @@ Licencia 22MW con el **núcleo común 1.1.0** copiado en `includes/licencia-22mw
 | Consejo del cron real en la pantalla | solo con `abierto()` |
 
 - **Sin puerta (a propósito):** `wccr_capture_checkout_contact` (también `nopriv`, visitantes en el checkout), emails, tareas programadas, baja, privacidad, `WCCR_Action_Scheduler::check_recurring_actions` y la web pública. No hay REST propia, tipos de contenido, bloques, shortcodes ni widgets.
-- **Aviso:** con el admin cerrado o «Not checked», solo a quien tiene `manage_woocommerce`, en Escritorio, Plugins y la pantalla del plugin (no en la pestaña License): explicación del núcleo + «Activate license» (cerrado) o «License» (abierto sin comprobar).
+- **Aviso:** con el admin cerrado o «Not checked», solo a quien tiene `manage_woocommerce`, en Escritorio, Plugins y la pantalla del plugin (no en la pestaña License): explicación del núcleo + «Activate license» (cerrado) o «License» (abierto sin comprobar). En Local no se ve en Escritorio ni Plugins (J13 del roadmap, por confirmar en una web sin el tema hijo que quita los avisos).
 - **Actualizaciones:** las hace el núcleo (`wp/Actualizaciones.php`): `check-update` sin la clave (también con el admin cerrado), botón de instalar solo con el admin abierto y si la web no es la tienda, URL señuelo `https://licenser-update.local/woocommerce-cart-recovery` (cabecera `Update URI`) y la descarga real solo dentro de `upgrader_pre_download`, con la **firma del paquete** comprobada antes de instalar. Cada versión publicada necesita su `<ZIP>.sig` (comando de firma del autor).
 - **Cuándo llama a la tienda:** solo en el cron (diario y reintentos) y en las acciones de la pestaña. Nunca al cargar el admin ni desde la web pública.
+
+### 2.12 El admin por dentro (22MW Admin Kit 2.1.0)
+
+Todo el admin se pinta con el **22MW Admin Kit 2.1.0**, copiado en `22mw-admin-kit/` (su guía: `22mw-admin-kit/README.md`). El kit no se edita en el plugin: se cambia en el kit y se vuelve a copiar. El plugin **no tiene CSS propio**; su único script de admin es `assets/js/admin-screens.js` (sin jQuery, depende del script del kit y solo se carga en esta pantalla). Ya no existen `assets/css/admin.css`, `assets/js/admin.js`, el cajón de documentación, el guardado automático, el modo «Bulk delete», las clases `wccr-*` del admin ni `WCCR_Stats_Page`.
+
+- **Carga del kit** (`includes/admin/class-admin-menu.php`): `kit_ready()` carga `22mw-admin-kit/admin-kit.php`; la clase `VF_Admin_Kit` se declara con la versión más alta que haya registrado cualquier plugin. `KIT_MIN = '2.1.0'`: si otro plugin cargó antes un kit más viejo, la pantalla enseña la cabecera y el aviso «This screen cannot be shown in full», sin las secciones (la licencia sigue). Los textos del kit (Menu, Close, Cancel, Bulk actions…) se los pasa el plugin traducidos con `VF_Admin_Kit::setup( labels )`.
+- **Cabecera:** `page_start()` con `nav_style => 'header'`: el nombre con el punto de estado (verde con el admin abierto; rojo solo con la licencia caducada, revocada o no válida), la versión, los botones de sección, el botón de día y noche, **Documentation** (`header_extra`) y el logo. Logo de día `assets/img/logo.svg`; de noche `assets/img/logo-night.svg` (`logo_dark_url`): el mismo logo con el color del texto de noche del kit (`#f2f2f5`). Si no cabe todo en una línea, el kit pone la clase `is-stacked` y los botones de sección bajan a la segunda línea; el logo, el día y noche y Documentation se quedan arriba, y el nombre se corta con «…» solo si ni así cabe. Por debajo de 782 px el logo no sale.
+- **Tablas a fichas:** la tabla de la vista **List** pasa a fichas cuando no cabe en su sitio, a cualquier ancho (clase `is-cards`, la pone el kit), y siempre por debajo de 782 px. Nunca hay desplazamiento a lo ancho.
+- **`admin-screens.js`:** el panel de documentación; la licencia sin recargar (`data-wccr-license`); el buscador de exclusiones (búsqueda AJAX, etiquetas y campos ocultos, y avisa a la barra de guardar), y, tras **Reset to translated defaults**, pone los textos devueltos en los campos (evento `vf:ajax:done` de `wccr_reset_step_locale`).
+- **Ajustes:** formulario del kit `ajax_form_start('wccr_save_settings', 'wccr_save_settings_ajax')` con su barra de guardar. El AJAX `wccr_save_settings` comprueba `exigirAbiertoAjax()`, el nonce `wccr_save_settings_ajax` (`check_ajax_referer`, campo `_ajax_nonce`) y `manage_woocommerce`. **Reset** usa el AJAX `wccr_reset_step_locale` (nonce del mismo nombre) con la confirmación del kit. Los plazos de pedidos van en su propio formulario normal, fuera del general (2.5.1).
+- **Carritos:** un solo formulario `wccr-bulk-form` para la lista (nonce `wccr_bulk_delete`, campo `wccr_bulk_nonce`), con las casillas `wccr_cart_ids[]` y el selector de acción en lote del kit `wccr_bulk_action`: su única opción es `delete` y el servidor la exige. **Delete** de un carrito es un `post_button()` del kit: está dentro de ese formulario y no puede ser otro, así que el kit pregunta y envía un POST normal con `wccr_delete_cart_id` y `wccr_delete_nonce` (`wccr_delete_cart_{id}`); sin JavaScript no hace nada. Los dos borrados se atienden en el `load-` de la página (`handle_requests()`) con capacidad, nonce y `abierto()`, y vuelven con `wccr_deleted`. La vista (`view=grid|list`) se guarda por usuario en `wccr_admin_view`. **Run now** e **Import unpaid orders** son formularios normales.
 
 ---
 
@@ -338,6 +350,7 @@ Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para
 - Solo se compara por producto y variación; los descuentos y precios de la compra no se comparan.
 - Hasta 3 emails por carrito, más el recordatorio final tras una compra parcial.
 - **Import unpaid orders** repasa como mucho 200 pedidos ya revisados: si hay más, los más antiguos no se repasan.
+- **Sin JavaScript:** las preguntas antes de borrar o desactivar son del kit y necesitan JavaScript. Sin él, la acción en lote **Delete** y **Deactivate** se hacen sin preguntar, **Delete** de una tarjeta no hace nada, y los ajustes generales no se pueden usar (plegables cerrados y sin barra de guardar). Carritos, **Save periods** y la licencia funcionan.
 
 ---
 
@@ -354,10 +367,10 @@ Guardar en `docs/img/` con estos nombres:
 | `03-ficha-carrito.png` | Una ficha con «Next email» y los emails desplegados | 2.6 |
 | `04-ajustes-generales.png` | Los 3 campos generales | 2.1 |
 | `05-exclusiones.png` | Buscador de exclusiones con etiquetas | 2.2 |
-| `06-tarjetas-emails.png` | Las 3 tarjetas de email | 2.3 |
-| `07-textos-idioma.png` | Pestañas de idioma con asunto, texto y variables | 2.4 |
+| `06-emails.png` | Los 3 plegables de email | 2.3 |
+| `07-textos-emails.png` | Bloque «Email texts» con asunto, texto y variables | 2.4 |
 | `08-botones-run-import.png` | Botones Run now e Import unpaid orders y su aviso de resultado | 2.5 |
-| `09-bulk-delete.png` | Modo de borrado múltiple | 2.5 |
+| `09-acciones-lote.png` | Casillas y acción en lote **Delete** | 2.5 |
 | `10-email-recibido.png` | Un email real con tabla de productos, cupón, botón y pie de baja | 1.2 |
 | `11-checkout-recuperado.png` | Checkout tras pulsar el enlace, con variaciones y cupón | 1.6 |
 | `12-aviso-no-disponible.png` | Aviso de producto no disponible con enlaces | 1.6 |

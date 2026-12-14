@@ -6,7 +6,13 @@ The format is based on Keep a Changelog, and this project follows a simple `MAJO
 
 ## 0.2.8.1 (desarrollo)
 
-Development version, not released. Includes the license changes listed under Unreleased.
+Development version, not released. Includes the license changes listed under Unreleased. Technical detail: `DOCUMENTATION.md` 2.12.
+
+### Added
+
+- Night logo (`assets/img/logo-night.svg`, the same logo in the kit night text colour).
+- From the kit 2.1.0: if the header does not fit on one line, the section buttons drop to a second line and the logo, day and night and Documentation stay on top; a table that does not fit becomes cards at any width. No horizontal scroll.
+- Complete translations (es_ES, ca, de_DE, en_US) for every new admin text; the nine wrong "fuzzy" entries are fixed. The `.mo` files are not compiled yet.
 
 ### Changed
 
@@ -21,6 +27,11 @@ Development version, not released. Includes the license changes listed under Unr
 
 - The plugin's own admin style and script (`assets/css/admin.css`, `assets/js/admin.js`): its own toast, `window.confirm()` questions, the documentation drawer, the settings autosave, the "Bulk delete" mode and every `wccr-*` admin class (including the framework items listed under Unreleased). The admin only uses the kit and `assets/js/admin-screens.js`.
 - The unused legacy statistics screen class (`WCCR_Stats_Page`).
+
+### Known issues
+
+- The excluded products search does not filter (it passes `search` instead of `s` to `wc_get_products()`; since 0.1.27).
+- Without JavaScript the kit confirmations do not exist: bulk Delete and Deactivate run without asking, Delete of one cart does nothing, and the general settings cannot be used.
 
 ## [Unreleased]
 

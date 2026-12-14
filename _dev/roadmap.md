@@ -8,18 +8,23 @@ Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las 
 - P24: plazos de limpieza de pedidos de WooCommerce (pendientes, fallidos, cancelados) editables desde los ajustes, por separado, sobre los mismos ajustes de WooCommerce. Estado: hecho en `wcrDev` (con P28, P29 y P35: botón propio), QA en Local correcto.
 - P25: borrar carritos de WooCommerce sin actividad tras X días (30 por defecto, desactivable): carritos guardados de clientes con cuenta y sesiones de invitado caducadas; nunca los que sigue el plugin, pedidos ni clientes. Estado: hecho en `wcrDev` (con P30 a P33), revisión sin bloqueantes y QA en Local correcto. Sin probar: tarea a su hora real y multisitio.
 
+## Abiertos tras el kit 2.1.0 (0.2.8.1, 2026-12-14)
+
+- A13: el buscador de productos excluidos (Ajustes) no filtra: enseña todos los productos, escriba lo que se escriba. Causa: `includes/admin/class-settings-page.php` (hacia la línea 668) pasa `'search' => '*término*'` a `wc_get_products()`, que no lo reconoce (WooCommerce usa `'s'`). Comprobado con `wp eval` en las pruebas T5 (A13 y A13b). Viene de la 0.1.27. El buscador de términos funciona. Estado: pendiente.
+- J13: con el admin cerrado, el aviso del plugin («Activate license») no se ve en el Escritorio ni en Plugins en Local; sí sale el enlace de la fila en Plugins y el panel dentro de la pantalla del plugin. El código lo pinta (comprobado con `wp eval-file`). Causa probable: el tema hijo de Local quita los avisos (ya visto en la licencia v2). Estado: confirmar en una web sin ese tema hijo.
+
 ## Abiertos tras la 0.2.7 (2026-12-08)
 
 - Caso duplicado al crear cuenta en el checkout (visto en Bodegas Vi Rei con la 0.2.8, 2026-12-08, casos 3 y 4): el invitado escribe el email (caso con sesión `t_…`), crea la cuenta al pagar, WooCommerce cambia la sesión al ID del usuario y `find_open_cart_id()` (`includes/repositories/class-cart-repository.php`) solo busca por sesión, así que crea otro caso con el mismo email, carrito e importe. Efecto visto: dos tarjetas cerradas «Compró antes de abandonar». Sin comprobar: si abandona tras crear la cuenta, ¿emails dobles? Arreglo propuesto (desarrollador, Sonnet medio): reutilizar el caso abierto con el mismo email y carrito al pasar de invitado a cliente, con test. Venía de versiones anteriores. Estado: siguiente tarea.
 - Avisos menores de la revisión de P25 (2026-12-08), sin arreglar: H3 la parte de invitados casi nunca borra (WooCommerce ya borra las sesiones caducadas cada 12 h); H5 solo usa `wc_last_active` como actividad (clientes solo por Store API/app); H6 rendimiento sin medir con muchas filas (filesort en sesiones); H7 el campo de días enseña lo escrito (p. ej. 3) hasta recargar aunque guarde 7; H8 en webs que actualizan la tarea se programa en el primer `admin_init`. Estado: pendiente de decisión.
-- Framework: variables de tamaño de texto `--vfwoo-fs-*` (hoy 18px repetido a mano). Estado: propuesta sin aprobar.
+- Framework: variables de tamaño de texto `--vfwoo-fs-*` (hoy 18px repetido a mano). Estado: cerrado, sin objeto desde la 0.2.8.1 (el admin usa los tamaños del 22MW Admin Kit).
 - Plugin Check: 2 `OutputNotEscaped` (`includes/email/class-unsubscribe.php:121`, `templates/emails/base-email.php:12`) revisados como falsos positivos; `plugin_updater_detected` y `trademarked_term` por diseño. Estado: cerrado, no tocar.
 - Plugin Check sobre el ZIP instalado y checks de runtime. Estado: pendiente.
 - Enlace de recuperación de invitado: comprobar que el checkout rellena el email. Estado: sin probar.
 - Envío en cadena si el cron se para (M8): el retraso cuenta desde el abandono. Estado: pendiente de decisión.
 - Caso seguido con su pedido vinculado en la papelera de WooCommerce: el caso no cambia y sigue la secuencia; al vaciarse la papelera queda solo la copia del plugin. Enlace de recuperación con el pedido en la papelera sin probar. Estado: pendiente de decisión (visto 2026-12-08).
 - Escritorio: tras borrar, la lista vuelve a la página 1; ordenar por email carga la lista entera en memoria. Estado: mejora menor.
-- `admin.css`: `}` suelta y `--vfwoo-rojo` inexistente. Estado: pendiente.
+- `admin.css`: `}` suelta y `--vfwoo-rojo` inexistente. Estado: cerrado, `admin.css` retirado en la 0.2.8.1 (el admin usa el 22MW Admin Kit).
 
 ## Pendientes 0.2.6 (2026-11-27)
 
