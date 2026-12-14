@@ -184,21 +184,15 @@ final class WCCR_License_Page
 	{
 		\VF_Admin_Kit::card_start(__('License status', 'woocommerce-cart-recovery'));
 
-		\VF_Admin_Kit::row_start('', __('Status', 'woocommerce-cart-recovery'));
-		\VF_Admin_Kit::badge((string) $data['etiquetaTexto'], self::badge_variant((string) $data['etiqueta']));
-		\VF_Admin_Kit::row_end();
-
-		if (self::is_visible('key', $data)) {
-			\VF_Admin_Kit::row_start('wccr-lic-key', __('Key', 'woocommerce-cart-recovery'));
-			\VF_Admin_Kit::input(array('id' => 'wccr-lic-key', 'value' => (string) $data['claveEnmascarada'], 'attrs' => array('readonly' => 'readonly')));
-			\VF_Admin_Kit::row_end();
-		}
-
-		if (self::is_visible('open', $data)) {
-			\VF_Admin_Kit::row_start('wccr-lic-expires', __('Expires', 'woocommerce-cart-recovery'));
-			\VF_Admin_Kit::input(array('id' => 'wccr-lic-expires', 'value' => self::format_expiry($data['expira'] ?? null), 'attrs' => array('readonly' => 'readonly')));
-			\VF_Admin_Kit::row_end();
-		}
+		// Read-only data as kit facts: the status badge, the masked key (never the key) and the expiry.
+		\VF_Admin_Kit::facts(
+			array(
+				array('label' => __('Status', 'woocommerce-cart-recovery'), 'value' => (string) $data['etiquetaTexto'], 'badge' => self::badge_variant((string) $data['etiqueta'])),
+				array('label' => __('Key', 'woocommerce-cart-recovery'), 'value' => self::is_visible('key', $data) ? (string) $data['claveEnmascarada'] : ''),
+				array('label' => __('Expires', 'woocommerce-cart-recovery'), 'value' => self::is_visible('open', $data) ? self::format_expiry($data['expira'] ?? null) : ''),
+			),
+			array('id' => 'wccr-lic-facts')
+		);
 
 		// Expired, revoked or not valid: the explanation goes as a warning, not as information.
 		if (self::show_explanation($data) && $shown !== (string) $data['explicacion']) {

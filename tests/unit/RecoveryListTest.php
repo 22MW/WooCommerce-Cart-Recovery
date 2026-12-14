@@ -103,7 +103,7 @@ final class RecoveryListTest extends TestCase
 	public function test_status_badges_keep_their_meaning_with_kit_tones(): void
 	{
 		$this->assertSame('soft', $this->call('get_status_variant', array('active')));
-		$this->assertSame('danger', $this->call('get_status_variant', array('abandoned')));
+		$this->assertSame('warning', $this->call('get_status_variant', array('abandoned')));
 		$this->assertSame('primary', $this->call('get_status_variant', array('clicked')));
 		$this->assertSame('success', $this->call('get_status_variant', array('recovered')));
 		$this->assertSame('soft', $this->call('get_status_variant', array('closed')));

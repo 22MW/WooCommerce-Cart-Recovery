@@ -16,6 +16,7 @@ final class WCCR_Documentation
 	private const TAB_FILES = array(
 		'carts'    => 'tab-carritos.md',
 		'settings' => 'tab-ajustes.md',
+		'license'  => 'index.md', // There is no license guide: the general one, with links to the others.
 	);
 
 	public function __construct(private string $docs_dir, private string $locale) {}

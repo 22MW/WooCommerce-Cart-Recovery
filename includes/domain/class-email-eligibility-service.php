@@ -139,7 +139,8 @@ final class WCCR_Email_Eligibility_Service
 	}
 
 	/**
-	 * Convert a GMT timestamp into the local display format used in admin.
+	 * Convert a GMT date into the site date and time format (Settings ▸ General), in the site
+	 * time zone and language. Used only in the admin.
 	 */
 	public function format_gmt_for_display(string $datetime_gmt): string
 	{
@@ -147,7 +148,13 @@ final class WCCR_Email_Eligibility_Service
 			return '-';
 		}
 
-		return get_date_from_gmt($datetime_gmt, 'Y-m-d H:i:s');
+		$timestamp = strtotime($datetime_gmt . ' UTC');
+		if (false === $timestamp) {
+			return '-';
+		}
+
+		// wp_date() is date_i18n() with a real timestamp: site time zone and translated month names.
+		return wp_date(get_option('date_format') . ' ' . get_option('time_format'), $timestamp);
 	}
 
 	/**

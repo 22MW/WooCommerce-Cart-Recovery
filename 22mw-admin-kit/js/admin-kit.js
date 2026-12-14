@@ -679,6 +679,7 @@
     if (!root || !root.querySelectorAll) { return; }
     root.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
     root.querySelectorAll('.vf-table').forEach(fitTable); // 2.1.0 (cr)
+    root.querySelectorAll('.vf-stats').forEach(fitStats); // 2.1.0 (M5)
   }
 
   // 2.1.0 (cr): una tabla que no cabe a lo ancho pasa a fichas (clase is-cards), como por debajo de 782 px.
@@ -702,6 +703,33 @@
     } else { window.addEventListener('resize', fit); }
   }
 
+  // 2.1.0 (M5): las cifras se reparten en filas iguales. Caben C por fila (ancho mínimo --vf-stat-min); con N cifras
+  // salen F = N / C filas (redondeado arriba) y N / F por fila (redondeado arriba): 6 cifras van 6 o 3 + 3, nunca 5 + 1.
+  function fitStats(box) {
+    if (!box || box.getAttribute('data-vf-fit') === '1') { return; }
+    box.setAttribute('data-vf-fit', '1');
+    var lastWidth = -1;
+    function fit() {
+      var items = Array.prototype.filter.call(box.children, function (c) { return !c.hidden; }).length;
+      var width = box.clientWidth;
+      if (!items || width === 0) { return; }
+      var cs = getComputedStyle(box);
+      var gap = parseFloat(cs.columnGap) || 0;
+      var min = parseFloat(cs.getPropertyValue('--vf-stat-min')) || 180;
+      var fits = Math.max(1, Math.floor((width + gap) / (min + gap)));
+      var rows = Math.ceil(items / fits);
+      box.style.setProperty('--vf-stats-cols', String(Math.ceil(items / rows)));
+      box.classList.add('is-fit');
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        if (box.clientWidth !== lastWidth) { lastWidth = box.clientWidth; fit(); }
+      }).observe(box);
+    } else { window.addEventListener('resize', fit); }
+  }
+
   function init() {
     theme.refresh();
     applyConditions();
@@ -709,6 +737,7 @@
     document.querySelectorAll('.vf-app').forEach(initShell);
     document.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
     document.querySelectorAll('.vf-kit .vf-table').forEach(fitTable);
+    document.querySelectorAll('.vf-kit .vf-stats').forEach(fitStats);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

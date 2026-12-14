@@ -58,6 +58,9 @@ final class WCCR_Abandoned_Carts_Page
 		$this->render_deleted_notice();
 		$this->render_stats_grid($stats);
 		$this->render_dashboard_actions();
+
+		// Sort and view, the bulk action, the list and the pages in one grey block (white cards inside).
+		\VF_Admin_Kit::card_start();
 		$this->render_toolbar($sort, $view);
 
 		if (empty($carts)) {
@@ -85,6 +88,7 @@ final class WCCR_Abandoned_Carts_Page
 		}
 
 		$this->render_pagination($paged, $pages, $total);
+		\VF_Admin_Kit::card_end();
 		\VF_Admin_Kit::panel_end();
 	}
 
@@ -204,13 +208,16 @@ final class WCCR_Abandoned_Carts_Page
 	 */
 	private function render_stats_grid(array $stats): void
 	{
+		$rate = (float) $stats['recovery_rate'];
+
 		\VF_Admin_Kit::stats_start();
-		\VF_Admin_Kit::stat((string) $stats['abandoned'], __('Abandoned carts', 'woocommerce-cart-recovery'));
-		\VF_Admin_Kit::stat((string) $stats['clicked'], __('Recovery clicks', 'woocommerce-cart-recovery'));
-		\VF_Admin_Kit::stat((string) $stats['recovered'], __('Recovered carts', 'woocommerce-cart-recovery'));
-		\VF_Admin_Kit::stat($stats['recovery_rate'] . '%', __('Recovery rate', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat(number_format_i18n((int) $stats['abandoned']), __('Abandoned carts', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat(number_format_i18n((int) $stats['clicked']), __('Recovery clicks', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat(number_format_i18n((int) $stats['recovered']), __('Recovered carts', 'woocommerce-cart-recovery'));
+		// Site number format and a space before the sign: «9,09 %».
+		\VF_Admin_Kit::stat(number_format_i18n($rate, floor($rate) === $rate ? 0 : 2) . ' %', __('Recovery rate', 'woocommerce-cart-recovery'));
 		\VF_Admin_Kit::stat($this->format_money((float) $stats['revenue']), __('Recovered revenue', 'woocommerce-cart-recovery'));
-		\VF_Admin_Kit::stat((string) $stats['emails_sent'], __('Emails sent', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::stat(number_format_i18n((int) $stats['emails_sent']), __('Emails sent', 'woocommerce-cart-recovery'));
 		\VF_Admin_Kit::stats_end();
 	}
 
@@ -223,8 +230,7 @@ final class WCCR_Abandoned_Carts_Page
 		$url = $this->get_dashboard_url();
 
 		\VF_Admin_Kit::cols_start(2);
-		\VF_Admin_Kit::card_start();
-		\VF_Admin_Kit::text(esc_html__('Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately.', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::card_start(__('Scheduled tasks', 'woocommerce-cart-recovery'), __('Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately.', 'woocommerce-cart-recovery'));
 		\VF_Admin_Kit::post_button(
 			__('Run now', 'woocommerce-cart-recovery'),
 			array(
@@ -237,8 +243,7 @@ final class WCCR_Abandoned_Carts_Page
 			)
 		);
 		\VF_Admin_Kit::card_end();
-		\VF_Admin_Kit::card_start();
-		\VF_Admin_Kit::text(esc_html__('Imports existing pending and failed WooCommerce orders that match the recovery rules.', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::card_start(__('Unpaid orders', 'woocommerce-cart-recovery'), __('Imports existing pending and failed WooCommerce orders that match the recovery rules.', 'woocommerce-cart-recovery'));
 		\VF_Admin_Kit::post_button(
 			__('Import unpaid orders', 'woocommerce-cart-recovery'),
 			array(
@@ -375,7 +380,7 @@ final class WCCR_Abandoned_Carts_Page
 	private function get_status_variant(string $status): string
 	{
 		$variants = array(
-			'abandoned' => 'danger',
+			'abandoned' => 'warning', // Red only for an error.
 			'clicked'   => 'primary',
 			'recovered' => 'success',
 		);
@@ -398,7 +403,7 @@ final class WCCR_Abandoned_Carts_Page
 			$this->get_order_fact(__('Linked order', 'woocommerce-cart-recovery'), absint($cart['linked_order_id'] ?? 0)),
 			$this->get_order_fact(__('Order', 'woocommerce-cart-recovery'), absint($cart['recovered_order_id'] ?? 0)),
 			array('label' => __('Last error', 'woocommerce-cart-recovery'), 'value' => $this->display_value($this->get_last_error_label($cart))),
-			array('label' => __('Abandoned cart created', 'woocommerce-cart-recovery'), 'value' => $date('abandoned_at_gmt')),
+			array('label' => __('Created', 'woocommerce-cart-recovery'), 'value' => $date('abandoned_at_gmt')),
 			array('label' => __('Order date', 'woocommerce-cart-recovery'), 'value' => 'order' === ($cart['primary_source'] ?? '') ? $date('created_at_gmt') : ''),
 			array('label' => __('Last update', 'woocommerce-cart-recovery'), 'value' => $date('updated_at_gmt')),
 			array('label' => __('Next email', 'woocommerce-cart-recovery'), 'value' => $date('next_email_at_gmt')),

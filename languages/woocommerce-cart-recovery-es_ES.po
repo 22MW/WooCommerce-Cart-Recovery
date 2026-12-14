@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: WooCommerce Cart Recovery 0.2.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/WooCommerce-Cart-"
 "Recovery\n"
-"POT-Creation-Date: 2026-12-14T19:24:02+00:00\n"
+"POT-Creation-Date: 2026-12-14T21:46:26+00:00\n"
 "PO-Revision-Date: 2026-12-08 18:22+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Español <info@22mw.com>\n"
@@ -45,78 +45,82 @@ msgid "You do not have permission to access this page."
 msgstr "No tienes permisos para acceder a esta página."
 
 #: includes/admin/class-abandoned-carts-page.php:57
-#: includes/admin/class-admin-menu.php:205
+#: includes/admin/class-admin-menu.php:238
 msgid "Carts"
 msgstr "Carritos"
 
-#: includes/admin/class-abandoned-carts-page.php:64
+#: includes/admin/class-abandoned-carts-page.php:67
 msgid "There are no carts to recover yet."
 msgstr "Todavía no hay carritos que recuperar."
 
-#: includes/admin/class-abandoned-carts-page.php:71
-#: includes/admin/class-abandoned-carts-page.php:446
-#: includes/admin/class-abandoned-carts-page.php:456
-#: includes/admin/class-abandoned-carts-page.php:457
+#: includes/admin/class-abandoned-carts-page.php:74
+#: includes/admin/class-abandoned-carts-page.php:451
+#: includes/admin/class-abandoned-carts-page.php:461
+#: includes/admin/class-abandoned-carts-page.php:462
 msgid "Delete"
 msgstr "Borrar"
 
-#: includes/admin/class-abandoned-carts-page.php:73
-#: includes/admin/class-abandoned-carts-page.php:269
+#: includes/admin/class-abandoned-carts-page.php:76
+#: includes/admin/class-abandoned-carts-page.php:274
 #: includes/admin/class-admin-menu.php:93
 msgid "Apply"
 msgstr "Aplicar"
 
-#: includes/admin/class-abandoned-carts-page.php:74
-#: includes/admin/class-abandoned-carts-page.php:320
+#: includes/admin/class-abandoned-carts-page.php:77
+#: includes/admin/class-abandoned-carts-page.php:325
 #: includes/admin/class-admin-menu.php:90
 msgid "Select all"
 msgstr "Seleccionar todos"
 
-#: includes/admin/class-abandoned-carts-page.php:75
+#: includes/admin/class-abandoned-carts-page.php:78
 msgid "Are you sure you want to delete the selected carts?"
 msgstr "¿Seguro que quieres eliminar los carritos seleccionados?"
 
-#: includes/admin/class-abandoned-carts-page.php:78
+#: includes/admin/class-abandoned-carts-page.php:81
 msgid "Recovery emails will not be sent to deleted carts."
 msgstr "No se enviarán emails de recuperación a los carritos eliminados."
 
 #. translators: %d: number of deleted items
-#: includes/admin/class-abandoned-carts-page.php:192
+#: includes/admin/class-abandoned-carts-page.php:196
 msgid "%d item deleted."
 msgid_plural "%d items deleted."
 msgstr[0] "%d elemento eliminado."
 msgstr[1] "%d elementos eliminados."
 
-#: includes/admin/class-abandoned-carts-page.php:194
+#: includes/admin/class-abandoned-carts-page.php:198
 msgid "Recovery item deleted."
 msgstr "Elemento de recuperación eliminado."
 
-#: includes/admin/class-abandoned-carts-page.php:208
+#: includes/admin/class-abandoned-carts-page.php:214
 msgid "Abandoned carts"
 msgstr "Carritos abandonados"
 
-#: includes/admin/class-abandoned-carts-page.php:209
+#: includes/admin/class-abandoned-carts-page.php:215
 msgid "Recovery clicks"
 msgstr "Clics de recuperación"
 
-#: includes/admin/class-abandoned-carts-page.php:210
+#: includes/admin/class-abandoned-carts-page.php:216
 msgid "Recovered carts"
 msgstr "Carritos recuperados"
 
-#: includes/admin/class-abandoned-carts-page.php:211
+#: includes/admin/class-abandoned-carts-page.php:218
 msgid "Recovery rate"
 msgstr "Tasa de recuperación"
 
-#: includes/admin/class-abandoned-carts-page.php:212
+#: includes/admin/class-abandoned-carts-page.php:219
 msgid "Recovered revenue"
 msgstr "Ingresos recuperados"
 
-#: includes/admin/class-abandoned-carts-page.php:213
+#: includes/admin/class-abandoned-carts-page.php:220
 #: includes/privacy/class-privacy.php:130
 msgid "Emails sent"
 msgstr "Emails enviados"
 
-#: includes/admin/class-abandoned-carts-page.php:227
+#: includes/admin/class-abandoned-carts-page.php:233
+msgid "Scheduled tasks"
+msgstr "Tareas programadas"
+
+#: includes/admin/class-abandoned-carts-page.php:233
 msgid ""
 "Runs abandoned-cart detection, unpaid-order sync and recovery email queue "
 "immediately."
@@ -124,11 +128,15 @@ msgstr ""
 "Ejecuta de inmediato la detección de carritos abandonados, la sincronización "
 "de pedidos impagados y la cola de emails de recuperación."
 
-#: includes/admin/class-abandoned-carts-page.php:229
+#: includes/admin/class-abandoned-carts-page.php:235
 msgid "Run now"
 msgstr "Ejecutar ahora"
 
-#: includes/admin/class-abandoned-carts-page.php:241
+#: includes/admin/class-abandoned-carts-page.php:246
+msgid "Unpaid orders"
+msgstr "Pedidos impagados"
+
+#: includes/admin/class-abandoned-carts-page.php:246
 msgid ""
 "Imports existing pending and failed WooCommerce orders that match the "
 "recovery rules."
@@ -136,223 +144,224 @@ msgstr ""
 "Importa los pedidos existentes de WooCommerce en pendiente o fallidos que "
 "cumplan las reglas de recuperación."
 
-#: includes/admin/class-abandoned-carts-page.php:243
+#: includes/admin/class-abandoned-carts-page.php:248
 msgid "Import unpaid orders"
 msgstr "Importar pedidos impagados"
 
-#: includes/admin/class-abandoned-carts-page.php:263
+#: includes/admin/class-abandoned-carts-page.php:268
 msgid "Sort by"
 msgstr "Ordenar por"
 
-#: includes/admin/class-abandoned-carts-page.php:266
+#: includes/admin/class-abandoned-carts-page.php:271
 msgid "View"
 msgstr "Vista"
 
-#: includes/admin/class-abandoned-carts-page.php:280
-#: includes/admin/class-abandoned-carts-page.php:320
+#: includes/admin/class-abandoned-carts-page.php:285
+#: includes/admin/class-abandoned-carts-page.php:325
 msgid "Select item"
 msgstr "Seleccionar elemento"
 
-#: includes/admin/class-abandoned-carts-page.php:292
-#: includes/admin/class-abandoned-carts-page.php:339
+#: includes/admin/class-abandoned-carts-page.php:297
+#: includes/admin/class-abandoned-carts-page.php:344
 msgid "View email details"
 msgstr "Ver detalle de emails"
 
-#: includes/admin/class-abandoned-carts-page.php:313
-#: includes/admin/class-abandoned-carts-page.php:546
-#: includes/admin/class-license-page.php:187
+#: includes/admin/class-abandoned-carts-page.php:318
+#: includes/admin/class-abandoned-carts-page.php:551
+#: includes/admin/class-license-page.php:190
 #: includes/privacy/class-privacy.php:127
 msgid "Status"
 msgstr "Estado"
 
-#: includes/admin/class-abandoned-carts-page.php:314
+#: includes/admin/class-abandoned-carts-page.php:319
 msgid "Customer"
 msgstr "Cliente"
 
-#: includes/admin/class-abandoned-carts-page.php:315
+#: includes/admin/class-abandoned-carts-page.php:320
 #: includes/domain/class-email-renderer.php:266
 msgid "Total"
 msgstr "Total"
 
-#: includes/admin/class-abandoned-carts-page.php:316
-#: includes/admin/class-abandoned-carts-page.php:403
+#: includes/admin/class-abandoned-carts-page.php:321
+#: includes/admin/class-abandoned-carts-page.php:408
 msgid "Last update"
 msgstr "Última actualización"
 
-#: includes/admin/class-abandoned-carts-page.php:317
+#: includes/admin/class-abandoned-carts-page.php:322
 msgid "Actions"
 msgstr "Acciones"
 
-#: includes/admin/class-abandoned-carts-page.php:397
+#: includes/admin/class-abandoned-carts-page.php:402
 msgid "Source"
 msgstr "Origen"
 
-#: includes/admin/class-abandoned-carts-page.php:398
+#: includes/admin/class-abandoned-carts-page.php:403
 msgid "Linked order"
 msgstr "Pedido enlazado"
 
-#: includes/admin/class-abandoned-carts-page.php:399
-#: includes/admin/class-abandoned-carts-page.php:673
+#: includes/admin/class-abandoned-carts-page.php:404
+#: includes/admin/class-abandoned-carts-page.php:678
 msgid "Order"
 msgstr "Pedido"
 
-#: includes/admin/class-abandoned-carts-page.php:400
+#: includes/admin/class-abandoned-carts-page.php:405
 msgid "Last error"
 msgstr "Último error"
 
-#: includes/admin/class-abandoned-carts-page.php:401
-msgid "Abandoned cart created"
-msgstr "Carrito abandonado creado"
+#: includes/admin/class-abandoned-carts-page.php:406
+#: includes/privacy/class-privacy.php:128
+msgid "Created"
+msgstr "Creado"
 
-#: includes/admin/class-abandoned-carts-page.php:402
+#: includes/admin/class-abandoned-carts-page.php:407
 msgid "Order date"
 msgstr "Fecha del pedido"
 
-#: includes/admin/class-abandoned-carts-page.php:404
+#: includes/admin/class-abandoned-carts-page.php:409
 msgid "Next email"
 msgstr "Próximo email"
 
-#: includes/admin/class-abandoned-carts-page.php:405
+#: includes/admin/class-abandoned-carts-page.php:410
 msgid "Closed because"
 msgstr "Cerrado porque"
 
-#: includes/admin/class-abandoned-carts-page.php:455
+#: includes/admin/class-abandoned-carts-page.php:460
 msgid "Delete this recovery item?"
 msgstr "¿Borrar este elemento de recuperación?"
 
 #. translators: %d: email step number
-#: includes/admin/class-abandoned-carts-page.php:480
+#: includes/admin/class-abandoned-carts-page.php:485
 #: includes/admin/class-settings-page.php:467
 #: includes/admin/class-settings-page.php:815
 msgid "Email %d"
 msgstr "Email %d"
 
-#: includes/admin/class-abandoned-carts-page.php:483
+#: includes/admin/class-abandoned-carts-page.php:488
 msgid "Copy URL"
 msgstr "Copiar URL"
 
 #. translators: 1: current page, 2: total pages, 3: total items
-#: includes/admin/class-abandoned-carts-page.php:512
+#: includes/admin/class-abandoned-carts-page.php:517
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "Página %1$d de %2$d (%3$d elementos)"
 
-#: includes/admin/class-abandoned-carts-page.php:542
+#: includes/admin/class-abandoned-carts-page.php:547
 msgid "Most recent"
 msgstr "Más recientes"
 
-#: includes/admin/class-abandoned-carts-page.php:543
+#: includes/admin/class-abandoned-carts-page.php:548
 msgid "Oldest first"
 msgstr "Más antiguos primero"
 
-#: includes/admin/class-abandoned-carts-page.php:544
+#: includes/admin/class-abandoned-carts-page.php:549
 msgid "Abandoned date"
 msgstr "Fecha de abandono"
 
-#: includes/admin/class-abandoned-carts-page.php:545
+#: includes/admin/class-abandoned-carts-page.php:550
 msgid "Email A-Z"
 msgstr "Email A-Z"
 
-#: includes/admin/class-abandoned-carts-page.php:547
+#: includes/admin/class-abandoned-carts-page.php:552
 msgid "Purchased first"
 msgstr "Comprados primero"
 
-#: includes/admin/class-abandoned-carts-page.php:559
+#: includes/admin/class-abandoned-carts-page.php:564
 msgid "Cards"
 msgstr "Tarjetas"
 
-#: includes/admin/class-abandoned-carts-page.php:560
+#: includes/admin/class-abandoned-carts-page.php:565
 msgid "List"
 msgstr "Lista"
 
-#: includes/admin/class-abandoned-carts-page.php:616
-#: includes/admin/class-abandoned-carts-page.php:626
+#: includes/admin/class-abandoned-carts-page.php:621
+#: includes/admin/class-abandoned-carts-page.php:631
 msgid "No email"
 msgstr "Sin email"
 
-#: includes/admin/class-abandoned-carts-page.php:637
+#: includes/admin/class-abandoned-carts-page.php:642
 msgid "Bought before abandoning"
 msgstr "Compró antes de abandonar"
 
-#: includes/admin/class-abandoned-carts-page.php:638
+#: includes/admin/class-abandoned-carts-page.php:643
 msgid "Bought part of the cart"
 msgstr "Compró parte del carrito"
 
-#: includes/admin/class-abandoned-carts-page.php:639
+#: includes/admin/class-abandoned-carts-page.php:644
 msgid "Customer unsubscribed"
 msgstr "El cliente se dio de baja"
 
-#: includes/admin/class-abandoned-carts-page.php:640
+#: includes/admin/class-abandoned-carts-page.php:645
 msgid "Email could not be sent (3 attempts)"
 msgstr "No se pudo enviar el email (3 intentos)"
 
-#: includes/admin/class-abandoned-carts-page.php:641
+#: includes/admin/class-abandoned-carts-page.php:646
 msgid "Cart cannot be recovered"
 msgstr "El carrito no se puede recuperar"
 
-#: includes/admin/class-abandoned-carts-page.php:653
+#: includes/admin/class-abandoned-carts-page.php:658
 msgid "Waiting"
 msgstr "En espera"
 
-#: includes/admin/class-abandoned-carts-page.php:654
+#: includes/admin/class-abandoned-carts-page.php:659
 msgid "Abandoned"
 msgstr "Abandonado"
 
-#: includes/admin/class-abandoned-carts-page.php:655
-#: includes/admin/class-abandoned-carts-page.php:761
+#: includes/admin/class-abandoned-carts-page.php:660
+#: includes/admin/class-abandoned-carts-page.php:766
 msgid "Clicked"
 msgstr "Clicado"
 
-#: includes/admin/class-abandoned-carts-page.php:656
+#: includes/admin/class-abandoned-carts-page.php:661
 msgid "Recovered"
 msgstr "Recuperado"
 
-#: includes/admin/class-abandoned-carts-page.php:657
+#: includes/admin/class-abandoned-carts-page.php:662
 msgid "Closed"
 msgstr "Cerrado"
 
-#: includes/admin/class-abandoned-carts-page.php:672
+#: includes/admin/class-abandoned-carts-page.php:677
 msgid "Cart"
 msgstr "Carrito"
 
-#: includes/admin/class-abandoned-carts-page.php:689
+#: includes/admin/class-abandoned-carts-page.php:694
 msgid "Imported"
 msgstr "Importado"
 
-#: includes/admin/class-abandoned-carts-page.php:692
+#: includes/admin/class-abandoned-carts-page.php:697
 msgid "Captured"
 msgstr "Capturado"
 
-#: includes/admin/class-abandoned-carts-page.php:714
-#: includes/admin/class-abandoned-carts-page.php:723
-#: includes/admin/class-abandoned-carts-page.php:741
+#: includes/admin/class-abandoned-carts-page.php:719
+#: includes/admin/class-abandoned-carts-page.php:728
+#: includes/admin/class-abandoned-carts-page.php:746
 msgid "Yes"
 msgstr "Sí"
 
-#: includes/admin/class-abandoned-carts-page.php:719
 #: includes/admin/class-abandoned-carts-page.php:724
-#: includes/admin/class-abandoned-carts-page.php:741
-#: includes/admin/class-abandoned-carts-page.php:785
+#: includes/admin/class-abandoned-carts-page.php:729
+#: includes/admin/class-abandoned-carts-page.php:746
+#: includes/admin/class-abandoned-carts-page.php:790
 msgid "No"
 msgstr "No"
 
-#: includes/admin/class-abandoned-carts-page.php:740
+#: includes/admin/class-abandoned-carts-page.php:745
 msgid "Sent"
 msgstr "Enviado"
 
-#: includes/admin/class-abandoned-carts-page.php:747
+#: includes/admin/class-abandoned-carts-page.php:752
 msgid "Sent at"
 msgstr "Enviado el"
 
-#: includes/admin/class-abandoned-carts-page.php:755
+#: includes/admin/class-abandoned-carts-page.php:760
 msgid "Coupon"
 msgstr "Cupón"
 
-#: includes/admin/class-abandoned-carts-page.php:766
+#: includes/admin/class-abandoned-carts-page.php:771
 msgid "Resolved"
 msgstr "Resuelto"
 
 #. translators: %s: recovered amount.
-#: includes/admin/class-abandoned-carts-page.php:796
+#: includes/admin/class-abandoned-carts-page.php:801
 msgid "Yes (%s)"
 msgstr "Sí (%s)"
 
@@ -435,43 +444,58 @@ msgstr ""
 #: includes/privacy/class-privacy.php:31 includes/privacy/class-privacy.php:45
 #: includes/privacy/class-privacy.php:109
 msgid "Cart Recovery"
-msgstr "Recuperación de carritos"
+msgstr "Recuperar carritos"
 
-#: includes/admin/class-admin-menu.php:172
+#: includes/admin/class-admin-menu.php:173
 msgid "Plugin logo"
 msgstr "Logo del plugin"
 
-#: includes/admin/class-admin-menu.php:206
+#. translators: 1: 22MW, the brand (a link, not translated); 2: current year, for example 2027.
+#: includes/admin/class-admin-menu.php:181
+msgid "© %1$s · %2$s"
+msgstr "© %1$s · %2$s"
+
+#: includes/admin/class-admin-menu.php:211
+#: includes/admin/class-admin-menu.php:215
+#: includes/admin/class-documentation.php:36
+#: includes/admin/class-documentation.php:41
+msgid "Documentation"
+msgstr "Documentación"
+
+#: includes/admin/class-admin-menu.php:216
+#: includes/admin/class-documentation.php:42
+msgid "Back"
+msgstr "Volver"
+
+#: includes/admin/class-admin-menu.php:221
+msgid "Support"
+msgstr "Soporte"
+
+#: includes/admin/class-admin-menu.php:239
 #: includes/admin/class-settings-page.php:278
 msgid "Settings"
 msgstr "Ajustes"
 
-#: includes/admin/class-admin-menu.php:208
+#: includes/admin/class-admin-menu.php:241
 #: includes/admin/class-license-page.php:108
 #: includes/licencia-22mw/wp/Textos.php:152
 msgid "License"
 msgstr "Licencia"
 
-#: includes/admin/class-admin-menu.php:233
+#: includes/admin/class-admin-menu.php:266
 msgid "This screen cannot be shown in full."
 msgstr "Esta pantalla no se puede mostrar entera."
 
 #. translators: 1: version of the 22MW Admin Kit that is loaded, 2: minimum version
-#: includes/admin/class-admin-menu.php:237
+#: includes/admin/class-admin-menu.php:270
 msgid ""
 "Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and "
 "Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a "
 "moment to work here."
-msgstr "Otro plugin ha cargado antes una copia más antigua del 22MW Admin Kit (versión %1$s) y Cart Recovery necesita la %2$s o posterior. Actualiza ese otro plugin o desactívalo un momento para trabajar aquí."
-
-#: includes/admin/class-documentation.php:35
-#: includes/admin/class-documentation.php:40
-msgid "Documentation"
-msgstr "Documentación"
-
-#: includes/admin/class-documentation.php:41
-msgid "Back"
-msgstr "Volver"
+msgstr ""
+"Otro plugin ha cargado antes una copia más antigua del 22MW Admin Kit "
+"(versión %1$s) y Cart Recovery necesita la %2$s o posterior. Actualiza ese "
+"otro plugin o desactívalo un momento para trabajar aquí."
 
 #: includes/admin/class-license-page.php:72
 msgid "Cart Recovery:"
@@ -482,7 +506,10 @@ msgid ""
 "The license opens the Cart Recovery settings and lets you install updates. "
 "The shop, the recovery emails and the scheduled tasks work the same with or "
 "without a license."
-msgstr "La licencia abre los ajustes de Cart Recovery y permite instalar actualizaciones. La tienda, los emails de recuperación y las tareas programadas funcionan igual con o sin licencia."
+msgstr ""
+"La licencia abre los ajustes de Cart Recovery y permite instalar "
+"actualizaciones. La tienda, los emails de recuperación y las tareas "
+"programadas funcionan igual con o sin licencia."
 
 #: includes/admin/class-license-page.php:124
 msgid ""
@@ -496,19 +523,19 @@ msgstr ""
 msgid "License status"
 msgstr "Estado de la licencia"
 
-#: includes/admin/class-license-page.php:192
+#: includes/admin/class-license-page.php:191
 msgid "Key"
 msgstr "Clave"
 
-#: includes/admin/class-license-page.php:198
+#: includes/admin/class-license-page.php:192
 msgid "Expires"
 msgstr "Caduca"
 
-#: includes/admin/class-license-page.php:211
+#: includes/admin/class-license-page.php:205
 msgid "Activation key"
 msgstr "Clave de activación"
 
-#: includes/admin/class-license-page.php:216
+#: includes/admin/class-license-page.php:210
 msgid ""
 "Paste the activation key from your order email or from My account ▸ My "
 "licenses."
@@ -516,19 +543,19 @@ msgstr ""
 "Pega la clave de activación del email de tu pedido o de Mi cuenta ▸ Mis "
 "licencias."
 
-#: includes/admin/class-license-page.php:225
+#: includes/admin/class-license-page.php:219
 msgid "Activate"
 msgstr "Activar"
 
-#: includes/admin/class-license-page.php:230
+#: includes/admin/class-license-page.php:224
 msgid "Check"
 msgstr "Comprobar"
 
-#: includes/admin/class-license-page.php:234
+#: includes/admin/class-license-page.php:228
 msgid "Change key"
 msgstr "Cambiar clave"
 
-#: includes/admin/class-license-page.php:235
+#: includes/admin/class-license-page.php:229
 msgid ""
 "Remove the key from this site? You can enter another one afterwards. The "
 "store is not told."
@@ -536,15 +563,15 @@ msgstr ""
 "¿Quitar la clave de esta web? Después podrás introducir otra. No se avisa a "
 "la tienda."
 
-#: includes/admin/class-license-page.php:239
+#: includes/admin/class-license-page.php:233
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
 
-#: includes/admin/class-license-page.php:242
+#: includes/admin/class-license-page.php:236
 msgid "Deactivate"
 msgstr "Desactivar"
 
-#: includes/admin/class-license-page.php:245
+#: includes/admin/class-license-page.php:239
 msgid ""
 "Deactivate the license on this site? The site is released in the store and "
 "the plugin settings are locked until you activate a license again. Your shop "
@@ -554,7 +581,7 @@ msgstr ""
 "ajustes del plugin quedan bloqueados hasta que vuelvas a activar una "
 "licencia. Tu tienda sigue funcionando."
 
-#: includes/admin/class-license-page.php:369
+#: includes/admin/class-license-page.php:363
 msgid "No expiry date"
 msgstr "Sin fecha de caducidad"
 
@@ -940,7 +967,9 @@ msgstr "Contenido"
 msgid ""
 "Replace the subject and body of this email with the translated texts of the "
 "plugin? Your own texts are lost when you save."
-msgstr "¿Cambiar el asunto y el contenido de este email por los textos traducidos del plugin? Tus textos se pierden al guardar."
+msgstr ""
+"¿Cambiar el asunto y el contenido de este email por los textos traducidos "
+"del plugin? Tus textos se pierden al guardar."
 
 #: includes/admin/class-settings-page.php:860
 msgid "Reset"
@@ -1402,10 +1431,6 @@ msgstr "Email"
 msgid "Name"
 msgstr "Nombre"
 
-#: includes/privacy/class-privacy.php:128
-msgid "Created"
-msgstr "Creado"
-
 #: includes/privacy/class-privacy.php:129
 msgid "Products"
 msgstr "Productos"
@@ -1489,6 +1514,9 @@ msgstr ""
 #: templates/emails/base-email.php:98
 msgid "Do not send me more reminders"
 msgstr "No quiero recibir más recordatorios"
+
+#~ msgid "Abandoned cart created"
+#~ msgstr "Carrito abandonado creado"
 
 #~ msgid "Read documentation"
 #~ msgstr "Leer documentación"

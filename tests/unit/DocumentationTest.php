@@ -84,7 +84,7 @@ final class DocumentationTest extends TestCase
 			$this->write($name . '.md', '# Doc ' . $name);
 		}
 
-		foreach (array('carts' => 'tab-carritos', 'settings' => 'tab-ajustes') as $tab => $name) {
+		foreach (array('carts' => 'tab-carritos', 'settings' => 'tab-ajustes', 'license' => 'index') as $tab => $name) {
 			$html = $this->drawer($tab);
 			$this->assertStringContainsString('class="vf-button vf-button--small" data-wccr-doc-open="' . $name . '.md"', $html);
 			$this->assertStringContainsString('<template data-wccr-doc-template="' . $name . '.md"><h1 id="wccr-doc-doc-' . $name . '">', $html);

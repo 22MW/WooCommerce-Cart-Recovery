@@ -176,6 +176,9 @@ final class WCCR_Admin_Menu
 				'header_extra' => $ready ? static function () use ($documentation, $tab): void {
 					$documentation->render_button($tab);
 				} : null,
+				'links'        => $this->get_footer_links($ready ? $documentation : null),
+				/* translators: 1: 22MW, the brand (a link, not translated); 2: current year, for example 2027. */
+				'credit_html'  => sprintf(esc_html__('© %1$s · %2$s', 'woocommerce-cart-recovery'), '<a href="https://22mw.online/" target="_blank" rel="noopener">22MW</a>', esc_html(wp_date('Y'))),
 			)
 		);
 
@@ -192,6 +195,35 @@ final class WCCR_Admin_Menu
 		}
 
 		\VF_Admin_Kit::page_end();
+	}
+
+	/**
+	 * Footer links. Documentation opens the general guide in the kit side panel (there is no public
+	 * documentation page for Cart Recovery); Support is the 22MW support desk, the same as AI Knowledge.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function get_footer_links(?WCCR_Documentation $documentation): array
+	{
+		$links = array();
+		if ($documentation && null !== $documentation->get_path('index.md')) {
+			$links[] = array(
+				'label' => __('Documentation', 'woocommerce-cart-recovery'),
+				'url'   => '#',
+				'attrs' => array(
+					'data-wccr-doc-open'  => 'index.md',
+					'data-wccr-doc-title' => __('Documentation', 'woocommerce-cart-recovery'),
+					'data-wccr-doc-back'  => __('Back', 'woocommerce-cart-recovery'),
+				),
+			);
+		}
+		$links[] = array(
+			'label'   => __('Support', 'woocommerce-cart-recovery'),
+			'url'     => 'https://22mw.online/soporte/#/create',
+			'new_tab' => true,
+		);
+
+		return $links;
 	}
 
 	/**
