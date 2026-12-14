@@ -61,8 +61,7 @@ final class WCCR_Plugin
 
 		$admin = new WCCR_Admin_Menu(
 			$settings_page,
-			new WCCR_Abandoned_Carts_Page($cart_repository, $email_log_repository, $stats_repository, $settings_repository, $email_eligibility, $stats_service, $audit_logger, $recovery_service),
-			new WCCR_Stats_Page($stats_service),
+			new WCCR_Abandoned_Carts_Page($cart_repository, $email_log_repository, $stats_repository, $email_eligibility, $stats_service, $audit_logger, $recovery_service),
 			$license,
 			$license_page
 		);

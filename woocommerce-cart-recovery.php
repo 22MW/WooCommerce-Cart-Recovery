@@ -109,7 +109,6 @@ require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-notice.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-order-cleanup-settings.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-documentation.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-abandoned-carts-page.php';
-require_once WCCR_PLUGIN_DIR . 'includes/admin/class-stats-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/admin/class-license-page.php';
 require_once WCCR_PLUGIN_DIR . 'includes/class-plugin.php';
 

@@ -183,9 +183,7 @@ final class OrderCleanupSettingsTest extends TestCase
 		$this->assertStringNotContainsString('render_summary', $page);
 
 		// The kit sends the general form whole (FormData of that form only); no script touches the periods.
-		foreach (array('assets/js/admin.js', 'assets/js/admin-screens.js') as $file) {
-			$this->assertStringNotContainsString('wccr_trash', (string) file_get_contents(dirname(__DIR__, 2) . '/' . $file), $file . ' must not filter or rename the fields.');
-		}
+		$this->assertStringNotContainsString('wccr_trash', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/js/admin-screens.js'), 'The screen script must not filter or rename the fields.');
 	}
 
 	public function test_the_periods_have_their_own_form_button_and_nonce_after_the_general_form(): void

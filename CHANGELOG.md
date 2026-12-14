@@ -11,11 +11,16 @@ Development version, not released. Includes the license changes listed under Unr
 ### Changed
 
 - The whole admin uses the 22MW Admin Kit 2.1.0 (`22mw-admin-kit/`, minimum version `WCCR_Admin_Menu::KIT_MIN`; if another plugin loaded an older copy first, the screen says so). Header with the plugin name and the license status dot, the version and the sections as buttons (Carts · Settings · License; with the admin locked, only License), day and night mode and the logo.
-- The documentation opens in the kit side panel from the header button.
+- The documentation opens in the kit side panel from the header button (**Documentation**, same size as the section buttons).
 - **License** with the kit: status card (badge, masked key, expiry, explanation) with only the buttons of the current state. Each button is still a normal form that works without JavaScript; with JavaScript it works without reloading (`vfKit.ajax`, the card comes back built by `wccr_license_card`). Change key and Deactivate ask first with the kit confirmation. Same core logic and gates.
 - **Settings** with the kit: no more autosave. Changes show the save bar (**Save changes**), which sends the same `wccr_save_settings` AJAX action (now with its own nonce, `wccr_save_settings_ajax`). One folding block per email with its Enabled/Disabled badge; the discount amount and minimum total only show with a discount; email texts with tabs per language (only with more than one) and per email. Exclusions with the kit picker and the plugin search. "Reset to translated defaults" asks first with the kit confirmation and only fills the fields (saved with **Save changes**).
 - WooCommerce order cleanup periods in their own normal form (number and unit on one line) after the settings form; the "Activate 30 days" notice is a kit warning with a button that asks first with the kit confirmation.
 - **Carts** with the kit: figures, "Run now" and "Import unpaid orders" (normal forms), sort and view, and the list as kit cards (status and origin badges, customer, email, total, data, Delete, and the three emails with Copy URL under "View email details") or as a kit table (box per row; data and emails open under the row). One bulk form with the kit bulk selector (Delete, asks first); the server now also requires `wccr_bulk_action=delete`. Delete of one cart asks first with the kit confirmation. Kit pages under the list.
+
+### Removed
+
+- The plugin's own admin style and script (`assets/css/admin.css`, `assets/js/admin.js`): its own toast, `window.confirm()` questions, the documentation drawer, the settings autosave, the "Bulk delete" mode and every `wccr-*` admin class (including the framework items listed under Unreleased). The admin only uses the kit and `assets/js/admin-screens.js`.
+- The unused legacy statistics screen class (`WCCR_Stats_Page`).
 
 ## [Unreleased]
 

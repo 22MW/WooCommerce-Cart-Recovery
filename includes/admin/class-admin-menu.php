@@ -19,7 +19,6 @@ final class WCCR_Admin_Menu
 	public function __construct(
 		private WCCR_Settings_Page $settings_page,
 		private WCCR_Abandoned_Carts_Page $carts_page,
-		private WCCR_Stats_Page $stats_page,
 		private \WCCR\Licencia22mw\Licencia $license,
 		private WCCR_License_Page $license_page
 	) {}
@@ -289,7 +288,8 @@ final class WCCR_Admin_Menu
 	}
 
 	/**
-	 * Enqueue admin assets only on the Cart Recovery screen. The kit loads its own style and script.
+	 * Enqueue the screen script only on the Cart Recovery screen. The kit loads its own style and
+	 * script; the plugin has no style of its own.
 	 */
 	public function enqueue_assets(string $hook): void
 	{
@@ -297,34 +297,6 @@ final class WCCR_Admin_Menu
 			return;
 		}
 
-		wp_enqueue_style('wccr-admin', WCCR_PLUGIN_URL . 'assets/css/admin.css', array(\VF_Admin_Kit::HANDLE), WCCR_VERSION);
-		wp_enqueue_script('wccr-admin', WCCR_PLUGIN_URL . 'assets/js/admin.js', array(), WCCR_VERSION, true);
 		wp_enqueue_script('wccr-admin-screens', WCCR_PLUGIN_URL . 'assets/js/admin-screens.js', array(\VF_Admin_Kit::HANDLE), WCCR_VERSION, true);
-		wp_localize_script(
-			'wccr-admin',
-			'WCCRAdminI18n',
-			array(
-				'copyLabel'       => __('Copy URL', 'woocommerce-cart-recovery'),
-				'copiedLabel'     => __('Copied', 'woocommerce-cart-recovery'),
-				'deleteConfirm'   => __('Delete this recovery item?', 'woocommerce-cart-recovery'),
-				'cleanupConfirm'  => __('Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist.', 'woocommerce-cart-recovery'),
-				'showEmailsLabel' => __('View email details', 'woocommerce-cart-recovery'),
-				'hideEmailsLabel' => __('Hide email details', 'woocommerce-cart-recovery'),
-				'ajaxUrl'         => admin_url('admin-ajax.php'),
-				'exclusionNonce'  => wp_create_nonce('wccr_exclusion_search'),
-				'searchingLabel'  => __('Searching…', 'woocommerce-cart-recovery'),
-				'noResultsLabel'  => __('No matches found.', 'woocommerce-cart-recovery'),
-				'resetNonce'      => wp_create_nonce('wccr_reset_step_locale'),
-				'resetLabel'      => __('Reset to translated defaults', 'woocommerce-cart-recovery'),
-				'resettingLabel'  => __('Resetting…', 'woocommerce-cart-recovery'),
-				'saveNonce'       => wp_create_nonce('wccr_save_settings_ajax'),
-				'savingLabel'     => __('Saving…', 'woocommerce-cart-recovery'),
-				'savedLabel'      => __('Saved', 'woocommerce-cart-recovery'),
-				'saveErrorLabel'  => __('Error saving', 'woocommerce-cart-recovery'),
-				'bulkConfirm'        => __('Are you sure you want to delete the selected carts?', 'woocommerce-cart-recovery'),
-				'selectAllLabel'     => __('Select all', 'woocommerce-cart-recovery'),
-				'deselectAllLabel'   => __('Deselect all', 'woocommerce-cart-recovery'),
-			)
-		);
 	}
 }

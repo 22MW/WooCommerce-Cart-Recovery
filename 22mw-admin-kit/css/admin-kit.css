@@ -887,6 +887,11 @@ body.vf-modal-open { overflow: hidden; }
 .vf-app__pill-count { flex: 0 0 auto; min-width: 20px; padding: 0 6px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); color: var(--vf-surface); font-size: var(--vf-size-xs); letter-spacing: 0; line-height: 18px; text-align: center; }
 .vf-app__pill:hover .vf-app__pill-count,
 .vf-app__pill.is-active .vf-app__pill-count { background: var(--vf-surface); color: var(--vf-accent); }
+/* 2.1.0 (cr): con los botones en la cabecera, los botones de header_extra (p. ej. «Documentación») miden como una
+   sección sin marcar: mismo alto, misma letra y mayúsculas. Nunca van en violeta salvo al pasar el ratón. */
+.vf-kit.vf-app--header .vf-app__extra .vf-button { height: auto; min-height: 0; padding: 1px var(--vf-space-md); background: var(--vf-bg); color: var(--vf-primary); font-size: var(--vf-size-sm); font-weight: 500; letter-spacing: 1px; line-height: 1.75; text-transform: uppercase; }
+.vf-kit.vf-app--header .vf-app__extra .vf-button:hover,
+.vf-kit.vf-app--header .vf-app__extra .vf-button:focus { background: var(--vf-accent); color: var(--vf-surface); }
 /* Pie: enlaces (documentación, soporte) y la firma, en una línea bajo el contenido. */
 .vf-app__foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--vf-space-xs) var(--vf-space-lg); max-width: var(--vf-content-max); margin: 0 0 var(--vf-shell-gap); padding: 0 var(--vf-space-lg); }
 .vf-kit .vf-app__foot-credit { margin: 0 0 0 auto; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
@@ -1033,6 +1038,7 @@ body.vf-modal-open { overflow: hidden; }
      Sin mayúsculas y con la letra de las tablas: así caben 4 secciones a 390 px. */
   .vf-app--header .vf-app__pills { order: 3; flex: 1 1 100%; }
   .vf-kit .vf-app__pill { flex: 1 1 auto; padding: 1px var(--vf-space-xs); font-size: var(--vf-size-table); letter-spacing: 0; line-height: 2; text-transform: none; }
+  .vf-kit.vf-app--header .vf-app__extra .vf-button { padding: 1px var(--vf-space-sm); font-size: var(--vf-size-table); letter-spacing: 0; line-height: 2; text-transform: none; } /* 2.1.0 (cr): como las secciones */
   .vf-app__foot { padding: 0 var(--vf-space-sm); }
   .vf-cards__item { padding: var(--vf-space-md); }
 }

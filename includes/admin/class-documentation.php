@@ -2,7 +2,7 @@
 defined('ABSPATH') || exit;
 
 /**
- * "Read documentation" button of the screen header and the documents it opens in the kit side
+ * "Documentation" button of the screen header and the documents it opens in the kit side
  * panel (vfKit.modal with side), fed by the Markdown files in docs/.
  *
  * Spanish and Catalan admins read docs/; every other locale reads docs/en_US/. The Markdown
@@ -30,8 +30,9 @@ final class WCCR_Documentation
 			return;
 		}
 
+		// One word, like the section buttons beside it (it takes their size in the header).
 		\VF_Admin_Kit::button(
-			__('Read documentation', 'woocommerce-cart-recovery'),
+			__('Documentation', 'woocommerce-cart-recovery'),
 			array(
 				'small' => true,
 				'attrs' => array(

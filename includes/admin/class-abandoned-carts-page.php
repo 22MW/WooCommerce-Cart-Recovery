@@ -15,7 +15,6 @@ final class WCCR_Abandoned_Carts_Page
 		private WCCR_Cart_Repository $cart_repository,
 		private WCCR_Email_Log_Repository $email_log_repository,
 		private WCCR_Stats_Repository $stats_repository,
-		private WCCR_Settings_Repository $settings_repository,
 		private WCCR_Email_Eligibility_Service $email_eligibility_service,
 		private WCCR_Stats_Service $stats_service,
 		private WCCR_Audit_Logger $audit_logger,
