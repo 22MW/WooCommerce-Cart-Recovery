@@ -328,18 +328,5 @@ final class WCCR_Admin_Menu
 				'deselectAllLabel'   => __('Deselect all', 'woocommerce-cart-recovery'),
 			)
 		);
-
-		// License tab: action names and nonce from the core (never the key) and the screen texts.
-		wp_localize_script(
-			'wccr-admin',
-			'WCCRLicense',
-			$this->license->datosScript() + array(
-				'deactivateConfirm' => __('Deactivate the license on this site? The site is released in the store and the plugin settings are locked until you activate a license again. Your shop keeps working.', 'woocommerce-cart-recovery'),
-				'forgetConfirm'     => __('Remove the key from this site? You can enter another one afterwards. The store is not told.', 'woocommerce-cart-recovery'),
-				'workingLabel'      => __('Working…', 'woocommerce-cart-recovery'),
-				'errorLabel'        => __('The action could not be completed. Reload the page and try again.', 'woocommerce-cart-recovery'),
-				'noExpiryLabel'     => __('No expiry date', 'woocommerce-cart-recovery'),
-			)
-		);
 	}
 }

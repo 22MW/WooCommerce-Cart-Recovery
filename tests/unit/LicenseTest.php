@@ -244,6 +244,42 @@ final class LicenseTest extends TestCase
 		}
 	}
 
+	public function test_the_card_comes_back_built_after_an_action_without_reloading(): void
+	{
+		$page = new WCCR_License_Page(wccr_licencia());
+		$_REQUEST = $_POST = array('nonce' => 'nonce-' . WCCR_License_Page::CARD_ACTION, 'mensaje' => 'Done.');
+
+		try {
+			$page->ajax_card();
+			$this->fail('The card must be sent.');
+		} catch (WCCR_Test_Json_Exit $exit) {
+			$this->assertTrue($exit->payload['success']);
+			$this->assertTrue($exit->payload['data']['abierto']);
+			$this->assertFalse($exit->payload['data']['peligro']);
+			$this->assertStringContainsString('data-wccr-lic-action="desactivar"', $exit->payload['data']['html']);
+			$this->assertStringNotContainsString(WCCR_TEST_LICENSE_KEY, $exit->payload['data']['html']);
+		}
+
+		$_REQUEST['nonce'] = 'forged';
+		try {
+			$page->ajax_card();
+			$this->fail('A forged nonce gets nothing.');
+		} catch (WCCR_Test_Json_Exit $exit) {
+			$this->assertSame(403, $exit->status);
+		}
+
+		$GLOBALS['wccr_test']['can'] = false;
+		$_REQUEST['nonce'] = 'nonce-' . WCCR_License_Page::CARD_ACTION;
+		try {
+			$page->ajax_card();
+			$this->fail('Without permission it gets nothing.');
+		} catch (WCCR_Test_Json_Exit $exit) {
+			$this->assertSame(403, $exit->status);
+			$this->assertArrayNotHasKey('html', (array) $exit->payload['data']);
+		}
+		$_REQUEST = $_POST = array();
+	}
+
 	public function test_every_admin_ajax_handler_starts_with_the_core_gate(): void
 	{
 		$page = self::read('includes/admin/class-settings-page.php');
@@ -308,10 +344,12 @@ final class LicenseTest extends TestCase
 		$this->assertSame('success', WCCR_License_Page::tone(array('abierto' => true, 'etiqueta' => 'activa')));
 		$this->assertSame('warning', WCCR_License_Page::tone(array('abierto' => true, 'etiqueta' => 'sin_comprobar')));
 		$this->assertSame('error', WCCR_License_Page::tone(array('abierto' => false, 'etiqueta' => 'sin_comprobar')));
-		$this->assertSame('wccr-status-badge--success', WCCR_License_Page::badge_class('activa'));
-		$this->assertSame('wccr-status-badge--warning', WCCR_License_Page::badge_class('sin_comprobar'));
-		$this->assertSame('wccr-status-badge--danger', WCCR_License_Page::badge_class('revocada'));
-		$this->assertSame('wccr-status-badge--neutral', WCCR_License_Page::badge_class('inactiva'));
+		$this->assertSame('success', WCCR_License_Page::badge_variant('activa'));
+		$this->assertSame('warning', WCCR_License_Page::badge_variant('sin_comprobar'));
+		$this->assertSame('danger', WCCR_License_Page::badge_variant('revocada'));
+		$this->assertSame('soft', WCCR_License_Page::badge_variant('inactiva'));
+		$this->assertSame('danger', WCCR_License_Page::note_variant('error'));
+		$this->assertSame('success', WCCR_License_Page::note_variant('success'));
 	}
 
 	public function test_locked_without_key_shows_only_the_activation_field(): void
@@ -319,14 +357,15 @@ final class LicenseTest extends TestCase
 		wccr_test_set_license(false);
 		$html = $this->render_tab();
 
-		$this->assertStringNotContainsString(' hidden', self::form($html, 'activar'));
-		$this->assertStringContainsString('name="clave_activacion"', $html);
+		$this->assertNotSame('', self::form($html, 'activar'));
+		$this->assertStringContainsString('type="password" class="vf-input" autocomplete="off" id="wccr_clave_activacion" name="clave_activacion"', $html);
 		$this->assertStringContainsString('action="https://shop.test/wp-admin/admin-post.php"', self::form($html, 'activar'));
 		$this->assertStringContainsString('value="wccr_lic22_activar"', $html);
 		foreach (array('comprobar', 'olvidar', 'desactivar', 'actualizaciones') as $action) {
-			$this->assertStringContainsString(' hidden', self::form($html, $action), $action);
+			$this->assertSame('', self::form($html, $action), $action);
 		}
-		$this->assertStringContainsString('data-wccr-lic-open="0"', $html);
+		$this->assertStringContainsString('&quot;abierto&quot;:false', $html);
+		$this->assertStringContainsString('class="vf-badge vf-badge--soft">Inactive<', $html);
 		$this->assertStringContainsString('Inactive', $html);
 	}
 
@@ -335,10 +374,11 @@ final class LicenseTest extends TestCase
 		self::locked_with_key();
 		$html = $this->render_tab();
 
-		$this->assertStringContainsString(' hidden', self::form($html, 'activar'));
-		$this->assertStringNotContainsString(' hidden', self::form($html, 'comprobar'));
-		$this->assertStringNotContainsString(' hidden', self::form($html, 'olvidar'));
-		$this->assertStringContainsString(' hidden', self::form($html, 'desactivar'));
+		$this->assertSame('', self::form($html, 'activar'));
+		$this->assertNotSame('', self::form($html, 'comprobar'));
+		$this->assertNotSame('', self::form($html, 'olvidar'));
+		$this->assertSame('', self::form($html, 'desactivar'));
+		$this->assertStringContainsString('data-vf-confirm="Remove the key from this site?', $html, 'Change key asks first, with the kit confirmation.');
 		$this->assertStringContainsString('Not checked', $html);
 		$this->assertStringNotContainsString(WCCR_TEST_LICENSE_KEY, $html);
 		$this->assertStringContainsString('DDDDDD', $html, 'Only the last block of the key is shown.');
@@ -349,13 +389,14 @@ final class LicenseTest extends TestCase
 		$html = $this->render_tab();
 
 		foreach (array('comprobar', 'desactivar', 'actualizaciones') as $action) {
-			$this->assertStringNotContainsString(' hidden', self::form($html, $action), $action);
+			$this->assertNotSame('', self::form($html, $action), $action);
 		}
-		$this->assertStringContainsString(' hidden', self::form($html, 'activar'));
-		$this->assertStringContainsString(' hidden', self::form($html, 'olvidar'));
-		$this->assertStringContainsString('class="wccr-delete-form" data-wccr-lic-action="desactivar"', $html);
+		$this->assertSame('', self::form($html, 'activar'));
+		$this->assertSame('', self::form($html, 'olvidar'));
+		$this->assertMatchesRegularExpression('/data-wccr-lic-action="desactivar">.*?<button type="submit" class="vf-button vf-button--danger" data-vf-confirm="Deactivate the license on this site\?[^"]*" data-vf-confirm-title="Deactivate" data-vf-confirm-ok="Deactivate" data-vf-confirm-danger="1">Deactivate<\/button>/s', $html);
 		$this->assertStringContainsString('No expiry date', $html);
-		$this->assertStringContainsString('data-wccr-lic-open="1"', $html);
+		$this->assertStringContainsString('&quot;abierto&quot;:true', $html);
+		$this->assertStringNotContainsString('window.confirm', $html);
 		$this->assertStringNotContainsString(WCCR_TEST_LICENSE_KEY, $html);
 		$this->assertStringNotContainsString('This site is the store', $html);
 	}
@@ -379,9 +420,9 @@ final class LicenseTest extends TestCase
 			'licencia' => array('abierto' => false, 'etiqueta' => 'no_valida'),
 		);
 
-		$this->assertStringContainsString('<div class="notice notice-error inline"><p>This key belongs to another product.</p></div>', $this->render_tab());
+		$this->assertStringContainsString('<div class="vf-note vf-note--danger" role="alert"><div>This key belongs to another product.</div></div>', $this->render_tab());
 		$this->assertArrayNotHasKey('wccr_lic22_msg_0', $GLOBALS['wccr_test']['transients']);
-		$this->assertStringNotContainsString('notice-error', $this->render_tab());
+		$this->assertStringNotContainsString('This key belongs to another product.', $this->render_tab());
 	}
 
 	/* ─────────────── Admin notice ─────────────── */

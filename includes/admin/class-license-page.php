@@ -8,19 +8,24 @@ use WCCR\Licencia22mw\Textos;
  * License tab of the Cart Recovery screen and the admin notice that leads to it.
  *
  * Every action (activate, check, deactivate, change key, check for updates) is handled by the
- * shared 22MW license core: by AJAX (admin.js) and, without JavaScript, by a normal form posted to
- * admin-post.php. This class only prints the screen with the data of datosPantalla(), which never
- * carries the key.
+ * shared 22MW license core: by a normal form posted to admin-post.php (works without JavaScript)
+ * and, with JavaScript, without reloading (admin-screens.js with vfKit.ajax). This class only
+ * prints the screen with the 22MW Admin Kit and the data of datosPantalla(), which never carries
+ * the key.
  */
 final class WCCR_License_Page
 {
 	public const TAB = 'license';
+
+	/** AJAX action that returns the status card already built, after an action without reloading. */
+	public const CARD_ACTION = 'wccr_license_card';
 
 	public function __construct(private Licencia $license) {}
 
 	public function register_hooks(): void
 	{
 		add_action('admin_notices', array($this, 'maybe_render_notice'));
+		add_action('wp_ajax_' . self::CARD_ACTION, array($this, 'ajax_card'));
 	}
 
 	/**
@@ -85,9 +90,9 @@ final class WCCR_License_Page
 	}
 
 	/**
-	 * Print the license tab: status, explanation, masked key, expiry and the buttons of the state.
-	 * Every state is printed and the ones that do not apply are hidden, so admin.js can switch
-	 * between them after an action without reloading.
+	 * Print the license section with the kit: the pending message of an action sent without
+	 * JavaScript, the status card and, on the store site, how to update. With JavaScript the
+	 * buttons work without reloading (admin-screens.js, data-wccr-license).
 	 */
 	public function render_content(): void
 	{
@@ -97,91 +102,204 @@ final class WCCR_License_Page
 
 		$data    = $this->license->datosPantalla();
 		$pending = $this->license->mensajePendiente();
-?>
-		<div id="wccr-license" class="wccr-license" data-wccr-license data-wccr-lic-open="<?php echo esc_attr($data['abierto'] ? '1' : '0'); ?>">
-			<?php $this->render_pending_message($pending); ?>
-			<div class="wccr-card">
-				<h2 class="wccr-card-title"><?php esc_html_e('License', 'woocommerce-cart-recovery'); ?></h2>
-				<div class="wccr-meta-line">
-					<span class="wccr-meta-line__item">
-						<span class="wccr-meta-line__label"><?php esc_html_e('Status', 'woocommerce-cart-recovery'); ?></span>
-						<span class="wccr-status-badge <?php echo esc_attr(self::badge_class((string) $data['etiqueta'])); ?>" data-wccr-lic="etiqueta"><?php echo esc_html((string) $data['etiquetaTexto']); ?></span>
-					</span>
-					<span class="wccr-meta-line__item" data-wccr-lic-show="key"<?php $this->hidden_unless('key', $data); ?>>
-						<span class="wccr-meta-line__label"><?php esc_html_e('Key', 'woocommerce-cart-recovery'); ?></span>
-						<span class="wccr-meta-line__value" data-wccr-lic="key"><?php echo esc_html((string) $data['claveEnmascarada']); ?></span>
-					</span>
-					<span class="wccr-meta-line__item" data-wccr-lic-show="open"<?php $this->hidden_unless('open', $data); ?>>
-						<span class="wccr-meta-line__label"><?php esc_html_e('Expires', 'woocommerce-cart-recovery'); ?></span>
-						<span class="wccr-meta-line__value" data-wccr-lic="expires"><?php echo esc_html(self::format_expiry($data['expira'])); ?></span>
-					</span>
-				</div>
+		$shown   = is_array($pending) ? (string) ($pending['mensaje'] ?? '') : '';
 
-				<p data-wccr-lic="explanation"><?php echo esc_html((string) $data['explicacion']); ?></p>
-
-				<form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" data-wccr-lic-action="activar" data-wccr-lic-show="no-key"<?php $this->hidden_unless('no-key', $data); ?>>
-					<?php echo $this->license->camposFormulario('activar'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hidden fields escaped by the core. ?>
-					<div class="wccr-field">
-						<label class="wccr-field__label" for="wccr_clave_activacion"><?php esc_html_e('Activation key', 'woocommerce-cart-recovery'); ?></label>
-						<input type="text" class="wccr-field__input" name="clave_activacion" id="wccr_clave_activacion" value="" autocomplete="off" spellcheck="false">
-						<span class="wccr-field__help"><?php esc_html_e('Paste the activation key from your order email or from My account ▸ My licenses.', 'woocommerce-cart-recovery'); ?></span>
-					</div>
-					<div class="wccr-actions wccr-actions--spaced">
-						<button type="submit" class="button button-primary"><?php esc_html_e('Activate', 'woocommerce-cart-recovery'); ?></button>
-					</div>
-				</form>
-
-				<div class="wccr-actions wccr-actions--spaced" data-wccr-lic-show="key"<?php $this->hidden_unless('key', $data); ?>>
-					<?php $this->render_action_form('comprobar', __('Check', 'woocommerce-cart-recovery'), 'key', $data); ?>
-					<?php $this->render_action_form('olvidar', __('Change key', 'woocommerce-cart-recovery'), 'closed-key', $data); ?>
-					<?php $this->render_action_form('actualizaciones', __('Check for updates', 'woocommerce-cart-recovery'), 'open', $data); ?>
-					<?php $this->render_action_form('desactivar', __('Deactivate', 'woocommerce-cart-recovery'), 'open', $data, 'wccr-delete-form'); ?>
-				</div>
-
-				<?php if (! empty($data['esLaTienda'])) : ?>
-					<p><?php esc_html_e('This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin', 'woocommerce-cart-recovery'); ?></p>
-				<?php endif; ?>
-			</div>
-		</div>
-<?php
-	}
-
-	/**
-	 * One button in its own admin-post form (works without JavaScript).
-	 *
-	 * @param array<string, mixed> $data Screen data.
-	 */
-	private function render_action_form(string $action, string $label, string $show, array $data, string $class = ''): void
-	{
-		printf(
-			'<form method="post" action="%1$s" class="%2$s" data-wccr-lic-action="%3$s" data-wccr-lic-show="%4$s"%5$s>',
-			esc_url(admin_url('admin-post.php')),
-			esc_attr($class),
-			esc_attr($action),
-			esc_attr($show),
-			self::is_visible($show, $data) ? '' : ' hidden'
+		\VF_Admin_Kit::panel_start(
+			__('License', 'woocommerce-cart-recovery'),
+			array(
+				'wide'  => true,
+				'intro' => esc_html__('The license opens the Cart Recovery settings and lets you install updates. The shop, the recovery emails and the scheduled tasks work the same with or without a license.', 'woocommerce-cart-recovery'),
+			)
 		);
-		echo $this->license->camposFormulario($action); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hidden fields escaped by the core.
-		echo '<button type="submit" class="button">' . esc_html($label) . '</button></form>';
-	}
 
-	/**
-	 * Result of the last action sent without JavaScript. Its tone comes from the license state,
-	 * not from `ok`: green when active, warning when open but not checked, error when locked.
-	 *
-	 * @param array<string, mixed>|null $pending
-	 */
-	private function render_pending_message(?array $pending): void
-	{
-		if (null === $pending || ! isset($pending['mensaje']) || '' === (string) $pending['mensaje']) {
-			return;
+		if ('' !== $shown) {
+			\VF_Admin_Kit::note(esc_html($shown), self::note_variant(self::tone(is_array($pending['licencia'] ?? null) ? $pending['licencia'] : $data)));
 		}
 
-		$license = is_array($pending['licencia'] ?? null) ? $pending['licencia'] : array();
-		$tone    = self::tone($license);
-		$class   = 'success' === $tone ? 'notice-success' : ('warning' === $tone ? 'notice-warning' : 'notice-error');
+		echo '<div data-wccr-license="' . esc_attr((string) wp_json_encode($this->script_config($data))) . '">';
+		$this->render_card($data, $shown);
+		echo '</div>';
 
-		printf('<div class="notice %1$s inline"><p>%2$s</p></div>', esc_attr($class), esc_html((string) $pending['mensaje']));
+		if (! empty($data['esLaTienda'])) {
+			\VF_Admin_Kit::note(esc_html__('This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin', 'woocommerce-cart-recovery'));
+		}
+
+		\VF_Admin_Kit::panel_end();
+	}
+
+	/**
+	 * Data of the screen script: datosScript() of the core (never the key), the action and nonce
+	 * that return the card already built, and whether the admin is open (if it changes, the
+	 * screen reloads: the header buttons change).
+	 *
+	 * @param array<string, mixed> $data datosPantalla().
+	 * @return array<string, mixed>
+	 */
+	public function script_config(array $data): array
+	{
+		return $this->license->datosScript() + array(
+			'card'      => self::CARD_ACTION,
+			'cardNonce' => wp_create_nonce(self::CARD_ACTION),
+			'abierto'   => ! empty($data['abierto']),
+		);
+	}
+
+	/**
+	 * AJAX: the status card already built, after an action sent without reloading. Same permission
+	 * as the actions (puedeGestionar()); it does not need the admin open: this screen opens it.
+	 */
+	public function ajax_card(): void
+	{
+		if (! $this->license->puedeGestionar()) {
+			wp_send_json_error(array('message' => Textos::sinPermiso()), 403);
+		}
+
+		check_ajax_referer(self::CARD_ACTION, 'nonce');
+		WCCR_Admin_Menu::kit_ready();
+
+		// The message of the action is already on screen: the explanation does not repeat it.
+		$shown = isset($_POST['mensaje']) ? sanitize_text_field(wp_unslash((string) $_POST['mensaje'])) : '';
+		$data  = $this->license->datosPantalla();
+
+		ob_start();
+		$this->render_card($data, $shown);
+		wp_send_json_success(
+			array(
+				'html'    => (string) ob_get_clean(),
+				'abierto' => ! empty($data['abierto']),
+				'peligro' => 'danger' === self::badge_variant((string) ($data['etiqueta'] ?? '')),
+			)
+		);
+	}
+
+	/**
+	 * Status card: badge, masked key, expiry, explanation and the buttons of the state (locked
+	 * without key, locked with key, open). Each button is in its own admin-post form, so it also
+	 * works without JavaScript.
+	 *
+	 * @param array<string, mixed> $data  datosPantalla().
+	 * @param string               $shown Message already on screen (the explanation does not repeat it).
+	 */
+	public function render_card(array $data, string $shown = ''): void
+	{
+		\VF_Admin_Kit::card_start(__('License status', 'woocommerce-cart-recovery'));
+
+		\VF_Admin_Kit::row_start('', __('Status', 'woocommerce-cart-recovery'));
+		\VF_Admin_Kit::badge((string) $data['etiquetaTexto'], self::badge_variant((string) $data['etiqueta']));
+		\VF_Admin_Kit::row_end();
+
+		if (self::is_visible('key', $data)) {
+			\VF_Admin_Kit::row_start('wccr-lic-key', __('Key', 'woocommerce-cart-recovery'));
+			\VF_Admin_Kit::input(array('id' => 'wccr-lic-key', 'value' => (string) $data['claveEnmascarada'], 'attrs' => array('readonly' => 'readonly')));
+			\VF_Admin_Kit::row_end();
+		}
+
+		if (self::is_visible('open', $data)) {
+			\VF_Admin_Kit::row_start('wccr-lic-expires', __('Expires', 'woocommerce-cart-recovery'));
+			\VF_Admin_Kit::input(array('id' => 'wccr-lic-expires', 'value' => self::format_expiry($data['expira'] ?? null), 'attrs' => array('readonly' => 'readonly')));
+			\VF_Admin_Kit::row_end();
+		}
+
+		// Expired, revoked or not valid: the explanation goes as a warning, not as information.
+		if (self::show_explanation($data) && $shown !== (string) $data['explicacion']) {
+			\VF_Admin_Kit::note(esc_html((string) $data['explicacion']), 'danger' === self::badge_variant((string) ($data['etiqueta'] ?? '')) ? 'warning' : '');
+		}
+
+		if (self::is_visible('no-key', $data)) {
+			echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-wccr-lic-action="activar">';
+			echo $this->license->camposFormulario('activar'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hidden fields escaped by the core.
+			\VF_Admin_Kit::row_start('wccr_clave_activacion', __('Activation key', 'woocommerce-cart-recovery'));
+			\VF_Admin_Kit::password(
+				array(
+					'id'    => 'wccr_clave_activacion',
+					'name'  => 'clave_activacion',
+					'hint'  => __('Paste the activation key from your order email or from My account ▸ My licenses.', 'woocommerce-cart-recovery'),
+					'attrs' => array(
+						'required'   => 'required',
+						'spellcheck' => 'false',
+					),
+				)
+			);
+			\VF_Admin_Kit::row_end();
+			\VF_Admin_Kit::actions_start();
+			\VF_Admin_Kit::button(__('Activate', 'woocommerce-cart-recovery'), array('type' => 'submit', 'variant' => 'primary'));
+			\VF_Admin_Kit::actions_end();
+			echo '</form>';
+		} else {
+			\VF_Admin_Kit::actions_start();
+			$this->render_action_form('comprobar', __('Check', 'woocommerce-cart-recovery'), array('variant' => 'primary'));
+			if (self::is_visible('closed-key', $data)) {
+				$this->render_action_form(
+					'olvidar',
+					__('Change key', 'woocommerce-cart-recovery'),
+					array('confirm' => __('Remove the key from this site? You can enter another one afterwards. The store is not told.', 'woocommerce-cart-recovery'))
+				);
+			}
+			if (self::is_visible('open', $data)) {
+				$this->render_action_form('actualizaciones', __('Check for updates', 'woocommerce-cart-recovery'));
+				$this->render_action_form(
+					'desactivar',
+					__('Deactivate', 'woocommerce-cart-recovery'),
+					array(
+						'variant' => 'danger',
+						'confirm' => __('Deactivate the license on this site? The site is released in the store and the plugin settings are locked until you activate a license again. Your shop keeps working.', 'woocommerce-cart-recovery'),
+					)
+				);
+			}
+			\VF_Admin_Kit::actions_end();
+		}
+
+		\VF_Admin_Kit::card_end();
+	}
+
+	/**
+	 * One button in its own admin-post form (works without JavaScript). The confirmation is the
+	 * kit one: its accept button carries the name of the action, in red for a danger button.
+	 *
+	 * @param array<string, string> $args variant, confirm.
+	 */
+	private function render_action_form(string $action, string $label, array $args = array()): void
+	{
+		$variant = (string) ($args['variant'] ?? '');
+		$attrs   = array();
+		if (! empty($args['confirm']) && method_exists('VF_Admin_Kit', 'confirm_attrs')) {
+			$attrs = \VF_Admin_Kit::confirm_attrs(
+				array(
+					'confirm'        => (string) $args['confirm'],
+					'confirm_title'  => $label,
+					'confirm_ok'     => $label,
+					'confirm_danger' => 'danger' === $variant,
+				)
+			);
+		}
+
+		echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="vf-inline-form" data-wccr-lic-action="' . esc_attr($action) . '">';
+		echo $this->license->camposFormulario($action); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hidden fields escaped by the core.
+		\VF_Admin_Kit::button($label, array('type' => 'submit', 'variant' => $variant, 'attrs' => $attrs));
+		echo '</form>';
+	}
+
+	/**
+	 * Should the explanation go under the status? Not when it only repeats the badge ("The license
+	 * is active.") or asks for a key the activation field already asks for.
+	 *
+	 * @param array<string, mixed> $data datosPantalla().
+	 */
+	public static function show_explanation(array $data): bool
+	{
+		if (in_array((string) ($data['motivo'] ?? ''), array('activa', 'sin_clave', 'desactivada'), true)) {
+			return false;
+		}
+
+		return '' !== (string) ($data['explicacion'] ?? '');
+	}
+
+	/**
+	 * Kit note variant of a tone: success, warning or danger.
+	 */
+	public static function note_variant(string $tone): string
+	{
+		return 'error' === $tone ? 'danger' : $tone;
 	}
 
 	/**
@@ -199,17 +317,8 @@ final class WCCR_License_Page
 	}
 
 	/**
-	 * @param array<string, mixed> $data
-	 */
-	private function hidden_unless(string $show, array $data): void
-	{
-		if (! self::is_visible($show, $data)) {
-			echo ' hidden';
-		}
-	}
-
-	/**
-	 * Same rules as admin.js: no-key, key, closed-key and open.
+	 * Which part of the card applies: no-key (activation field), key (masked key and Check),
+	 * closed-key (Change key) and open (expiry, Check for updates and Deactivate).
 	 *
 	 * @param array<string, mixed> $data
 	 */
@@ -248,22 +357,6 @@ final class WCCR_License_Page
 				return 'danger';
 			default:
 				return 'soft';
-		}
-	}
-
-	public static function badge_class(string $label): string
-	{
-		switch ($label) {
-			case 'activa':
-				return 'wccr-status-badge--success';
-			case 'sin_comprobar':
-				return 'wccr-status-badge--warning';
-			case 'caducada':
-			case 'revocada':
-			case 'no_valida':
-				return 'wccr-status-badge--danger';
-			default:
-				return 'wccr-status-badge--neutral';
 		}
 	}
 

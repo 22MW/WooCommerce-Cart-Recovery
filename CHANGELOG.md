@@ -12,6 +12,7 @@ Development version, not released. Includes the license changes listed under Unr
 
 - The whole admin uses the 22MW Admin Kit 2.1.0 (`22mw-admin-kit/`, minimum version `WCCR_Admin_Menu::KIT_MIN`; if another plugin loaded an older copy first, the screen says so). Header with the plugin name and the license status dot, the version and the sections as buttons (Carts · Settings · License; with the admin locked, only License), day and night mode and the logo.
 - The documentation opens in the kit side panel from the header button.
+- **License** with the kit: status card (badge, masked key, expiry, explanation) with only the buttons of the current state. Each button is still a normal form that works without JavaScript; with JavaScript it works without reloading (`vfKit.ajax`, the card comes back built by `wccr_license_card`). Change key and Deactivate ask first with the kit confirmation. Same core logic and gates.
 
 ## [Unreleased]
 

@@ -1197,6 +1197,26 @@ function get_current_screen(): ?object
 }
 
 /** Like WordPress: JSON and stop. The stub throws so tests can read the answer. */
+/** @param mixed $data */
+function wp_send_json_success($data = null, ?int $status_code = null): void
+{
+	throw new WCCR_Test_Json_Exit(array('success' => true, 'data' => $data), (int) ($status_code ?? 200));
+}
+
+/**
+ * Like WordPress: checks $_REQUEST[$query_arg] (or _ajax_nonce / _wpnonce) and stops with 403 when it is wrong.
+ *
+ * @param string|false $query_arg
+ */
+function check_ajax_referer(string $action, $query_arg = false): int
+{
+	$nonce = false !== $query_arg ? ($_REQUEST[$query_arg] ?? '') : ($_REQUEST['_ajax_nonce'] ?? ($_REQUEST['_wpnonce'] ?? ''));
+	if (! wp_verify_nonce((string) $nonce, $action)) {
+		throw new WCCR_Test_Json_Exit(array('success' => false, 'data' => -1), 403);
+	}
+	return 1;
+}
+
 function wp_send_json_error($data = null, ?int $status_code = null): void
 {
 	throw new WCCR_Test_Json_Exit(array('success' => false, 'data' => $data), (int) $status_code);
