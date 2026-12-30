@@ -28,13 +28,22 @@ Features:
 * Includes translation catalogs for `es_ES`, `en_US`, `de_DE` and `ca`.
 * Lets you exclude products and taxonomy terms from recovery, including their WPML/Polylang translations.
 * Uses WooCommerce Action Scheduler for recurring recovery jobs.
+* Stops the reminders when the customer buys, and sends one last email when they bought only part of the cart.
+* Optional daily cleanup of the WooCommerce carts without activity, and shortcuts to the WooCommerce order cleanup periods.
+* Stores the email and the cart encrypted, adds an unsubscribe link to every reminder and works with the WordPress tools to export or erase personal data.
+* Includes its documentation in English and Spanish, next to the settings.
+
+The plugin never deletes, cancels or changes the status of a WooCommerce order.
 
 == Installation ==
 
 1. Upload the plugin to `/wp-content/plugins/woocommerce-cart-recovery`.
 2. Activate the plugin from WordPress admin.
 3. Go to WooCommerce > Cart Recovery > License and paste the activation key from your order or from My account > My licenses in the store where you bought it.
-4. Go to the Settings tab.
+4. In Settings, choose after how many minutes a cart counts as abandoned, and check the three emails.
+5. Test it: add a product to the cart, type your email at checkout and leave without buying.
+
+Reminders use WooCommerce scheduled actions, which normally run when someone visits the site. For exact times, add a server cron every 5 minutes.
 
 == License and updates ==
 
@@ -65,6 +74,26 @@ Yes. If WPML or Polylang is active, the plugin shows separate email tabs by loca
 = Can I exclude products from recovery? =
 
 Yes. You can exclude individual products and taxonomy terms from Settings. Exclusions also expand to translated products and terms when WPML or Polylang is active.
+
+= What happens if the license expires? =
+
+The plugin settings and the carts list are locked until you renew it, and updates cannot be installed. Your shop, the cart capture and the recovery emails keep working with the settings you had. Nothing is deleted.
+
+= Does the plugin delete orders? =
+
+No. Deleting a cart only removes the record of the plugin. The cleanup of old unpaid orders belongs to WooCommerce and only works if you set its periods.
+
+= What customer data is stored? =
+
+The email, the name, the language, the contents of the cart and the dates. The email and the cart are encrypted, and everything is deleted after 90 days (you can change it).
+
+= Why do the emails arrive late? =
+
+WooCommerce scheduled actions run when someone visits the site. In a store with few visits, ask your hosting provider for a server cron every 5 minutes.
+
+= Where can I get help? =
+
+The Documentation button in the plugin header opens the guides. For support, write to us at https://22mw.online/soporte/#/create
 
 == Changelog ==
 

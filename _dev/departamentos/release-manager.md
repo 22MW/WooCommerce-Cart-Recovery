@@ -14,7 +14,7 @@ Auditoría release ejecutada en solo lectura. La release no está lista: hay des
 - `CHANGELOG.md` llega a `0.1.48`.
 - `readme.txt` mantiene `Stable tag: 0.1.34` y changelog público hasta `0.1.28`.
 - `DOCUMENTATION.md` declara versión `0.1.45`.
-- Workflow `.github/workflows/release.yml` genera ZIP, pero no excluye explícitamente `_dev/`, `.env`, `.env.*`, `*.key`, `*.pem` ni `.DS_Store`.
+- Publicación (desde la 1.1.0): `_dev/deploy-release.sh` crea el ZIP limpio, lo firma y publica la release. Sustituye a `.github/workflows/release.yml`, que no firmaba.
 
 ## Hecho
 

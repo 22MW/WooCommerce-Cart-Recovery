@@ -16,6 +16,8 @@ Para calcular: 2 horas son 120 minutos, 1 día son 1440 y 10 días son 14400.
 
 Mínimos: 1 minuto para el abandono y 1 día para el cupón; si dejas el campo vacío o pones menos, se guarda el mínimo. En la limpieza, vacío o 0 son **90 días**, y de 1 a 6 se guardan como **7**.
 
+<!-- captura: ajustes-general · Los ajustes generales -->
+
 ## Borrar carritos de WooCommerce sin actividad
 
 WooCommerce guarda por su cuenta el carrito de cada cliente con cuenta y las sesiones de los invitados, y nunca borra el carrito guardado. Con esta opción, una vez al día (hacia las 03:30):
@@ -28,7 +30,7 @@ WooCommerce guarda por su cuenta el carrito de cada cliente con cuenta y las ses
 | Opción | Valor inicial |
 |---|---|
 | Interruptor **Borrar carritos de WooCommerce sin actividad** | **Activado** en una instalación nueva; **desactivado** si actualizas desde una versión anterior (lo activas tú). |
-| Días sin actividad | 30 (mínimo 7; vacío o 0 son 30) |
+| Borrar tras (días sin actividad) | 30 (mínimo 7; vacío o 0 son 30) |
 
 No hay vista previa de cuántos se borrarían. En una red multisitio solo afecta a la web actual, y la última actividad de un cliente es común a toda la red.
 
@@ -36,10 +38,12 @@ No hay vista previa de cuántos se borrarían. En una red multisitio solo afecta
 
 Si un carrito o pedido sin pagar contiene un producto excluido, no entra en la recuperación.
 
-- **Productos excluidos:** escribe el nombre y elígelo de la lista.
+- **Productos excluidos:** escribe el nombre y elígelo de la lista. Por ahora la lista no se filtra con lo que escribes: búscalo en ella.
 - **Términos taxonómicos excluidos:** lo mismo con categorías o etiquetas de producto.
 
 Con WPML o Polylang se excluyen también las traducciones.
+
+<!-- captura: ajustes-exclusiones · Los buscadores de productos y términos excluidos -->
 
 ## Los tres emails
 
@@ -57,6 +61,8 @@ De inicio salen a los 60 minutos, a las 24 horas (1440) y a las 48 horas (2880).
 La espera mínima es de 1 minuto y el porcentaje de descuento no pasa de 100.
 
 Los cupones son de **un solo uso**. Si el cliente compra o el carrito se cierra, los que no se han usado van a la papelera; los usados en un pedido se quedan.
+
+<!-- captura: ajustes-email · El bloque de un email abierto, con su espera y su descuento -->
 
 ## Textos de los emails
 
@@ -77,6 +83,8 @@ El email añade solo la tabla de productos, el cupón (si lo hay), el botón par
 
 **Restablecer valores predeterminados traducidos** pone en ese email los textos originales de ese idioma, después de preguntarte. Se quedan cuando pulsas **Guardar cambios**.
 
+<!-- captura: ajustes-textos · El asunto y el contenido de cada email -->
+
 ## Limpieza de pedidos antiguos (WooCommerce)
 
 Es una limpieza de **WooCommerce**, no del plugin: una vez al día manda a la papelera los pedidos **pendientes**, **fallidos** y **cancelados** que superen el plazo. Los tres plazos se editan en la tarjeta **Plazos de limpieza de pedidos de WooCommerce**, cada uno con su número y su unidad (días, semanas, meses o años). Son **los mismos ajustes que en WooCommerce > Ajustes > Cuentas y privacidad**: cambiarlos aquí los cambia allí, y al revés. Un plazo vacío desactiva esa limpieza. **Se guardan aparte**: cambia los números y pulsa **Guardar plazos** en esa misma tarjeta (sin ventana de confirmación). **Guardar cambios** del resto de ajustes nunca toca estos plazos.
@@ -89,3 +97,5 @@ Ten en cuenta:
 - Un pedido cancelado a mano entra aunque antes se hubiera pagado.
 - La papelera se vacía sola (normalmente a los 30 días) y entonces el borrado es definitivo. Si la papelera está desactivada en tu web (`EMPTY_TRASH_DAYS` a 0), la tarjeta te avisa de que WooCommerce borraría los pedidos definitivamente.
 - El plugin nunca borra pedidos. Si WooCommerce manda a la papelera el pedido de un carrito que sigue el plugin, ese carrito no cambia.
+
+<!-- captura: ajustes-plazos · Los plazos de limpieza de pedidos, con su propio botón -->

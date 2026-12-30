@@ -54,6 +54,10 @@ The link asks whether they want to stop receiving reminders. Once confirmed, the
 
 Encryption depends on the security keys in `wp-config.php`. If they change, stored data cannot be recovered: keep the original ones when you migrate.
 
+## I can only see the license
+
+The panel is locked: the license is not activated yet, has expired or was deactivated. Cart capture and emails keep working. What to do in each case: [License](tab-licencia.md).
+
 ## Before asking for help
 
-Have ready the versions of the plugin, WooCommerce, WordPress and PHP, whether you use the classic or the block checkout, and a screenshot of the affected cart's record. We will never ask you for passwords.
+Have ready the versions of the plugin, WooCommerce, WordPress and PHP, whether you use the classic or the block checkout, and a screenshot of the affected cart's record. We will never ask you for passwords. Write to us from [Support](https://22mw.online/soporte/#/create).

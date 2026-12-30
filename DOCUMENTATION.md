@@ -1,6 +1,6 @@
 # WooCommerce Cart Recovery · Documentación (v1.0.0)
 
-Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
+Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Las guías con capturas van aparte (ver el anexo).
 
 Versión documentada: 1.0.0 (ajustes probados en un staging sobre la 0.2.5). El admin usa el 22MW Admin Kit 2.7.0: ver 2.12.
 
@@ -222,11 +222,12 @@ WordPress 6.7 o superior, PHP 8.1 o superior y WooCommerce 9.0 o superior. Proba
 
 ### 2.10 Documentación en el panel
 
-El botón **Documentation** de la cabecera (en las tres pestañas; en License abre la guía general, `index.md`, porque no hay guía de la licencia) abre el panel lateral del kit con los Markdown de la carpeta `docs/` del plugin (`includes/admin/class-documentation.php`). Los documentos se imprimen en `<template data-wccr-doc-template>` y `assets/js/admin-screens.js` los enseña; un enlace a otro documento cambia el contenido del panel y **Back** vuelve al anterior.
+El botón **Documentation** de la cabecera (en las tres secciones) abre el panel lateral del kit con los Markdown de la carpeta `docs/` del plugin (`includes/admin/class-documentation.php`). Los documentos se imprimen en `<template data-wccr-doc-template>` y `assets/js/admin-screens.js` los enseña; un enlace a otro documento cambia el contenido del panel y **Back** vuelve al anterior.
 
 - **Idioma** según el del usuario en el admin: español y catalán leen `docs/`; el resto, `docs/en_US/` (y `docs/` si falta el archivo inglés).
-- **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*) y `preguntas.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
+- **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*), `tab-licencia.md` (abre en *License*), `preguntas.md` y `novedades.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
 - **Markdown admitido:** títulos `#` a `####`, párrafos, listas de un nivel (`-`, `*`, `1.`), tablas con fila `|---|`, `**negrita**`, `` `código` `` y enlaces (`otro.md`, `otro.md#titulo`, `#titulo`, `http(s)`). Lo demás, HTML incluido, se muestra como texto.
+- **Notas de captura:** `<!-- captura: id · texto -->` marca dónde va cada imagen en la copia para la web. El panel las quita.
 
 ### 2.11 Licencia y actualizaciones (1.0.0)
 
@@ -362,24 +363,4 @@ Por defecto, las tareas de WooCommerce corren cuando alguien visita la web. Para
 
 ## Anexo · Capturas de pantalla
 
-**Nota importante:** este documento va **sin capturas reales**. El plugin necesita una tienda WordPress en marcha para fotografiarse, y no se pudo montar una desde donde se ha escrito esto. En lugar de insertar imágenes inventadas, esta es la lista exacta de las que hacen falta y dónde van. Se pueden hacer en 15 minutos en un Local con datos de prueba, o dar la dirección del Local para que se capturen desde allí.
-
-Guardar en `docs/img/` con estos nombres:
-
-| Archivo | Qué mostrar | Va en |
-|---|---|---|
-| `01-menu.png` | El menú *WooCommerce > Cart Recovery* | Parte 2 |
-| `02-lista-carritos.png` | Pestaña Carts con estadísticas y varias fichas (Abandoned, Clicked, Recovered, Closed) | 2.6, 2.7 |
-| `03-ficha-carrito.png` | Una ficha con «Next email» y los emails desplegados | 2.6 |
-| `04-ajustes-generales.png` | Los 3 campos generales | 2.1 |
-| `05-exclusiones.png` | Buscador de exclusiones con etiquetas | 2.2 |
-| `06-emails.png` | Los 3 plegables de email | 2.3 |
-| `07-textos-emails.png` | Bloque «Email texts» con asunto, texto y variables | 2.4 |
-| `08-botones-run-import.png` | Botones Run now e Import unpaid orders y su aviso de resultado | 2.5 |
-| `09-acciones-lote.png` | Casillas y acción en lote **Delete** | 2.5 |
-| `10-email-recibido.png` | Un email real con tabla de productos, cupón, botón y pie de baja | 1.2 |
-| `11-checkout-recuperado.png` | Checkout tras pulsar el enlace, con variaciones y cupón | 1.6 |
-| `12-aviso-no-disponible.png` | Aviso de producto no disponible con enlaces | 1.6 |
-| `13-acciones-wccr.png` | *Acciones programadas* filtrado por `wccr` | 3.1 |
-| `14-pagina-baja.png` | La página de confirmación de baja | 1.2 |
-| `15-privacidad.png` | *Exportar datos personales* con «Cart Recovery» | 1.8 |
+Las guías con capturas, en castellano e inglés, están en `_dev/help/` (fuera del ZIP). Se generan desde `docs/` y no se editan a mano: cómo se hace, en `_dev/help/README.md`.

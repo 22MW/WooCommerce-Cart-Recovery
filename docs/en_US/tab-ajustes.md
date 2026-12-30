@@ -16,6 +16,8 @@ For reference: 2 hours is 120 minutes, 1 day is 1440 and 10 days is 14400.
 
 Minimums: 1 minute for abandonment and 1 day for the coupon; if you leave the field empty or enter less, the minimum is saved. For the cleanup, empty or 0 means **90 days**, and 1 to 6 are saved as **7**.
 
+<!-- captura: ajustes-general · The general settings -->
+
 ## Delete WooCommerce carts without activity
 
 WooCommerce keeps by itself the saved cart of every customer with an account and the guest sessions, and it never deletes the saved cart. With this option, once a day (around 03:30):
@@ -28,7 +30,7 @@ WooCommerce keeps by itself the saved cart of every customer with an account and
 | Option | Initial value |
 |---|---|
 | **Delete WooCommerce carts without activity** switch | **On** in a new installation; **off** if you update from an earlier version (you turn it on). |
-| Days without activity | 30 (minimum 7; empty or 0 means 30) |
+| Delete after (days without activity) | 30 (minimum 7; empty or 0 means 30) |
 
 There is no preview of how many would be deleted. On a multisite network it only affects the current site, and the last activity of a customer is shared by the whole network.
 
@@ -36,10 +38,12 @@ There is no preview of how many would be deleted. On a multisite network it only
 
 If a cart or unpaid order contains an excluded product, it does not enter recovery.
 
-- **Excluded products:** type the name and pick it from the list.
+- **Excluded products:** type the name and pick it from the list. For now the list is not filtered by what you type: look for it there.
 - **Excluded taxonomy terms:** the same with product categories or tags.
 
 With WPML or Polylang, translations are excluded too.
+
+<!-- captura: ajustes-exclusiones · The searches for excluded products and terms -->
 
 ## The three emails
 
@@ -57,6 +61,8 @@ By default they are sent after 60 minutes, 24 hours (1440) and 48 hours (2880).
 The minimum delay is 1 minute and the discount percentage does not go above 100.
 
 Coupons are **single use**. If the customer buys or the cart is closed, unused ones go to the trash; those used in an order are kept.
+
+<!-- captura: ajustes-email · The block of one email open, with its delay and discount -->
 
 ## Email texts
 
@@ -77,6 +83,8 @@ The email adds the product table, the coupon (if any), the button to recover the
 
 **Reset to translated defaults** puts the original texts for that language in that email, after asking you. They stay when you press **Save changes**.
 
+<!-- captura: ajustes-textos · The subject and body of each email -->
+
 ## Cleaning up old orders (WooCommerce)
 
 This cleanup belongs to **WooCommerce**, not to the plugin: once a day it moves to the trash **pending**, **failed** and **cancelled** orders older than the period set. You edit the three periods in the **WooCommerce order cleanup periods** card, each with its own number and unit (days, weeks, months or years). They are **the same settings as in WooCommerce > Settings > Accounts & Privacy**: changing them here changes them there, and the other way round. An empty period turns that cleanup off. **They are saved apart**: change the numbers and press **Save periods** in that same card (no confirmation window). **Save changes** of the other settings never touches these periods.
@@ -89,3 +97,5 @@ Bear in mind:
 - An order cancelled by hand is included even if it had been paid before.
 - The trash empties itself (usually after 30 days) and the deletion is then permanent. If the trash is disabled on your site (`EMPTY_TRASH_DAYS` is 0), the card warns that WooCommerce would delete the orders permanently.
 - The plugin never deletes orders. If WooCommerce moves to the trash the order of a cart the plugin is following, that cart does not change.
+
+<!-- captura: ajustes-plazos · The order cleanup periods, with their own button -->

@@ -15,6 +15,8 @@ Here you see the results and every saved cart.
 | Recovered revenue | What was actually paid, after discounts. |
 | Emails sent | Reminders sent. |
 
+<!-- captura: carritos-cifras · The figures and the task blocks of the Carts section -->
+
 ## Actions
 
 - **Run now:** checks abandoned carts and unpaid orders right away, and sends the emails that are due. Handy for testing.
@@ -23,9 +25,13 @@ Here you see the results and every saved cart.
 
 A deleted cart gets no more emails. If it came from an order, **the order is left untouched** and is not imported again.
 
+<!-- captura: carritos-borrar · The question before deleting the ticked carts -->
+
 ## Sorting and changing the view
 
-Choose **Sort by** and **View** (**Cards** or **List**) and click **Apply**. Your choice of view is remembered. The list is split into pages of 20 carts; the page numbers are under the list. When sorting by status, **Waiting** carts come last.
+Choose **Sort by** and **View** (**Cards** or **List**): the list changes as soon as you choose. The view is remembered. The list is split into pages of 20 carts; the page numbers are under the list. When sorting by status, **Waiting** carts come last.
+
+<!-- captura: carritos-lista · The carts in the List view -->
 
 ## A cart's record
 
@@ -34,6 +40,8 @@ It shows the customer, the total, the source (**Captured** at checkout or **Impo
 - **View email details:** shows what happened with each reminder: whether it was sent, when, whether it was clicked and which coupon it had. In the **List** view it also opens the cart's data under its row.
 - **Copy URL:** copies the recovery link of that email, to test it or send it yourself.
 - **Delete:** removes that cart, after asking you.
+
+<!-- captura: carritos-ficha · The record of a cart with its email details open -->
 
 ## Statuses
 

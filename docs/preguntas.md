@@ -54,6 +54,10 @@ El enlace le pregunta si quiere dejar de recibir recordatorios. Al confirmar, el
 
 El cifrado depende de las claves de seguridad de `wp-config.php`. Si se cambian, los datos guardados no se pueden recuperar: conserva las originales al migrar.
 
+## Solo veo la licencia
+
+El panel está cerrado: falta activar la licencia, ha caducado o se ha desactivado. La captura de carritos y los emails siguen funcionando. Qué hacer en cada caso: [Licencia](tab-licencia.md).
+
 ## Antes de pedir ayuda
 
-Ten a mano las versiones del plugin, WooCommerce, WordPress y PHP, si usas la página de pago clásica o de bloques, y una captura de la ficha del carrito afectado. Nunca te pediremos contraseñas.
+Ten a mano las versiones del plugin, WooCommerce, WordPress y PHP, si usas la página de pago clásica o de bloques, y una captura de la ficha del carrito afectado. Nunca te pediremos contraseñas. Escríbenos desde [Soporte](https://22mw.online/soporte/#/create).

@@ -10,11 +10,12 @@ Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico do
 
 ## Actualización 2026-12-30 · 22MW Admin Kit 2.7.0 y menú lateral (1.0.0, sin publicar)
 
-- Rama `wcrDev`; punto de vuelta `fe7624d`. La versión sigue en 1.0.0.
+- Rama `wcrDev`, con push (`8249d5a`); punto de vuelta `fe7624d`. La versión sigue en 1.0.0.
 - Kit de 2.1.0 a 2.7.0 (`KIT-VERSION`, igual a su marca). `KIT_MIN = '2.7.0'`.
 - Las secciones pasan de la cabecera a un menú lateral plegado con iconos (`nav_collapse`, `nav_hover`, `nav_remember`). Iconos propios en `assets/icons/`. Con la licencia cerrada, solo la licencia y sin menú (`layout => 'focus'`). Detalle: `DOCUMENTATION.md` 2.12.
 - Probado en Local: menú con ratón, Tab, Escape, botón fijo y recordado en otra página; Carritos (lista y tarjetas), Ajustes y Licencia de día y de noche, y a 390 px de día, sin desplazamiento a lo ancho; guardar un ajuste y devolverlo. Licencia cerrada, con un test en memoria (`AdminMenuTest`).
-- Queda: OK visual del usuario y compilar los `.mo` («Previous» y «Next» son nuevos en los `.po`).
+- OK visual del usuario: 2026-12-30.
+- Queda: compilar los `.mo` («Previous» y «Next» son nuevos en los `.po`).
 
 ## Actualización 2026-12-14 · Admin con el 22MW Admin Kit 2.1.0 (0.2.8.1, desarrollo)
 

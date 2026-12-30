@@ -2,14 +2,20 @@
 
 It saves the cart of anyone who types their email at checkout and does not buy, sends them up to 3 reminders with a link that brings the cart back (with a coupon, if you like) and stops as soon as they buy.
 
-You will find it under **WooCommerce → Cart Recovery**, with two tabs: **Carts** and **Settings**.
+You will find it under **WooCommerce → Cart Recovery**. The menu on the left leads to its three sections: **Carts**, **Settings** and **License**. It is folded, so you only see the icons: it opens when you move the mouse over it, and the button at the top keeps it open.
+
+<!-- captura: general-menu · The plugin menu open, with its three sections -->
 
 ## Guides
 
-- [Installation and first steps](instalacion.md)
-- [Carts tab](tab-carritos.md)
-- [Settings tab](tab-ajustes.md)
-- [Questions and common problems](preguntas.md)
+| Guide | What for |
+|---|---|
+| [Installation and first steps](instalacion.md) | Install, activate the license and run the first test |
+| [Carts](tab-carritos.md) | The figures, the list and what you can do with each cart |
+| [Settings](tab-ajustes.md) | Times, exclusions, the three emails and the cleanup |
+| [License](tab-licencia.md) | Activate the key, update and move to another site |
+| [Questions and common problems](preguntas.md) | What to check when something does not go as expected |
+| [What's new in 1.1.0](novedades.md) | What changes if you come from an earlier version |
 
 ## How it works
 

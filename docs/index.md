@@ -1,15 +1,21 @@
-# Recuperación de carritos
+# Recuperar carritos
 
 Guarda el carrito de quien escribe su email en la página de pago y no compra, le manda hasta 3 recordatorios con un enlace que le devuelve el carrito (con cupón, si quieres) y para en cuanto compra.
 
-Lo tienes en **WooCommerce → Recuperación de carritos**, con dos pestañas: **Carritos** y **Ajustes**.
+Lo tienes en **WooCommerce → Recuperar carritos**. El menú de la izquierda lleva a sus tres secciones: **Carritos**, **Ajustes** y **Licencia**. Está plegado y solo se ven los iconos: se abre al pasar el ratón, y el botón de arriba lo deja fijo.
+
+<!-- captura: general-menu · El menú del plugin abierto, con sus tres secciones -->
 
 ## Guías
 
-- [Instalación y primeros pasos](instalacion.md)
-- [Pestaña Carritos](tab-carritos.md)
-- [Pestaña Ajustes](tab-ajustes.md)
-- [Preguntas y problemas frecuentes](preguntas.md)
+| Guía | Para qué |
+|---|---|
+| [Instalación y primeros pasos](instalacion.md) | Instalar, activar la licencia y hacer la primera prueba |
+| [Carritos](tab-carritos.md) | Las cifras, la lista y qué puedes hacer con cada carrito |
+| [Ajustes](tab-ajustes.md) | Tiempos, exclusiones, los tres emails y la limpieza |
+| [Licencia](tab-licencia.md) | Activar la clave, actualizar y cambiar de web |
+| [Preguntas y problemas frecuentes](preguntas.md) | Qué mirar cuando algo no sale como esperas |
+| [Novedades de la 1.1.0](novedades.md) | Qué cambia si vienes de una versión anterior |
 
 ## Cómo funciona
 

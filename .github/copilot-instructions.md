@@ -57,9 +57,9 @@ Si el usuario no confirma → no se ejecuta nada. Sin excepciones.
   3. Actualizar `DOCUMENTATION.md` , `README.md` y `readme.txt` si aplica
   4. Regenerar `.pot` con `wp i18n make-pot` y compilar `.mo` con `wp i18n make-mo`
   5. `php -l` + `git diff --check`
-  6. Commit + push a `dev`
-  7. Merge `dev` → `main` + push `main`
-  8. Tag `vX.Y.Z` + push tag → GitHub Action crea el Release con el ZIP
+  6. Commit + push a `wcrDev`
+  7. El usuario lanza `./_dev/deploy-release.sh --dry-run` y, si va bien, `./_dev/deploy-release.sh`: crea el ZIP, lo firma, publica la release (GitHub crea el tag) y fusiona en `main`
+  8. No crear ni subir tags a mano: el plugin rechaza las actualizaciones sin firma
 
 ## Reporte Final
 

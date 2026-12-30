@@ -15,6 +15,8 @@ Aquí ves los resultados y cada carrito guardado.
 | Ingresos recuperados | Lo realmente pagado, con descuentos aplicados. |
 | Emails enviados | Recordatorios enviados. |
 
+<!-- captura: carritos-cifras · Las cifras y los bloques de tareas de la sección Carritos -->
+
 ## Acciones
 
 - **Ejecutar ahora:** revisa al momento los carritos abandonados y los pedidos sin pagar, y envía los emails a los que ya les toca. Útil para hacer pruebas.
@@ -23,9 +25,13 @@ Aquí ves los resultados y cada carrito guardado.
 
 Al borrar un carrito no recibe más emails. Si venía de un pedido, **el pedido no se toca** y no se vuelve a importar.
 
+<!-- captura: carritos-borrar · La pregunta antes de borrar los carritos marcados -->
+
 ## Ordenar y cambiar la vista
 
-Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**) y pulsa **Aplicar**. La vista elegida se recuerda. La lista se reparte en páginas de 20 carritos; los números de página están bajo la lista. Al ordenar por estado, los **En espera** salen al final.
+Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**): la lista cambia en cuanto eliges. La vista se recuerda. La lista se reparte en páginas de 20 carritos; los números de página están bajo la lista. Al ordenar por estado, los **En espera** salen al final.
+
+<!-- captura: carritos-lista · Los carritos en la vista Lista -->
 
 ## La ficha de un carrito
 
@@ -34,6 +40,8 @@ Muestra el cliente, el total, el origen (**Capturado** en la página de pago o *
 - **Ver detalle de emails:** enseña qué pasó con cada recordatorio: si se envió, cuándo, si hubo clic y qué cupón llevaba. En la vista **Lista** abre también los datos del carrito bajo su fila.
 - **Copiar URL:** copia el enlace de recuperación de ese email, para probarlo o mandarlo tú.
 - **Borrar:** elimina ese carrito, después de preguntarte.
+
+<!-- captura: carritos-ficha · La ficha de un carrito con el detalle de sus emails abierto -->
 
 ## Estados
 

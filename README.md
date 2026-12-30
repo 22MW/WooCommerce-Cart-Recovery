@@ -15,7 +15,7 @@ WooCommerce Cart Recovery ayuda a recuperar carritos abandonados y pedidos impag
 - Registra en qué email hicieron click.
 - Marca como recuperado cuando el pedido termina correctamente.
 - Invalida todos los enlaces de recuperación una vez el carrito está recuperado.
-- Revoca todos los cupones generados al recuperar el carrito.
+- Manda a la papelera los cupones sin usar al recuperar o cerrar el carrito.
 - Guarda el total real pagado (`recovered_total`) con descuentos aplicados.
 - Permite excluir productos y términos taxonómicos completos del flujo de recovery.
 - Expande exclusiones automáticamente a traducciones WPML/Polylang.
@@ -25,7 +25,21 @@ WooCommerce Cart Recovery ayuda a recuperar carritos abandonados y pedidos impag
   - carritos recuperados
   - ingresos recuperados
   - emails enviados
-- Limpia datos antiguos del plugin y pedidos impagados gestionados por el propio flujo.
+- Borra los datos antiguos del propio plugin (90 días por defecto). Nunca borra, cancela ni cambia de estado un pedido de WooCommerce.
+- Licencia 22MW: abre el panel y las actualizaciones firmadas. La tienda, la captura y los emails funcionan igual sin ella.
+
+## Requisitos
+
+WordPress 6.7, PHP 8.1 y WooCommerce 9.0 o superiores. Probado con WordPress 7.1 y WooCommerce 11.3. WPML y Polylang son opcionales.
+
+## Documentación
+
+| Qué | Dónde |
+|---|---|
+| Guías para quien usa el plugin (las enseña el botón Documentación) | [docs/](docs/index.md) y [docs/en_US/](docs/en_US/index.md) |
+| Las mismas guías con capturas, para la web | [_dev/help/](_dev/help/00-LEEME.md) |
+| Referencia completa y soporte | [DOCUMENTATION.md](DOCUMENTATION.md) |
+| Historial de versiones | [CHANGELOG.md](CHANGELOG.md) |
 
 ## Cómo captura correctamente
 
@@ -78,7 +92,7 @@ El plugin puede trabajar también sobre pedidos reales de WooCommerce:
 
 - detecta `pending`
 - detecta `failed`
-- puede importarlos manualmente desde ajustes
+- puede importarlos a mano desde **Carts**, con **Import unpaid orders**
 - si hay coincidencia clara con un carrito capturado, hace merge
 - cuando existe pedido, el caso pasa a apoyarse en ese pedido como fuente principal
 
@@ -98,7 +112,7 @@ El plugin permite excluir casos completos antes de entrar en el flujo.
 
 ### Cómo se configuran
 
-En `Cart Recovery > Settings`:
+En `WooCommerce > Cart Recovery > Settings`:
 
 - `Excluded products`
 - `Excluded taxonomy terms`
@@ -124,7 +138,7 @@ Con eso no hace falta excluir manualmente el mismo producto o término en cada i
   - registra el step clicado
   - redirige a checkout
 - Si el cliente clica sin pagar, los siguientes pasos de email siguen enviándose en su delay.
-- Una vez el carrito pasa a `recovered`, todos los enlaces dejan de funcionar y todos los cupones generados se eliminan.
+- Una vez el carrito pasa a `recovered`, todos los enlaces dejan de funcionar y los cupones sin usar van a la papelera.
 
 Mientras ese recovery está activo:
 
@@ -265,19 +279,8 @@ El plugin sigue un enfoque WordPress/WooCommerce:
 
 ## Pantallas de admin
 
-- `Cart Recovery`
-  - estadísticas
-  - fichas de recovery
-  - estado, origen, pedido enlazado y detalle por email
-  - detalle de emails plegable por carrito
-  - acciones manuales para ejecutar cola/importación
-  - los avisos (por ejemplo, «carrito borrado») salen bajo la cabecera del plugin, no dentro del panel de documentación, y no reaparecen al recargar la página
+Una sola pantalla, en `WooCommerce > Cart Recovery`, con el 22MW Admin Kit y un menú lateral de tres secciones:
 
-- `Settings`
-  - tiempos
-  - limpieza
-  - steps de email
-  - descuentos
-  - exclusiones de productos y taxonomías
-  - importación de pedidos impagados
-  - ejecución manual del detector y la cola
+- **Carts:** cifras, `Run now`, `Import unpaid orders` y la lista de carritos en tarjetas o en tabla, con el detalle de cada email y el borrado suelto o en lote.
+- **Settings:** tiempos, limpieza de carritos, exclusiones, los tres emails con su descuento, sus textos por idioma y los plazos de limpieza de pedidos de WooCommerce.
+- **License:** clave de activación, estado y actualizaciones. Sin licencia activa es la única sección que se ve.
