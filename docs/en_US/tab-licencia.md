@@ -16,7 +16,7 @@ If the store rejects the key or does not answer, you will see the reason.
 
 Once activated, the key is shown masked. It is personal: do not share it.
 
-<!-- captura: licencia-activa · The active license, with its buttons -->
+<!-- captura: licencia-activa · The License section with the panel open and its buttons -->
 
 ## The buttons
 

@@ -8,6 +8,15 @@
 
 Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico documentado. El nuevo enfoque recomendado es reducir JS en checkout y mejorar restauración de productos complejos preservando datos completos del carrito.
 
+## Actualización 2026-12-30 · 1.1.0 preparada, sin publicar
+
+- **Versión:** 1.1.0 en cabecera, constante, `Stable tag` y CHANGELOG. La 1.0.0 nunca se publicó; los clientes tienen la 0.2.8.
+- **Documentación:** el primer clic se perdía porque el script cargaba al final de la página (hasta 0,6 s después de verse el botón). Ahora va en la cabecera y el panel abre siempre.
+- **Guías:** al día en `docs/` y `docs/en_US/`, con Licencia y Novedades nuevas. La copia con capturas, para la web, en `_dev/help/`; la genera `_dev/tools/help.py`.
+- **Publicar:** `_dev/deploy-release.sh` (primero con `--dry-run`). Firma el ZIP con la clave del autor. Se ha retirado `release.yml`, que no firmaba. La primera publicación deja `main` sin `_dev/`, `tests/` ni `.github/`.
+- **Idiomas:** `.mo` compilados el 2026-12-30.
+- **Queda:** OK del usuario a las capturas; publicar; subir la ayuda a 22mw.online. En `licencia-activa` y `licencia-desactivar` la licencia de Local sale «Not checked».
+
 ## Actualización 2026-12-30 · 22MW Admin Kit 2.7.0 y menú lateral (1.0.0, sin publicar)
 
 - Rama `wcrDev`, con push (`8249d5a`); punto de vuelta `fe7624d`. La versión sigue en 1.0.0.
@@ -15,7 +24,6 @@ Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico do
 - Las secciones pasan de la cabecera a un menú lateral plegado con iconos (`nav_collapse`, `nav_hover`, `nav_remember`). Iconos propios en `assets/icons/`. Con la licencia cerrada, solo la licencia y sin menú (`layout => 'focus'`). Detalle: `DOCUMENTATION.md` 2.12.
 - Probado en Local: menú con ratón, Tab, Escape, botón fijo y recordado en otra página; Carritos (lista y tarjetas), Ajustes y Licencia de día y de noche, y a 390 px de día, sin desplazamiento a lo ancho; guardar un ajuste y devolverlo. Licencia cerrada, con un test en memoria (`AdminMenuTest`).
 - OK visual del usuario: 2026-12-30.
-- Queda: compilar los `.mo` («Previous» y «Next» son nuevos en los `.po`).
 
 ## Actualización 2026-12-14 · Admin con el 22MW Admin Kit 2.1.0 (0.2.8.1, desarrollo)
 

@@ -16,7 +16,7 @@ Si la tienda rechaza la clave o no responde, verás el motivo.
 
 Una vez activada, la clave se enseña enmascarada. Es personal: no la compartas.
 
-<!-- captura: licencia-activa · La licencia activa, con sus botones -->
+<!-- captura: licencia-activa · La sección Licencia con el panel abierto y sus botones -->
 
 ## Los botones
 

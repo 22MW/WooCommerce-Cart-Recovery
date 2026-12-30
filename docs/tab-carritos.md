@@ -35,7 +35,7 @@ Elige en **Ordenar por** y en **Vista** (**Tarjetas** o **Lista**): la lista cam
 
 ## La ficha de un carrito
 
-Muestra el cliente, el total, el origen (**Capturado** en la página de pago o **Importado** de un pedido), las fechas, el **Próximo email**, el pedido enlazado y el último error de envío, si lo hubo.
+Muestra el cliente, el total, de dónde viene (**Capturado** en la página de pago o **Importado** de un pedido), las fechas, el **Próximo email**, el pedido enlazado y el último error de envío, si lo hubo.
 
 - **Ver detalle de emails:** enseña qué pasó con cada recordatorio: si se envió, cuándo, si hubo clic y qué cupón llevaba. En la vista **Lista** abre también los datos del carrito bajo su fila.
 - **Copiar URL:** copia el enlace de recuperación de ese email, para probarlo o mandarlo tú.

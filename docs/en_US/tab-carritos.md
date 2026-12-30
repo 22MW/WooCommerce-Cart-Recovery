@@ -35,7 +35,7 @@ Choose **Sort by** and **View** (**Cards** or **List**): the list changes as soo
 
 ## A cart's record
 
-It shows the customer, the total, the source (**Captured** at checkout or **Imported** from an order), the dates, the **Next email**, the linked order and the last sending error, if there was one.
+It shows the customer, the total, where it comes from (**Captured** at checkout or **Imported** from an order), the dates, the **Next email**, the linked order and the last sending error, if there was one.
 
 - **View email details:** shows what happened with each reminder: whether it was sent, when, whether it was clicked and which coupon it had. In the **List** view it also opens the cart's data under its row.
 - **Copy URL:** copies the recovery link of that email, to test it or send it yourself.

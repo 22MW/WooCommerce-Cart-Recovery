@@ -2,11 +2,11 @@
 
 ## Última actualización
 
-2026-12-08
+2026-12-30
 
 ## Entrará en la próxima release
 
-- Nada todavía.
+- 1.1.0 (preparada el 2026-12-30): licencia 22MW, admin con el kit 2.7.0, guías nuevas y publicación firmada. Detalle en `CHANGELOG.md`.
 
 ## Publicadas
 
