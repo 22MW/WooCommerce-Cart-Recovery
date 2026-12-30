@@ -52,6 +52,13 @@ final class AdminMenuTest extends TestCase
 		$this->assertSame(WCCR_Admin_Menu::KIT_MIN, VF_Admin_Kit::VERSION);
 	}
 
+	public function test_the_screen_script_loads_in_the_head_so_the_first_click_is_heard(): void
+	{
+		(new ReflectionClass(WCCR_Admin_Menu::class))->newInstanceWithoutConstructor()->enqueue_assets('woocommerce_page_' . WCCR_Admin_Menu::PAGE);
+
+		$this->assertFalse($GLOBALS['wccr_test']['scripts']['wccr-admin-screens']['in_footer']);
+	}
+
 	public function test_open_admin_has_the_folded_side_menu_with_an_icon_in_every_section(): void
 	{
 		$html = $this->render();

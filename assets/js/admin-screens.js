@@ -1,7 +1,8 @@
 /*
  * Cart Recovery: behaviour of the screens built with the 22MW Admin Kit (22mw-admin-kit/README.md).
  * No jQuery. Everything goes through vfKit (window, messages and AJAX). Texts and screen pieces come
- * from the server, already translated and built.
+ * from the server, already translated and built. It loads in the head, so the delegated listeners work
+ * from the first paint; whatever looks for elements of the page waits for DOMContentLoaded.
  */
 ( function () {
 	'use strict';
@@ -71,8 +72,17 @@
 			e.preventDefault();
 			docs.title = t.getAttribute( 'data-wccr-doc-title' ) || '';
 			docs.back = t.getAttribute( 'data-wccr-doc-back' ) || '';
-			docs.trail = [];
-			openDoc( t.getAttribute( 'data-wccr-doc-open' ), '' );
+			var first = t.getAttribute( 'data-wccr-doc-open' );
+			var start = function () {
+				docs.trail = [];
+				openDoc( first, '' );
+			};
+			// The button is painted before the documents, at the end of the screen, are parsed.
+			if ( 'loading' === document.readyState ) {
+				document.addEventListener( 'DOMContentLoaded', start, { once: true } );
+			} else {
+				start();
+			}
 			return;
 		}
 		// A link to another document, or to a heading, inside the panel.
@@ -99,7 +109,7 @@
 // every button waiting until the end. The message comes as is, with the colour of the license (not of ok). If
 // "abierto" changes, the screen reloads (the side menu appears or goes away) and the message is shown afterwards; if not,
 // the server returns the card already built and it is swapped without reloading.
-( function () {
+document.addEventListener( 'DOMContentLoaded', function () {
 	'use strict';
 
 	var kit = window.vfKit;
@@ -223,13 +233,13 @@
 			kit.toast( kit.labels.error, 'error' );
 		} );
 	} );
-}() );
+} );
 
 /* ---------- Settings: exclusions (kit picker) and translated texts ---------- */
 // Each picker sits in a [data-wccr-exclusions="ajax_action"] group, with the nonce, the name of
 // the hidden fields, the texts and a <template data-wccr-chip-template> holding an empty chip.
 // The kit draws the picker; the search, the chips and the hidden fields are the plugin's.
-( function () {
+document.addEventListener( 'DOMContentLoaded', function () {
 	'use strict';
 
 	var kit = window.vfKit;
@@ -436,4 +446,4 @@
 			}
 		} );
 	} );
-}() );
+} );

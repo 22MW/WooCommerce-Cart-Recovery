@@ -1,8 +1,8 @@
-# WooCommerce Cart Recovery · Documentación (v1.0.0)
+# WooCommerce Cart Recovery · Documentación (v1.1.0)
 
 Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Las guías con capturas van aparte (ver el anexo).
 
-Versión documentada: 1.0.0 (ajustes probados en un staging sobre la 0.2.5). El admin usa el 22MW Admin Kit 2.7.0: ver 2.12.
+Versión documentada: 1.1.0 (ajustes probados en un staging sobre la 0.2.5). El admin usa el 22MW Admin Kit 2.7.0: ver 2.12.
 
 ---
 

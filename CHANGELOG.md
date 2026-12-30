@@ -4,7 +4,29 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
-## [1.0.0] - 2026-12-15
+## [1.1.0] - 2026-12-30
+
+First public version after 0.2.8. It includes everything in 1.0.0, which was never published. **The plugin admin needs an active 22MW license**; the shop, emails and cart capture keep working without one.
+
+### Added
+
+- Guides **License** and **What's new in 1.1.0** (`docs/` and `docs/en_US/`); the Documentation button on License opens the first one.
+- Hidden screenshot notes in the guides (`<!-- captura: id · text -->`), removed by the side panel. The copy for the web, with images, is generated in `_dev/help/` (not in the ZIP).
+- Plugin header: `Author URI` and `Requires Plugins: woocommerce`.
+- `readme.txt`: upgrade notice and questions about the license, orders, stored data, late emails and support.
+- `_dev/deploy-release.sh`: clean ZIP, author signature and GitHub release.
+
+### Changed
+
+- Guides, `README.md` and `DOCUMENTATION.md` checked against the current screens (menu with three sections, sort and view applied on change).
+- `Plugin URI` points to 22mw.online.
+- Compiled translations (es_ES, ca, de_DE, en_US) with every text of 1.0.0 and 1.1.0.
+
+### Removed
+
+- The GitHub Actions release workflow: it published the ZIP without the author signature, and the plugin rejects unsigned packages.
+
+## [1.0.0] - not published
 
 First release with the 22MW license and the 22MW Admin Kit 2.7.0. **The plugin admin needs an active 22MW license** (see «License» below); the shop, emails and cart capture keep working without one. Technical detail: `DOCUMENTATION.md` 2.11 and 2.12.
 

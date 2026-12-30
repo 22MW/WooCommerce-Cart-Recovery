@@ -7,27 +7,29 @@ defined('ABSPATH') || exit;
  *
  * Spanish and Catalan admins read docs/; every other locale reads docs/en_US/. The Markdown
  * converter is intentionally small: headings, paragraphs, flat lists, simple pipe tables, bold,
- * inline code and links. Any other text, HTML included, is printed escaped.
+ * inline code and links. Hidden notes (HTML comments) are removed; any other text, HTML included,
+ * is printed escaped.
  */
 final class WCCR_Documentation
 {
-	private const FILES = array('index.md', 'instalacion.md', 'tab-carritos.md', 'tab-ajustes.md', 'preguntas.md');
+	private const FILES = array('index.md', 'instalacion.md', 'tab-carritos.md', 'tab-ajustes.md', 'tab-licencia.md', 'preguntas.md', 'novedades.md');
 
 	private const TAB_FILES = array(
 		'carts'    => 'tab-carritos.md',
 		'settings' => 'tab-ajustes.md',
-		'license'  => 'index.md', // There is no license guide: the general one, with links to the others.
+		'license'  => 'tab-licencia.md',
 	);
 
 	public function __construct(private string $docs_dir, private string $locale) {}
 
 	/**
 	 * Print the header button that opens the document of the tab in the kit side panel, only
-	 * when the tab has a document.
+	 * when there is a document to open.
 	 */
 	public function render_button(string $tab): void
 	{
-		if (null === $this->get_tab_path($tab)) {
+		$file = $this->get_tab_file($tab);
+		if (null === $file) {
 			return;
 		}
 
@@ -37,7 +39,7 @@ final class WCCR_Documentation
 			array(
 				'small' => true,
 				'attrs' => array(
-					'data-wccr-doc-open'  => self::TAB_FILES[$tab],
+					'data-wccr-doc-open'  => $file,
 					'data-wccr-doc-title' => __('Documentation', 'woocommerce-cart-recovery'),
 					'data-wccr-doc-back'  => __('Back', 'woocommerce-cart-recovery'),
 				),
@@ -94,6 +96,10 @@ final class WCCR_Documentation
 		$list_tag  = '';
 		$rows      = array();
 		$blank     = false;
+
+		// Notes for the screenshots (<!-- captura: id · alt -->) are not shown. A note on its own line
+		// goes away with the line, so it does not end a list or a paragraph; then the inline ones.
+		$markdown = preg_replace(array('/^[ \t]*<!--(?:(?!-->).)*-->[ \t]*(?:\R|\z)/ms', '/<!--.*?-->/s'), '', $markdown);
 
 		$flush_paragraph = function () use (&$html, &$paragraph, $available): void {
 			if ($paragraph) {
@@ -168,9 +174,17 @@ final class WCCR_Documentation
 		return wp_kses_post($html);
 	}
 
-	private function get_tab_path(string $tab): ?string
+	/**
+	 * Document the header button of the tab opens. The license guide falls back to the index.
+	 */
+	private function get_tab_file(string $tab): ?string
 	{
-		return isset(self::TAB_FILES[$tab]) ? $this->get_path(self::TAB_FILES[$tab]) : null;
+		$file = self::TAB_FILES[$tab] ?? null;
+		if (null === $file || null !== $this->get_path($file)) {
+			return $file;
+		}
+
+		return 'license' === $tab && null !== $this->get_path('index.md') ? 'index.md' : null;
 	}
 
 	/**

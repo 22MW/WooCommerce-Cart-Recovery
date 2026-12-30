@@ -333,6 +333,6 @@ final class WCCR_Admin_Menu
 			return;
 		}
 
-		wp_enqueue_script('wccr-admin-screens', WCCR_PLUGIN_URL . 'assets/js/admin-screens.js', array(\VF_Admin_Kit::HANDLE), WCCR_VERSION, true);
+		wp_enqueue_script('wccr-admin-screens', WCCR_PLUGIN_URL . 'assets/js/admin-screens.js', array(\VF_Admin_Kit::HANDLE), WCCR_VERSION, false); // In the head: the header buttons work from the first paint.
 	}
 }

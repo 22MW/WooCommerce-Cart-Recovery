@@ -2,10 +2,9 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WooCommerce Cart Recovery 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/WooCommerce-Cart-"
-"Recovery\n"
-"POT-Creation-Date: 2026-12-14T22:46:42+00:00\n"
+"Project-Id-Version: WooCommerce Cart Recovery 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/WooCommerce-Cart-Recovery\n"
+"POT-Creation-Date: 2026-12-30T17:01:23+00:00\n"
 "PO-Revision-Date: 2026-12-08 18:22+0100\n"
 "Last-Translator: 22MW <info@22mw.com>\n"
 "Language-Team: Deutsch <info@22mw.com>\n"
@@ -22,31 +21,27 @@ msgid "WooCommerce Cart Recovery"
 msgstr "WooCommerce Cart Recovery"
 
 #. Plugin URI of the plugin
-msgid "https://github.com/22MW/WooCommerce-Cart-Recovery"
-msgstr "https://github.com/22MW/WooCommerce-Cart-Recovery"
+#. Author URI of the plugin
+msgid "https://22mw.online/"
+msgstr "https://22mw.online/"
 
 #. Description of the plugin
-msgid ""
-"Recover abandoned WooCommerce carts and pending orders with scheduled "
-"reminders, native coupons and locale-aware emails."
-msgstr ""
-"Stellt abgebrochene WooCommerce-Warenkörbe und ausstehende Bestellungen mit "
-"geplanten Erinnerungen, nativen Gutscheinen und sprachabhängigen E-Mails "
-"wieder her."
+msgid "Recover abandoned WooCommerce carts and pending orders with scheduled reminders, native coupons and locale-aware emails."
+msgstr "Stellt abgebrochene WooCommerce-Warenkörbe und ausstehende Bestellungen mit geplanten Erinnerungen, nativen Gutscheinen und sprachabhängigen E-Mails wieder her."
 
 #. Author of the plugin
 msgid "22MW"
 msgstr "22MW"
 
 #: includes/admin/class-abandoned-carts-page.php:44
-#: includes/admin/class-admin-menu.php:157
+#: includes/admin/class-admin-menu.php:168
 #: includes/admin/class-license-page.php:100
 #: includes/admin/class-settings-page.php:267
 msgid "You do not have permission to access this page."
 msgstr "Sie haben keine Berechtigung, auf diese Seite zuzugreifen."
 
 #: includes/admin/class-abandoned-carts-page.php:60
-#: includes/admin/class-admin-menu.php:230
+#: includes/admin/class-admin-menu.php:243
 msgid "Carts"
 msgstr "Warenkörbe"
 
@@ -59,13 +54,13 @@ msgstr "Löschen"
 
 #: includes/admin/class-abandoned-carts-page.php:76
 #: includes/admin/class-abandoned-carts-page.php:287
-#: includes/admin/class-admin-menu.php:93
+#: includes/admin/class-admin-menu.php:101
 msgid "Apply"
 msgstr "Anwenden"
 
 #: includes/admin/class-abandoned-carts-page.php:77
 #: includes/admin/class-abandoned-carts-page.php:338
-#: includes/admin/class-admin-menu.php:90
+#: includes/admin/class-admin-menu.php:98
 msgid "Select all"
 msgstr "Alle auswählen"
 
@@ -79,8 +74,7 @@ msgstr "Es gibt noch keine Warenkörbe zum Wiederherstellen."
 
 #: includes/admin/class-abandoned-carts-page.php:93
 msgid "Recovery emails will not be sent to deleted carts."
-msgstr ""
-"An gelöschte Warenkörbe werden keine Wiederherstellungs-E-Mails gesendet."
+msgstr "An gelöschte Warenkörbe werden keine Wiederherstellungs-E-Mails gesendet."
 
 #. translators: %d: number of deleted items
 #: includes/admin/class-abandoned-carts-page.php:208
@@ -123,12 +117,8 @@ msgid "Scheduled tasks"
 msgstr "Geplante Aufgaben"
 
 #: includes/admin/class-abandoned-carts-page.php:245
-msgid ""
-"Runs abandoned-cart detection, unpaid-order sync and recovery email queue "
-"immediately."
-msgstr ""
-"Führt die Erkennung abgebrochener Warenkörbe, die Synchronisierung "
-"unbezahlter Bestellungen und die Recovery-E-Mail-Warteschlange sofort aus."
+msgid "Runs abandoned-cart detection, unpaid-order sync and recovery email queue immediately."
+msgstr "Führt die Erkennung abgebrochener Warenkörbe, die Synchronisierung unbezahlter Bestellungen und die Recovery-E-Mail-Warteschlange sofort aus."
 
 #: includes/admin/class-abandoned-carts-page.php:247
 msgid "Run now"
@@ -139,12 +129,8 @@ msgid "Unpaid orders"
 msgstr "Unbezahlte Bestellungen"
 
 #: includes/admin/class-abandoned-carts-page.php:258
-msgid ""
-"Imports existing pending and failed WooCommerce orders that match the "
-"recovery rules."
-msgstr ""
-"Importiert bestehende ausstehende und fehlgeschlagene WooCommerce-"
-"Bestellungen, die den Recovery-Regeln entsprechen."
+msgid "Imports existing pending and failed WooCommerce orders that match the recovery rules."
+msgstr "Importiert bestehende ausstehende und fehlgeschlagene WooCommerce-Bestellungen, die den Recovery-Regeln entsprechen."
 
 #: includes/admin/class-abandoned-carts-page.php:260
 msgid "Import unpaid orders"
@@ -367,63 +353,63 @@ msgstr "Gelöst"
 msgid "Yes (%s)"
 msgstr "Ja (%s)"
 
-#: includes/admin/class-admin-menu.php:79
+#: includes/admin/class-admin-menu.php:87
 msgid "Menu"
 msgstr "Menü"
 
-#: includes/admin/class-admin-menu.php:80
+#: includes/admin/class-admin-menu.php:88
 msgid "Help"
 msgstr "Hilfe"
 
-#: includes/admin/class-admin-menu.php:81
+#: includes/admin/class-admin-menu.php:89
 msgid "Close"
 msgstr "Schließen"
 
-#: includes/admin/class-admin-menu.php:82
+#: includes/admin/class-admin-menu.php:90
 msgid "OK"
 msgstr "OK"
 
-#: includes/admin/class-admin-menu.php:83
+#: includes/admin/class-admin-menu.php:91
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: includes/admin/class-admin-menu.php:84
+#: includes/admin/class-admin-menu.php:92
 msgid "Copied."
 msgstr "Kopiert."
 
-#: includes/admin/class-admin-menu.php:85
+#: includes/admin/class-admin-menu.php:93
 msgid "Show"
 msgstr "Anzeigen"
 
-#: includes/admin/class-admin-menu.php:86
+#: includes/admin/class-admin-menu.php:94
 msgid "Hide"
 msgstr "Ausblenden"
 
-#: includes/admin/class-admin-menu.php:87
+#: includes/admin/class-admin-menu.php:95
 msgid "Remove"
 msgstr "Entfernen"
 
-#: includes/admin/class-admin-menu.php:88
+#: includes/admin/class-admin-menu.php:96
 msgid "Something went wrong. Please try again."
 msgstr "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 
-#: includes/admin/class-admin-menu.php:89
+#: includes/admin/class-admin-menu.php:97
 msgid "Day or night mode"
 msgstr "Tag- oder Nachtmodus"
 
-#: includes/admin/class-admin-menu.php:91
+#: includes/admin/class-admin-menu.php:99
 msgid "Select"
 msgstr "Auswählen"
 
-#: includes/admin/class-admin-menu.php:92
+#: includes/admin/class-admin-menu.php:100
 msgid "Bulk actions"
 msgstr "Mehrfachaktionen"
 
-#: includes/admin/class-admin-menu.php:94
+#: includes/admin/class-admin-menu.php:102
 msgid "Loading…"
 msgstr "Wird geladen…"
 
-#: includes/admin/class-admin-menu.php:95
+#: includes/admin/class-admin-menu.php:103
 msgid "Details"
 msgstr "Details"
 
@@ -435,69 +421,55 @@ msgstr "Zurück"
 msgid "Next"
 msgstr "Weiter"
 
-#: includes/admin/class-admin-menu.php:127
-msgid ""
-"Tip: reminders are sent by WooCommerce scheduled actions, which by default "
-"only run when someone visits the site. For exact timing, add a server cron "
-"every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON "
-"to true in wp-config.php."
-msgstr ""
-"Tipp: Erinnerungen werden über geplante Aktionen von WooCommerce versendet, "
-"die standardmäßig nur laufen, wenn jemand die Website besucht. Für exakte "
-"Zeiten richten Sie einen Server-Cron alle 5 Minuten ein (z. B. „wp action-"
-"scheduler run“) und setzen Sie DISABLE_WP_CRON in der wp-config.php auf true."
+#: includes/admin/class-admin-menu.php:137
+msgid "Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON to true in wp-config.php."
+msgstr "Tipp: Erinnerungen werden über geplante Aktionen von WooCommerce versendet, die standardmäßig nur laufen, wenn jemand die Website besucht. Für exakte Zeiten richten Sie einen Server-Cron alle 5 Minuten ein (z. B. „wp action-scheduler run“) und setzen Sie DISABLE_WP_CRON in der wp-config.php auf true."
 
-#: includes/admin/class-admin-menu.php:138
-#: includes/admin/class-admin-menu.php:139
-#: includes/admin/class-admin-menu.php:167
-#: includes/admin/class-admin-menu.php:168
+#: includes/admin/class-admin-menu.php:148
+#: includes/admin/class-admin-menu.php:149
+#: includes/admin/class-admin-menu.php:178
+#: includes/admin/class-admin-menu.php:179
 #: includes/privacy/class-privacy.php:31 includes/privacy/class-privacy.php:45
 #: includes/privacy/class-privacy.php:109
 msgid "Cart Recovery"
 msgstr "Warenkorbwiederherstellung"
 
 #. translators: 1: 22MW, the brand (a link, not translated); 2: current year, for example 2027.
-#: includes/admin/class-admin-menu.php:179
+#: includes/admin/class-admin-menu.php:193
 msgid "© %1$s · %2$s"
 msgstr "© %1$s · %2$s"
 
-#: includes/admin/class-admin-menu.php:208
-#: includes/admin/class-documentation.php:36
-#: includes/admin/class-documentation.php:41
+#: includes/admin/class-admin-menu.php:222
+#: includes/admin/class-documentation.php:38
+#: includes/admin/class-documentation.php:43
 msgid "Documentation"
 msgstr "Dokumentation"
 
-#: includes/admin/class-admin-menu.php:213
+#: includes/admin/class-admin-menu.php:227
 msgid "Support"
 msgstr "Support"
 
-#: includes/admin/class-admin-menu.php:231
+#: includes/admin/class-admin-menu.php:244
 #: includes/admin/class-settings-page.php:278
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: includes/admin/class-admin-menu.php:233
+#: includes/admin/class-admin-menu.php:245
 #: includes/admin/class-license-page.php:108
 #: includes/licencia-22mw/wp/Textos.php:152
 msgid "License"
 msgstr "Lizenz"
 
-#: includes/admin/class-admin-menu.php:258
+#: includes/admin/class-admin-menu.php:269
 msgid "This screen cannot be shown in full."
 msgstr "Dieser Bildschirm kann nicht vollständig angezeigt werden."
 
 #. translators: 1: version of the 22MW Admin Kit that is loaded, 2: minimum version
-#: includes/admin/class-admin-menu.php:262
-msgid ""
-"Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and "
-"Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a "
-"moment to work here."
-msgstr ""
-"Ein anderes Plugin hat eine ältere Kopie des 22MW Admin Kit (Version %1$s) "
-"geladen, und Cart Recovery benötigt %2$s oder neuer. Aktualisiere dieses "
-"Plugin oder deaktiviere es kurz, um hier zu arbeiten."
+#: includes/admin/class-admin-menu.php:273
+msgid "Another plugin loaded an older copy of the 22MW Admin Kit (version %1$s) and Cart Recovery needs %2$s or later. Update that plugin or deactivate it for a moment to work here."
+msgstr "Ein anderes Plugin hat eine ältere Kopie des 22MW Admin Kit (Version %1$s) geladen, und Cart Recovery benötigt %2$s oder neuer. Aktualisiere dieses Plugin oder deaktiviere es kurz, um hier zu arbeiten."
 
-#: includes/admin/class-documentation.php:42
+#: includes/admin/class-documentation.php:44
 msgid "Back"
 msgstr "Zurück"
 
@@ -506,22 +478,12 @@ msgid "Cart Recovery:"
 msgstr "Warenkorb-Wiederherstellung:"
 
 #: includes/admin/class-license-page.php:111
-msgid ""
-"The license opens the Cart Recovery settings and lets you install updates. "
-"The shop, the recovery emails and the scheduled tasks work the same with or "
-"without a license."
-msgstr ""
-"Die Lizenz schaltet die Einstellungen von Cart Recovery frei und ermöglicht "
-"die Installation von Updates. Shop, Wiederherstellungs-E-Mails und geplante "
-"Aufgaben funktionieren mit und ohne Lizenz gleich."
+msgid "The license opens the Cart Recovery settings and lets you install updates. The shop, the recovery emails and the scheduled tasks work the same with or without a license."
+msgstr "Die Lizenz schaltet die Einstellungen von Cart Recovery frei und ermöglicht die Installation von Updates. Shop, Wiederherstellungs-E-Mails und geplante Aufgaben funktionieren mit und ohne Lizenz gleich."
 
 #: includes/admin/class-license-page.php:124
-msgid ""
-"This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ "
-"Upload Plugin"
-msgstr ""
-"Diese Website ist der Shop: Aktualisiere, indem du das ZIP unter Plugins ▸ "
-"Neues Plugin hinzufügen ▸ Plugin hochladen hochlädst"
+msgid "This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin"
+msgstr "Diese Website ist der Shop: Aktualisiere, indem du das ZIP unter Plugins ▸ Neues Plugin hinzufügen ▸ Plugin hochladen hochlädst"
 
 #: includes/admin/class-license-page.php:185
 msgid "License status"
@@ -540,12 +502,8 @@ msgid "Activation key"
 msgstr "Aktivierungsschlüssel"
 
 #: includes/admin/class-license-page.php:210
-msgid ""
-"Paste the activation key from your order email or from My account ▸ My "
-"licenses."
-msgstr ""
-"Füge den Aktivierungsschlüssel aus der Bestell-E-Mail oder aus Mein Konto ▸ "
-"Meine Lizenzen ein."
+msgid "Paste the activation key from your order email or from My account ▸ My licenses."
+msgstr "Füge den Aktivierungsschlüssel aus der Bestell-E-Mail oder aus Mein Konto ▸ Meine Lizenzen ein."
 
 #: includes/admin/class-license-page.php:219
 msgid "Activate"
@@ -560,12 +518,8 @@ msgid "Change key"
 msgstr "Schlüssel ändern"
 
 #: includes/admin/class-license-page.php:229
-msgid ""
-"Remove the key from this site? You can enter another one afterwards. The "
-"store is not told."
-msgstr ""
-"Schlüssel von dieser Website entfernen? Danach kannst du einen anderen "
-"eingeben. Der Shop wird nicht benachrichtigt."
+msgid "Remove the key from this site? You can enter another one afterwards. The store is not told."
+msgstr "Schlüssel von dieser Website entfernen? Danach kannst du einen anderen eingeben. Der Shop wird nicht benachrichtigt."
 
 #: includes/admin/class-license-page.php:233
 msgid "Check for updates"
@@ -576,26 +530,16 @@ msgid "Deactivate"
 msgstr "Deaktivieren"
 
 #: includes/admin/class-license-page.php:239
-msgid ""
-"Deactivate the license on this site? The site is released in the store and "
-"the plugin settings are locked until you activate a license again. Your shop "
-"keeps working."
-msgstr ""
-"Lizenz auf dieser Website deaktivieren? Die Website wird im Shop freigegeben "
-"und die Plugin-Einstellungen bleiben gesperrt, bis du wieder eine Lizenz "
-"aktivierst. Dein Shop funktioniert weiter."
+msgid "Deactivate the license on this site? The site is released in the store and the plugin settings are locked until you activate a license again. Your shop keeps working."
+msgstr "Lizenz auf dieser Website deaktivieren? Die Website wird im Shop freigegeben und die Plugin-Einstellungen bleiben gesperrt, bis du wieder eine Lizenz aktivierst. Dein Shop funktioniert weiter."
 
 #: includes/admin/class-license-page.php:363
 msgid "No expiry date"
 msgstr "Kein Ablaufdatum"
 
 #: includes/admin/class-order-cleanup-notice.php:45
-msgid ""
-"Nothing was changed: the confirmation was not received. Reload the page and "
-"try again."
-msgstr ""
-"Es wurde nichts geändert: Die Bestätigung ist nicht angekommen. Laden Sie "
-"die Seite neu und versuchen Sie es erneut."
+msgid "Nothing was changed: the confirmation was not received. Reload the page and try again."
+msgstr "Es wurde nichts geändert: Die Bestätigung ist nicht angekommen. Laden Sie die Seite neu und versuchen Sie es erneut."
 
 #. translators: %s: list of order status names
 #: includes/admin/class-order-cleanup-notice.php:60
@@ -613,63 +557,33 @@ msgid "WooCommerce has no retention period for these order statuses: %s."
 msgstr "WooCommerce hat für diese Bestellstatus keine Aufbewahrungsfrist: %s."
 
 #: includes/admin/class-order-cleanup-notice.php:82
-msgid ""
-"The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup "
-"could delete orders permanently. For that reason it cannot be activated from "
-"here."
-msgstr ""
-"Der Papierkorb ist auf dieser Website deaktiviert (EMPTY_TRASH_DAYS ist 0), "
-"daher könnte die Bereinigung Bestellungen endgültig löschen. Deshalb kann "
-"sie hier nicht aktiviert werden."
+msgid "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0), so the cleanup could delete orders permanently. For that reason it cannot be activated from here."
+msgstr "Der Papierkorb ist auf dieser Website deaktiviert (EMPTY_TRASH_DAYS ist 0), daher könnte die Bereinigung Bestellungen endgültig löschen. Deshalb kann sie hier nicht aktiviert werden."
 
 #: includes/admin/class-order-cleanup-notice.php:85
 msgid "Open the WooCommerce privacy settings"
 msgstr "WooCommerce-Datenschutzeinstellungen öffnen"
 
 #: includes/admin/class-order-cleanup-notice.php:90
-msgid ""
-"If you activate it, WooCommerce will move to the trash the orders in those "
-"statuses created more than 30 days ago, including old ones and ones this "
-"plugin never handled."
-msgstr ""
-"Wenn Sie dies aktivieren, verschiebt WooCommerce die Bestellungen mit diesen "
-"Status, die vor mehr als 30 Tagen erstellt wurden, in den Papierkorb, auch "
-"alte und solche, die dieses Plugin nie bearbeitet hat."
+msgid "If you activate it, WooCommerce will move to the trash the orders in those statuses created more than 30 days ago, including old ones and ones this plugin never handled."
+msgstr "Wenn Sie dies aktivieren, verschiebt WooCommerce die Bestellungen mit diesen Status, die vor mehr als 30 Tagen erstellt wurden, in den Papierkorb, auch alte und solche, die dieses Plugin nie bearbeitet hat."
 
 #: includes/admin/class-order-cleanup-notice.php:92
 #: includes/admin/class-order-cleanup-settings.php:154
-msgid ""
-"Cancelled orders include those cancelled by hand, even if they had been paid "
-"before."
-msgstr ""
-"Zu den stornierten gehören auch manuell stornierte Bestellungen, selbst wenn "
-"sie vorher bezahlt worden waren."
+msgid "Cancelled orders include those cancelled by hand, even if they had been paid before."
+msgstr "Zu den stornierten gehören auch manuell stornierte Bestellungen, selbst wenn sie vorher bezahlt worden waren."
 
 #: includes/admin/class-order-cleanup-notice.php:94
-msgid ""
-"WooCommerce does this once a day, not this plugin. Orders that are "
-"processing, on hold, completed or refunded are not affected, and periods "
-"already set are not changed."
-msgstr ""
-"Das erledigt WooCommerce einmal täglich, nicht dieses Plugin. Bestellungen "
-"in Bearbeitung, wartende, abgeschlossene oder erstattete Bestellungen sind "
-"nicht betroffen, und bereits eingestellte Fristen werden nicht geändert."
+msgid "WooCommerce does this once a day, not this plugin. Orders that are processing, on hold, completed or refunded are not affected, and periods already set are not changed."
+msgstr "Das erledigt WooCommerce einmal täglich, nicht dieses Plugin. Bestellungen in Bearbeitung, wartende, abgeschlossene oder erstattete Bestellungen sind nicht betroffen, und bereits eingestellte Fristen werden nicht geändert."
 
 #. translators: %d: number of days orders stay in the trash
 #: includes/admin/class-order-cleanup-notice.php:96
 #: includes/admin/class-order-cleanup-settings.php:159
-msgid ""
-"The trash is emptied automatically: after %d day those orders are deleted "
-"permanently."
-msgid_plural ""
-"The trash is emptied automatically: after %d days those orders are deleted "
-"permanently."
-msgstr[0] ""
-"Der Papierkorb wird automatisch geleert: Nach %d Tag werden diese "
-"Bestellungen endgültig gelöscht."
-msgstr[1] ""
-"Der Papierkorb wird automatisch geleert: Nach %d Tagen werden diese "
-"Bestellungen endgültig gelöscht."
+msgid "The trash is emptied automatically: after %d day those orders are deleted permanently."
+msgid_plural "The trash is emptied automatically: after %d days those orders are deleted permanently."
+msgstr[0] "Der Papierkorb wird automatisch geleert: Nach %d Tag werden diese Bestellungen endgültig gelöscht."
+msgstr[1] "Der Papierkorb wird automatisch geleert: Nach %d Tagen werden diese Bestellungen endgültig gelöscht."
 
 #: includes/admin/class-order-cleanup-notice.php:101
 #: includes/admin/class-order-cleanup-notice.php:109
@@ -678,12 +592,8 @@ msgid "Activate 30 days"
 msgstr "30 Tage aktivieren"
 
 #: includes/admin/class-order-cleanup-notice.php:108
-msgid ""
-"Activate 30 days? WooCommerce will move old unpaid orders to the trash, "
-"including those that already exist."
-msgstr ""
-"30 Tage aktivieren? WooCommerce verschiebt alte unbezahlte Bestellungen in "
-"den Papierkorb, auch bereits vorhandene."
+msgid "Activate 30 days? WooCommerce will move old unpaid orders to the trash, including those that already exist."
+msgstr "30 Tage aktivieren? WooCommerce verschiebt alte unbezahlte Bestellungen in den Papierkorb, auch bereits vorhandene."
 
 #: includes/admin/class-order-cleanup-notice.php:113
 msgid "Change the periods in WooCommerce"
@@ -722,17 +632,8 @@ msgid "Year(s)"
 msgstr "Jahr(e)"
 
 #: includes/admin/class-order-cleanup-settings.php:126
-msgid ""
-"WooCommerce, not this plugin, moves to the trash the orders in each status "
-"created more than that long ago, once a day. It includes old orders and "
-"orders this plugin never handled. Leave a period empty to turn that cleanup "
-"off."
-msgstr ""
-"WooCommerce, nicht dieses Plugin, verschiebt einmal täglich die Bestellungen "
-"jedes Status, die vor mehr als dieser Zeit erstellt wurden, in den "
-"Papierkorb. Das umfasst alte Bestellungen und Bestellungen, die dieses "
-"Plugin nie verwaltet hat. Lasse eine Frist leer, um diese Bereinigung "
-"auszuschalten."
+msgid "WooCommerce, not this plugin, moves to the trash the orders in each status created more than that long ago, once a day. It includes old orders and orders this plugin never handled. Leave a period empty to turn that cleanup off."
+msgstr "WooCommerce, nicht dieses Plugin, verschiebt einmal täglich die Bestellungen jedes Status, die vor mehr als dieser Zeit erstellt wurden, in den Papierkorb. Das umfasst alte Bestellungen und Bestellungen, die dieses Plugin nie verwaltet hat. Lasse eine Frist leer, um diese Bereinigung auszuschalten."
 
 #. translators: %s: order status, e.g. "Pending orders"
 #: includes/admin/class-order-cleanup-settings.php:147
@@ -740,23 +641,12 @@ msgid "Unit of the period for: %s"
 msgstr "Einheit der Frist für: %s"
 
 #: includes/admin/class-order-cleanup-settings.php:154
-msgid ""
-"These are the same periods as in WooCommerce > Settings > Accounts & "
-"Privacy: changing them here changes them there. Lowering a period can send "
-"many existing orders to the trash on the next pass."
-msgstr ""
-"Das sind dieselben Fristen wie unter WooCommerce > Einstellungen > Konten & "
-"Datenschutz: Änderungen hier gelten auch dort. Eine kürzere Frist kann beim "
-"nächsten Durchlauf viele bestehende Bestellungen in den Papierkorb "
-"verschieben."
+msgid "These are the same periods as in WooCommerce > Settings > Accounts & Privacy: changing them here changes them there. Lowering a period can send many existing orders to the trash on the next pass."
+msgstr "Das sind dieselben Fristen wie unter WooCommerce > Einstellungen > Konten & Datenschutz: Änderungen hier gelten auch dort. Eine kürzere Frist kann beim nächsten Durchlauf viele bestehende Bestellungen in den Papierkorb verschieben."
 
 #: includes/admin/class-order-cleanup-settings.php:156
-msgid ""
-"The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce "
-"would delete these orders permanently."
-msgstr ""
-"Der Papierkorb ist auf dieser Website deaktiviert (EMPTY_TRASH_DAYS ist 0): "
-"WooCommerce würde diese Bestellungen endgültig löschen."
+msgid "The trash is disabled on this site (EMPTY_TRASH_DAYS is 0): WooCommerce would delete these orders permanently."
+msgstr "Der Papierkorb ist auf dieser Website deaktiviert (EMPTY_TRASH_DAYS ist 0): WooCommerce würde diese Bestellungen endgültig löschen."
 
 #: includes/admin/class-order-cleanup-settings.php:163
 msgid "Save periods"
@@ -777,8 +667,7 @@ msgstr "Übersetzte Standardwerte wiederhergestellt."
 
 #: includes/admin/class-settings-page.php:201
 msgid "Translated texts loaded. Save the changes to keep them."
-msgstr ""
-"Übersetzte Texte geladen. Speichere die Änderungen, um sie zu behalten."
+msgstr "Übersetzte Texte geladen. Speichere die Änderungen, um sie zu behalten."
 
 #: includes/admin/class-settings-page.php:227
 msgid "Recovery detector and email queue executed manually."
@@ -806,9 +695,7 @@ msgstr "Warenkorb nach Minuten als abgebrochen markieren"
 
 #: includes/admin/class-settings-page.php:314
 msgid "2h = 120 · 10h = 600 · 1d = 1440 · 10d = 14400 · 30d = 43200"
-msgstr ""
-"2 Std. = 120 · 10 Std. = 600 · 1 Tag = 1440 · 10 Tage = 14400 · 30 Tage = "
-"43200"
+msgstr "2 Std. = 120 · 10 Std. = 600 · 1 Tag = 1440 · 10 Tage = 14400 · 30 Tage = 43200"
 
 #: includes/admin/class-settings-page.php:320
 msgid "Delete data after (days)"
@@ -833,41 +720,20 @@ msgid "Delete after (days without activity)"
 msgstr "Löschen nach (Tage ohne Aktivität)"
 
 #: includes/admin/class-settings-page.php:379
-msgid ""
-"Once a day, empties the cart WooCommerce saves for customers with an account "
-"who have not been active for that many days, and deletes the guest sessions "
-"that expired more than that many days ago. It never touches the carts this "
-"plugin is following (waiting, abandoned or in the email sequence), orders or "
-"customers. Customers without a last-activity date are skipped. Minimum 7 "
-"days."
-msgstr ""
-"Einmal täglich wird der von WooCommerce gespeicherte Warenkorb von Kunden "
-"mit Konto geleert, die so viele Tage nicht aktiv waren, und Gast-Sitzungen "
-"gelöscht, die vor mehr als so vielen Tagen abgelaufen sind. Warenkörbe, die "
-"dieses Plugin verfolgt (wartend, abgebrochen oder in der E-Mail-Folge), "
-"sowie Bestellungen und Kunden bleiben unberührt. Kunden ohne Datum der "
-"letzten Aktivität werden übersprungen. Mindestens 7 Tage."
+msgid "Once a day, empties the cart WooCommerce saves for customers with an account who have not been active for that many days, and deletes the guest sessions that expired more than that many days ago. It never touches the carts this plugin is following (waiting, abandoned or in the email sequence), orders or customers. Customers without a last-activity date are skipped. Minimum 7 days."
+msgstr "Einmal täglich wird der von WooCommerce gespeicherte Warenkorb von Kunden mit Konto geleert, die so viele Tage nicht aktiv waren, und Gast-Sitzungen gelöscht, die vor mehr als so vielen Tagen abgelaufen sind. Warenkörbe, die dieses Plugin verfolgt (wartend, abgebrochen oder in der E-Mail-Folge), sowie Bestellungen und Kunden bleiben unberührt. Kunden ohne Datum der letzten Aktivität werden übersprungen. Mindestens 7 Tage."
 
 #: includes/admin/class-settings-page.php:381
-msgid ""
-"On a multisite network the last activity of a customer is shared by all the "
-"sites, and this cleanup only affects the current site."
-msgstr ""
-"In einem Multisite-Netzwerk gilt die letzte Aktivität eines Kunden für alle "
-"Websites; diese Bereinigung betrifft nur die aktuelle Website."
+msgid "On a multisite network the last activity of a customer is shared by all the sites, and this cleanup only affects the current site."
+msgstr "In einem Multisite-Netzwerk gilt die letzte Aktivität eines Kunden für alle Websites; diese Bereinigung betrifft nur die aktuelle Website."
 
 #: includes/admin/class-settings-page.php:398
 msgid "Recovery exclusions"
 msgstr "Recovery-Ausschlüsse"
 
 #: includes/admin/class-settings-page.php:398
-msgid ""
-"If a cart or unpaid order contains any excluded product or taxonomy term, it "
-"will not be captured or imported into recovery."
-msgstr ""
-"Wenn ein Warenkorb oder eine unbezahlte Bestellung ein ausgeschlossenes "
-"Produkt oder einen ausgeschlossenen Taxonomiebegriff enthält, wird er nicht "
-"für Recovery erfasst oder importiert."
+msgid "If a cart or unpaid order contains any excluded product or taxonomy term, it will not be captured or imported into recovery."
+msgstr "Wenn ein Warenkorb oder eine unbezahlte Bestellung ein ausgeschlossenes Produkt oder einen ausgeschlossenen Taxonomiebegriff enthält, wird er nicht für Recovery erfasst oder importiert."
 
 #: includes/admin/class-settings-page.php:400
 msgid "Excluded products"
@@ -935,30 +801,20 @@ msgstr "Mindestwarenkorbwert"
 
 #: includes/admin/class-settings-page.php:529
 msgid "No eligible pending or failed orders were found."
-msgstr ""
-"Es wurden keine passenden ausstehenden oder fehlgeschlagenen Bestellungen "
-"gefunden."
+msgstr "Es wurden keine passenden ausstehenden oder fehlgeschlagenen Bestellungen gefunden."
 
 #. translators: 1: reviewed count, 2: imported count, 3: merged count, 4: updated count, 5: skipped count
 #: includes/admin/class-settings-page.php:534
-msgid ""
-"Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. "
-"Skipped: %5$d."
-msgstr ""
-"Unbezahlte Bestellungen geprüft: %1$d. Importiert: %2$d. Zusammengeführt: "
-"%3$d. Aktualisiert: %4$d. Übersprungen: %5$d."
+msgid "Unpaid orders reviewed: %1$d. Imported: %2$d. Merged: %3$d. Updated: %4$d. Skipped: %5$d."
+msgstr "Unbezahlte Bestellungen geprüft: %1$d. Importiert: %2$d. Zusammengeführt: %3$d. Aktualisiert: %4$d. Übersprungen: %5$d."
 
 #: includes/admin/class-settings-page.php:774
 msgid "Email texts"
 msgstr "E-Mail-Texte"
 
 #: includes/admin/class-settings-page.php:774
-msgid ""
-"Available variables: {recovery_link}, {coupon_code}, {coupon_label}, "
-"{cart_total}, {site_name}, {customer_name}"
-msgstr ""
-"Verfügbare Variablen: {recovery_link}, {coupon_code}, {coupon_label}, "
-"{cart_total}, {site_name}, {customer_name}"
+msgid "Available variables: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}"
+msgstr "Verfügbare Variablen: {recovery_link}, {coupon_code}, {coupon_label}, {cart_total}, {site_name}, {customer_name}"
 
 #: includes/admin/class-settings-page.php:839
 msgid "Reset to translated defaults"
@@ -973,24 +829,16 @@ msgid "Body"
 msgstr "Inhalt"
 
 #: includes/admin/class-settings-page.php:858
-msgid ""
-"Replace the subject and body of this email with the translated texts of the "
-"plugin? Your own texts are lost when you save."
-msgstr ""
-"Betreff und Inhalt dieser E-Mail durch die übersetzten Texte des Plugins "
-"ersetzen? Deine eigenen Texte gehen beim Speichern verloren."
+msgid "Replace the subject and body of this email with the translated texts of the plugin? Your own texts are lost when you save."
+msgstr "Betreff und Inhalt dieser E-Mail durch die übersetzten Texte des Plugins ersetzen? Deine eigenen Texte gehen beim Speichern verloren."
 
 #: includes/admin/class-settings-page.php:860
 msgid "Reset"
 msgstr "Zurücksetzen"
 
 #: includes/class-requirements.php:29
-msgid ""
-"WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 or "
-"higher."
-msgstr ""
-"WooCommerce Cart Recovery benötigt ein aktives WooCommerce 9.0+ und PHP 8.1 "
-"oder höher."
+msgid "WooCommerce Cart Recovery requires WooCommerce 9.0+ active and PHP 8.1 or higher."
+msgstr "WooCommerce Cart Recovery benötigt ein aktives WooCommerce 9.0+ und PHP 8.1 oder höher."
 
 #. translators: %s: formatted discount label.
 #: includes/domain/class-coupon-service.php:74
@@ -1038,20 +886,12 @@ msgid "Localized email content is empty."
 msgstr "Lokalisierter E-Mail-Inhalt ist leer."
 
 #: includes/domain/class-recovery-service.php:193
-msgid ""
-"Some products from your saved cart are no longer available as they were. You "
-"can choose them again here:"
-msgstr ""
-"Einige Produkte aus deinem gespeicherten Warenkorb sind nicht mehr so "
-"verfügbar wie zuvor. Du kannst sie hier erneut auswählen:"
+msgid "Some products from your saved cart are no longer available as they were. You can choose them again here:"
+msgstr "Einige Produkte aus deinem gespeicherten Warenkorb sind nicht mehr so verfügbar wie zuvor. Du kannst sie hier erneut auswählen:"
 
 #: includes/email/class-unsubscribe.php:102
-msgid ""
-"We could not complete your unsubscribe request. Please try again in a few "
-"minutes."
-msgstr ""
-"Wir konnten deine Abmeldung nicht abschließen. Bitte versuche es in ein paar "
-"Minuten erneut."
+msgid "We could not complete your unsubscribe request. Please try again in a few minutes."
+msgstr "Wir konnten deine Abmeldung nicht abschließen. Bitte versuche es in ein paar Minuten erneut."
 
 #: includes/email/class-unsubscribe.php:103
 #: includes/email/class-unsubscribe.php:109
@@ -1112,113 +952,60 @@ msgid "The license is active."
 msgstr "Die Lizenz ist aktiv."
 
 #: includes/licencia-22mw/wp/Textos.php:44
-msgid ""
-"The license is active. The first check with the store is still pending and "
-"will run on its own."
-msgstr ""
-"Die Lizenz ist aktiv. Die erste Prüfung beim Shop steht noch aus und läuft "
-"automatisch."
+msgid "The license is active. The first check with the store is still pending and will run on its own."
+msgstr "Die Lizenz ist aktiv. Die erste Prüfung beim Shop steht noch aus und läuft automatisch."
 
 #: includes/licencia-22mw/wp/Textos.php:46
-msgid ""
-"The license could not be checked. Everything keeps working and it will be "
-"tried again."
-msgstr ""
-"Die Lizenz konnte nicht geprüft werden. Alles funktioniert weiter und es "
-"wird erneut versucht."
+msgid "The license could not be checked. Everything keeps working and it will be tried again."
+msgstr "Die Lizenz konnte nicht geprüft werden. Alles funktioniert weiter und es wird erneut versucht."
 
 #: includes/licencia-22mw/wp/Textos.php:48
-msgid ""
-"The license is deactivated on this site. Enter the activation key to "
-"activate it again."
-msgstr ""
-"Die Lizenz ist auf dieser Website deaktiviert. Gib den Aktivierungsschlüssel "
-"ein, um sie wieder zu aktivieren."
+msgid "The license is deactivated on this site. Enter the activation key to activate it again."
+msgstr "Die Lizenz ist auf dieser Website deaktiviert. Gib den Aktivierungsschlüssel ein, um sie wieder zu aktivieren."
 
 #: includes/licencia-22mw/wp/Textos.php:50
-msgid ""
-"The license is not activated on this site (for example, because the domain "
-"changed or it was removed in My account ▸ My licenses). Enter the key again "
-"to activate it here."
-msgstr ""
-"Die Lizenz ist auf dieser Website nicht aktiviert (zum Beispiel, weil sich "
-"die Domain geändert hat oder sie unter Mein Konto ▸ Meine Lizenzen entfernt "
-"wurde). Gib den Schlüssel erneut ein, um sie hier zu aktivieren."
+msgid "The license is not activated on this site (for example, because the domain changed or it was removed in My account ▸ My licenses). Enter the key again to activate it here."
+msgstr "Die Lizenz ist auf dieser Website nicht aktiviert (zum Beispiel, weil sich die Domain geändert hat oder sie unter Mein Konto ▸ Meine Lizenzen entfernt wurde). Gib den Schlüssel erneut ein, um sie hier zu aktivieren."
 
 #: includes/licencia-22mw/wp/Textos.php:54
-msgid ""
-"The store cannot find this key. If you regenerated it, click “Deactivate” "
-"and enter the new one. Otherwise it will be checked again on its own 24 "
-"hours after the first warning."
-msgstr ""
-"Der Shop findet diesen Schlüssel nicht. Wenn du ihn neu erzeugt hast, klicke "
-"auf „Deaktivieren“ und gib den neuen ein. Andernfalls wird 24 Stunden nach "
-"der ersten Warnung automatisch erneut geprüft."
+msgid "The store cannot find this key. If you regenerated it, click “Deactivate” and enter the new one. Otherwise it will be checked again on its own 24 hours after the first warning."
+msgstr "Der Shop findet diesen Schlüssel nicht. Wenn du ihn neu erzeugt hast, klicke auf „Deaktivieren“ und gib den neuen ein. Andernfalls wird 24 Stunden nach der ersten Warnung automatisch erneut geprüft."
 
 #: includes/licencia-22mw/wp/Textos.php:55
-msgid ""
-"The store cannot find this key. If you regenerated it, click “Change key” "
-"and enter the new one. Otherwise it will be checked again on its own 24 "
-"hours after the first warning."
-msgstr ""
-"Der Shop findet diesen Schlüssel nicht. Wenn du ihn neu erzeugt hast, klicke "
-"auf „Schlüssel ändern“ und gib den neuen ein. Andernfalls wird 24 Stunden "
-"nach der ersten Warnung automatisch erneut geprüft."
+msgid "The store cannot find this key. If you regenerated it, click “Change key” and enter the new one. Otherwise it will be checked again on its own 24 hours after the first warning."
+msgstr "Der Shop findet diesen Schlüssel nicht. Wenn du ihn neu erzeugt hast, klicke auf „Schlüssel ändern“ und gib den neuen ein. Andernfalls wird 24 Stunden nach der ersten Warnung automatisch erneut geprüft."
 
 #: includes/licencia-22mw/wp/Textos.php:57
-msgid ""
-"The license has not been checked with the store for more than 30 days. Click "
-"“Check” to try again."
-msgstr ""
-"Die Lizenz konnte seit mehr als 30 Tagen nicht beim Shop geprüft werden. "
-"Klicke auf „Prüfen“, um es erneut zu versuchen."
+msgid "The license has not been checked with the store for more than 30 days. Click “Check” to try again."
+msgstr "Die Lizenz konnte seit mehr als 30 Tagen nicht beim Shop geprüft werden. Klicke auf „Prüfen“, um es erneut zu versuchen."
 
 #: includes/licencia-22mw/wp/Textos.php:60
-msgid ""
-"The license could not be checked. It will be tried again; you can also click "
-"“Check”."
-msgstr ""
-"Die Lizenz konnte nicht geprüft werden. Es wird erneut versucht; du kannst "
-"auch auf „Prüfen“ klicken."
+msgid "The license could not be checked. It will be tried again; you can also click “Check”."
+msgstr "Die Lizenz konnte nicht geprüft werden. Es wird erneut versucht; du kannst auch auf „Prüfen“ klicken."
 
 #: includes/licencia-22mw/wp/Textos.php:65
-msgid ""
-"Enter the activation key from your order or from My account ▸ My licenses."
-msgstr ""
-"Gib den Aktivierungsschlüssel aus deiner Bestellung oder aus Mein Konto ▸ "
-"Meine Lizenzen ein."
+msgid "Enter the activation key from your order or from My account ▸ My licenses."
+msgstr "Gib den Aktivierungsschlüssel aus deiner Bestellung oder aus Mein Konto ▸ Meine Lizenzen ein."
 
 #: includes/licencia-22mw/wp/Textos.php:84
 msgid "License deactivated on this site."
 msgstr "Lizenz auf dieser Website deaktiviert."
 
 #: includes/licencia-22mw/wp/Textos.php:97
-msgid ""
-"The store could not be reached. Nothing was changed and it will be tried "
-"again in an hour."
-msgstr ""
-"Der Shop war nicht erreichbar. Es wurde nichts geändert; in einer Stunde "
-"wird es erneut versucht."
+msgid "The store could not be reached. Nothing was changed and it will be tried again in an hour."
+msgstr "Der Shop war nicht erreichbar. Es wurde nichts geändert; in einer Stunde wird es erneut versucht."
 
 #: includes/licencia-22mw/wp/Textos.php:99
 msgid "Too many attempts in a row. Try again in a few minutes."
-msgstr ""
-"Zu viele Versuche hintereinander. Versuche es in ein paar Minuten erneut."
+msgstr "Zu viele Versuche hintereinander. Versuche es in ein paar Minuten erneut."
 
 #: includes/licencia-22mw/wp/Textos.php:101
-msgid ""
-"The store cannot check licenses right now. Nothing was changed and it will "
-"be tried again."
-msgstr ""
-"Der Shop kann gerade keine Lizenzen prüfen. Es wurde nichts geändert; es "
-"wird erneut versucht."
+msgid "The store cannot check licenses right now. Nothing was changed and it will be tried again."
+msgstr "Der Shop kann gerade keine Lizenzen prüfen. Es wurde nichts geändert; es wird erneut versucht."
 
 #: includes/licencia-22mw/wp/Textos.php:103
-msgid ""
-"The store is not ready to check licenses. Let the seller of the plugin know."
-msgstr ""
-"Der Shop ist nicht für die Lizenzprüfung eingerichtet. Informiere den "
-"Verkäufer des Plugins."
+msgid "The store is not ready to check licenses. Let the seller of the plugin know."
+msgstr "Der Shop ist nicht für die Lizenzprüfung eingerichtet. Informiere den Verkäufer des Plugins."
 
 #: includes/licencia-22mw/wp/Textos.php:105
 msgid "Update the plugin to activate or check the license."
@@ -1226,32 +1013,23 @@ msgstr "Aktualisiere das Plugin, um die Lizenz zu aktivieren oder zu prüfen."
 
 #: includes/licencia-22mw/wp/Textos.php:107
 msgid "The store did not accept the data sent. Nothing was changed."
-msgstr ""
-"Der Shop hat die gesendeten Daten nicht akzeptiert. Es wurde nichts geändert."
+msgstr "Der Shop hat die gesendeten Daten nicht akzeptiert. Es wurde nichts geändert."
 
 #: includes/licencia-22mw/wp/Textos.php:109
 msgid "The clock of this server is wrong. Fix it and check again."
-msgstr ""
-"Die Uhrzeit dieses Servers stimmt nicht. Korrigiere sie und prüfe erneut."
+msgstr "Die Uhrzeit dieses Servers stimmt nicht. Korrigiere sie und prüfe erneut."
 
 #: includes/licencia-22mw/wp/Textos.php:111
-msgid ""
-"This server cannot verify the signature of the store. Let your hosting "
-"provider know."
-msgstr ""
-"Dieser Server kann die Signatur des Shops nicht prüfen. Informiere deinen "
-"Hosting-Anbieter."
+msgid "This server cannot verify the signature of the store. Let your hosting provider know."
+msgstr "Dieser Server kann die Signatur des Shops nicht prüfen. Informiere deinen Hosting-Anbieter."
 
 #: includes/licencia-22mw/wp/Textos.php:113
 msgid "The answer of the store could not be verified. Nothing was changed."
-msgstr ""
-"Die Antwort des Shops konnte nicht verifiziert werden. Es wurde nichts "
-"geändert."
+msgstr "Die Antwort des Shops konnte nicht verifiziert werden. Es wurde nichts geändert."
 
 #: includes/licencia-22mw/wp/Textos.php:120
 msgid "The license has expired. Renew it in the store and click “Check”."
-msgstr ""
-"Die Lizenz ist abgelaufen. Verlängere sie im Shop und klicke auf „Prüfen“."
+msgstr "Die Lizenz ist abgelaufen. Verlängere sie im Shop und klicke auf „Prüfen“."
 
 #: includes/licencia-22mw/wp/Textos.php:122
 msgid "The license has been revoked."
@@ -1267,46 +1045,28 @@ msgid "The license is not valid."
 msgstr "Die Lizenz ist ungültig."
 
 #: includes/licencia-22mw/wp/Textos.php:133
-msgid ""
-"This key does not exist in the store. If you regenerated it, enter the new "
-"one."
-msgstr ""
-"Dieser Schlüssel existiert im Shop nicht. Wenn du ihn neu erzeugt hast, gib "
-"den neuen ein."
+msgid "This key does not exist in the store. If you regenerated it, enter the new one."
+msgstr "Dieser Schlüssel existiert im Shop nicht. Wenn du ihn neu erzeugt hast, gib den neuen ein."
 
 #: includes/licencia-22mw/wp/Textos.php:135
 msgid "This key belongs to another product."
 msgstr "Dieser Schlüssel gehört zu einem anderen Produkt."
 
 #: includes/licencia-22mw/wp/Textos.php:137
-msgid ""
-"The license is not activated on this site. Enter the key again to activate "
-"it here."
-msgstr ""
-"Die Lizenz ist auf dieser Website nicht aktiviert. Gib den Schlüssel erneut "
-"ein, um sie hier zu aktivieren."
+msgid "The license is not activated on this site. Enter the key again to activate it here."
+msgstr "Die Lizenz ist auf dieser Website nicht aktiviert. Gib den Schlüssel erneut ein, um sie hier zu aktivieren."
 
 #: includes/licencia-22mw/wp/Textos.php:139
-msgid ""
-"The license is already in use on all the sites it allows. Remove one in My "
-"account ▸ My licenses and try again."
-msgstr ""
-"Die Lizenz wird bereits auf allen erlaubten Websites verwendet. Entferne "
-"eine unter Mein Konto ▸ Meine Lizenzen und versuche es erneut."
+msgid "The license is already in use on all the sites it allows. Remove one in My account ▸ My licenses and try again."
+msgstr "Die Lizenz wird bereits auf allen erlaubten Websites verwendet. Entferne eine unter Mein Konto ▸ Meine Lizenzen und versuche es erneut."
 
 #: includes/licencia-22mw/wp/Textos.php:141
-msgid ""
-"This license is only valid for certain domains and this one is not among "
-"them."
-msgstr ""
-"Diese Lizenz gilt nur für bestimmte Domains, und diese gehört nicht dazu."
+msgid "This license is only valid for certain domains and this one is not among them."
+msgstr "Diese Lizenz gilt nur für bestimmte Domains, und diese gehört nicht dazu."
 
 #: includes/licencia-22mw/wp/Textos.php:148
-msgid ""
-"Activate the license to change the plugin settings. Nothing was changed."
-msgstr ""
-"Aktiviere die Lizenz, um die Plugin-Einstellungen zu ändern. Es wurde nichts "
-"geändert."
+msgid "Activate the license to change the plugin settings. Nothing was changed."
+msgstr "Aktiviere die Lizenz, um die Plugin-Einstellungen zu ändern. Es wurde nichts geändert."
 
 #: includes/licencia-22mw/wp/Textos.php:156
 msgid "Activate license"
@@ -1314,16 +1074,11 @@ msgstr "Lizenz aktivieren"
 
 #: includes/licencia-22mw/wp/Textos.php:160
 msgid "There is already an active license on this site. Deactivate it first."
-msgstr ""
-"Auf dieser Website ist bereits eine Lizenz aktiv. Deaktiviere sie zuerst."
+msgstr "Auf dieser Website ist bereits eine Lizenz aktiv. Deaktiviere sie zuerst."
 
 #: includes/licencia-22mw/wp/Textos.php:164
-msgid ""
-"Enter a valid activation key, exactly as it appears in your order or in My "
-"account ▸ My licenses."
-msgstr ""
-"Gib einen gültigen Aktivierungsschlüssel ein, genau wie in deiner Bestellung "
-"oder unter Mein Konto ▸ Meine Lizenzen."
+msgid "Enter a valid activation key, exactly as it appears in your order or in My account ▸ My licenses."
+msgstr "Gib einen gültigen Aktivierungsschlüssel ein, genau wie in deiner Bestellung oder unter Mein Konto ▸ Meine Lizenzen."
 
 #: includes/licencia-22mw/wp/Textos.php:168
 msgid "There is no license on this site."
@@ -1331,8 +1086,7 @@ msgstr "Auf dieser Website gibt es keine Lizenz."
 
 #: includes/licencia-22mw/wp/Textos.php:172
 msgid "The license is active: use “Deactivate” to release this site."
-msgstr ""
-"Die Lizenz ist aktiv: Verwende „Deaktivieren“, um diese Website freizugeben."
+msgstr "Die Lizenz ist aktiv: Verwende „Deaktivieren“, um diese Website freizugeben."
 
 #: includes/licencia-22mw/wp/Textos.php:176
 msgid "Another license action is in progress. Try again in a moment."
@@ -1340,8 +1094,7 @@ msgstr "Eine andere Lizenzaktion läuft gerade. Versuche es gleich noch einmal."
 
 #: includes/licencia-22mw/wp/Textos.php:180
 msgid "Key removed from this site. You can enter another one."
-msgstr ""
-"Schlüssel von dieser Website entfernt. Du kannst einen anderen eingeben."
+msgstr "Schlüssel von dieser Website entfernt. Du kannst einen anderen eingeben."
 
 #: includes/licencia-22mw/wp/Textos.php:184
 msgid "You do not have permission to manage the license."
@@ -1353,9 +1106,7 @@ msgstr "Ungültige Aktion."
 
 #: includes/licencia-22mw/wp/Textos.php:192
 msgid "The store of this license is not known. Enter the activation key again."
-msgstr ""
-"Der Shop dieser Lizenz ist unbekannt. Gib den Aktivierungsschlüssel erneut "
-"ein."
+msgstr "Der Shop dieser Lizenz ist unbekannt. Gib den Aktivierungsschlüssel erneut ein."
 
 #: includes/licencia-22mw/wp/Textos.php:196
 msgid "The store address must use HTTPS."
@@ -1379,12 +1130,8 @@ msgid "A new version is available: %s."
 msgstr "Eine neue Version ist verfügbar: %s."
 
 #: includes/licencia-22mw/wp/Textos.php:219
-msgid ""
-"This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ "
-"Upload Plugin."
-msgstr ""
-"Diese Website ist der Shop: Aktualisiere, indem du das ZIP unter Plugins ▸ "
-"Neues Plugin hinzufügen ▸ Plugin hochladen hochlädst."
+msgid "This site is the store: update by uploading the ZIP in Plugins ▸ Add New ▸ Upload Plugin."
+msgstr "Diese Website ist der Shop: Aktualisiere, indem du das ZIP unter Plugins ▸ Neues Plugin hinzufügen ▸ Plugin hochladen hochlädst."
 
 #: includes/licencia-22mw/wp/Textos.php:227
 msgid "Install it from Plugins."
@@ -1404,42 +1151,23 @@ msgstr "Zum Installieren von Updates ist eine aktive Lizenz nötig."
 
 #: includes/licencia-22mw/wp/Textos.php:240
 msgid "The update could not be downloaded. Try again later."
-msgstr ""
-"Das Update konnte nicht heruntergeladen werden. Versuche es später erneut."
+msgstr "Das Update konnte nicht heruntergeladen werden. Versuche es später erneut."
 
 #: includes/licencia-22mw/wp/Textos.php:244
-msgid ""
-"This version is not signed by its author and is not installed. Let the "
-"author of the plugin know."
-msgstr ""
-"Diese Version ist nicht vom Autor signiert und wird nicht installiert. "
-"Informiere den Autor des Plugins."
+msgid "This version is not signed by its author and is not installed. Let the author of the plugin know."
+msgstr "Diese Version ist nicht vom Autor signiert und wird nicht installiert. Informiere den Autor des Plugins."
 
 #: includes/licencia-22mw/wp/Textos.php:248
-msgid ""
-"The downloaded file does not match the one signed by the author and is not "
-"installed. Let the author of the plugin know."
-msgstr ""
-"Die heruntergeladene Datei stimmt nicht mit der vom Autor signierten überein "
-"und wird nicht installiert. Informiere den Autor des Plugins."
+msgid "The downloaded file does not match the one signed by the author and is not installed. Let the author of the plugin know."
+msgstr "Die heruntergeladene Datei stimmt nicht mit der vom Autor signierten überein und wird nicht installiert. Informiere den Autor des Plugins."
 
 #: includes/privacy/class-privacy.php:64
 msgid "Abandoned cart recovery"
 msgstr "Wiederherstellung abgebrochener Warenkörbe"
 
 #: includes/privacy/class-privacy.php:111
-msgid ""
-"When you enter your email at checkout and do not complete the purchase, we "
-"store your email, name, language and cart contents to send you up to three "
-"reminders. Every reminder includes a link to stop them. This data is deleted "
-"automatically after the retention period configured by the store."
-msgstr ""
-"Wenn Sie an der Kasse Ihre E-Mail-Adresse eingeben und den Kauf nicht "
-"abschließen, speichern wir Ihre E-Mail-Adresse, Ihren Namen, Ihre Sprache "
-"und den Inhalt Ihres Warenkorbs, um Ihnen bis zu drei Erinnerungen zu "
-"senden. Jede Erinnerung enthält einen Link, um sie abzubestellen. Diese "
-"Daten werden nach der vom Shop festgelegten Aufbewahrungsfrist automatisch "
-"gelöscht."
+msgid "When you enter your email at checkout and do not complete the purchase, we store your email, name, language and cart contents to send you up to three reminders. Every reminder includes a link to stop them. This data is deleted automatically after the retention period configured by the store."
+msgstr "Wenn Sie an der Kasse Ihre E-Mail-Adresse eingeben und den Kauf nicht abschließen, speichern wir Ihre E-Mail-Adresse, Ihren Namen, Ihre Sprache und den Inhalt Ihres Warenkorbs, um Ihnen bis zu drei Erinnerungen zu senden. Jede Erinnerung enthält einen Link, um sie abzubestellen. Diese Daten werden nach der vom Shop festgelegten Aufbewahrungsfrist automatisch gelöscht."
 
 #: includes/privacy/class-privacy.php:125
 msgid "Email"
@@ -1458,41 +1186,24 @@ msgid "{customer_name}, you left something in your cart"
 msgstr "{customer_name}, du hast etwas in deinem Warenkorb gelassen"
 
 #: includes/repositories/class-settings-repository.php:309
-msgid ""
-"Hi {customer_name}, you left some items in your cart at {site_name}. We "
-"saved everything for you — just click the button below to complete your "
-"order in a few clicks."
-msgstr ""
-"Hallo {customer_name}, du hast einige Artikel in deinem Warenkorb bei "
-"{site_name} gelassen. Wir haben alles gespeichert — klicke auf die "
-"Schaltfläche unten, um deine Bestellung in wenigen Schritten abzuschließen."
+msgid "Hi {customer_name}, you left some items in your cart at {site_name}. We saved everything for you — just click the button below to complete your order in a few clicks."
+msgstr "Hallo {customer_name}, du hast einige Artikel in deinem Warenkorb bei {site_name} gelassen. Wir haben alles gespeichert — klicke auf die Schaltfläche unten, um deine Bestellung in wenigen Schritten abzuschließen."
 
 #: includes/repositories/class-settings-repository.php:317
 msgid "{customer_name}, your cart is waiting for you"
 msgstr "{customer_name}, dein Warenkorb wartet auf dich"
 
 #: includes/repositories/class-settings-repository.php:318
-msgid ""
-"Hi {customer_name}, your cart at {site_name} is still waiting. Everything "
-"you selected is still available — come back and complete your order before "
-"it is gone."
-msgstr ""
-"Hallo {customer_name}, dein Warenkorb bei {site_name} wartet noch auf dich. "
-"Alles, was du ausgewählt hast, ist noch verfügbar — komm zurück und schließe "
-"deine Bestellung ab, bevor es weg ist."
+msgid "Hi {customer_name}, your cart at {site_name} is still waiting. Everything you selected is still available — come back and complete your order before it is gone."
+msgstr "Hallo {customer_name}, dein Warenkorb bei {site_name} wartet noch auf dich. Alles, was du ausgewählt hast, ist noch verfügbar — komm zurück und schließe deine Bestellung ab, bevor es weg ist."
 
 #: includes/repositories/class-settings-repository.php:326
 msgid "{customer_name}, last reminder for your cart"
 msgstr "{customer_name}, letzte Erinnerung an deinen Warenkorb"
 
 #: includes/repositories/class-settings-repository.php:327
-msgid ""
-"Hi {customer_name}, this is your last reminder. Your cart at {site_name} is "
-"about to expire. Don't miss out — complete your order today."
-msgstr ""
-"Hallo {customer_name}, dies ist deine letzte Erinnerung. Dein Warenkorb bei "
-"{site_name} läuft bald ab. Verpasse es nicht — schließe deine Bestellung "
-"noch heute ab."
+msgid "Hi {customer_name}, this is your last reminder. Your cart at {site_name} is about to expire. Don't miss out — complete your order today."
+msgstr "Hallo {customer_name}, dies ist deine letzte Erinnerung. Dein Warenkorb bei {site_name} läuft bald ab. Verpasse es nicht — schließe deine Bestellung noch heute ab."
 
 #. translators: %s: customer name
 #: templates/emails/base-email.php:9
@@ -1526,66 +1237,8 @@ msgstr "Warenkorb wiederherstellen"
 
 #: templates/emails/base-email.php:97
 msgid "You received this reminder because you started an order at our store."
-msgstr ""
-"Du erhältst diese Erinnerung, weil du in unserem Shop eine Bestellung "
-"begonnen hast."
+msgstr "Du erhältst diese Erinnerung, weil du in unserem Shop eine Bestellung begonnen hast."
 
 #: templates/emails/base-email.php:98
 msgid "Do not send me more reminders"
 msgstr "Keine weiteren Erinnerungen senden"
-
-#~ msgid "Plugin logo"
-#~ msgstr "Plugin-Logo"
-
-#~ msgid "Abandoned cart created"
-#~ msgstr "Abgebrochener Warenkorb erstellt"
-
-#~ msgid "Read documentation"
-#~ msgstr "Dokumentation lesen"
-
-#~ msgid "Bulk delete"
-#~ msgstr "Massenlöschung"
-
-#~ msgid "Delete selected"
-#~ msgstr "Ausgewählte löschen"
-
-#~ msgid "Pages"
-#~ msgstr "Seiten"
-
-#~ msgid "Cart Recovery sections"
-#~ msgstr "Bereiche der Warenkorbwiederherstellung"
-
-#~ msgid "Hide email details"
-#~ msgstr "E-Mail-Details ausblenden"
-
-#~ msgid "Resetting…"
-#~ msgstr "Wird zurückgesetzt…"
-
-#~ msgid "Saved"
-#~ msgstr "Gespeichert"
-
-#~ msgid "Error saving"
-#~ msgstr "Fehler beim Speichern"
-
-#~ msgid "Deselect all"
-#~ msgstr "Alle abwählen"
-
-#~ msgid "Working…"
-#~ msgstr "Wird ausgeführt…"
-
-#~ msgid "The action could not be completed. Reload the page and try again."
-#~ msgstr ""
-#~ "Die Aktion konnte nicht abgeschlossen werden. Lade die Seite neu und "
-#~ "versuche es erneut."
-
-#~ msgid "Close documentation"
-#~ msgstr "Dokumentation schließen"
-
-#~ msgid "Cart Recovery Settings"
-#~ msgstr "Einstellungen zur Warenkorbwiederherstellung"
-
-#~ msgid "Email languages"
-#~ msgstr "E-Mail-Sprachen"
-
-#~ msgid "Cart Recovery Statistics"
-#~ msgstr "Statistiken zur Warenkorbwiederherstellung"

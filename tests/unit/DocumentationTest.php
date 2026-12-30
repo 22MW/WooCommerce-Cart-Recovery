@@ -80,16 +80,33 @@ final class DocumentationTest extends TestCase
 
 	public function test_each_tab_opens_its_document_and_loads_every_available_one(): void
 	{
-		foreach (array('index', 'instalacion', 'tab-carritos', 'tab-ajustes', 'preguntas') as $name) {
+		$names = array('index', 'instalacion', 'tab-carritos', 'tab-ajustes', 'tab-licencia', 'preguntas', 'novedades');
+		foreach ($names as $name) {
 			$this->write($name . '.md', '# Doc ' . $name);
 		}
 
-		foreach (array('carts' => 'tab-carritos', 'settings' => 'tab-ajustes', 'license' => 'index') as $tab => $name) {
+		foreach (array('carts' => 'tab-carritos', 'settings' => 'tab-ajustes', 'license' => 'tab-licencia') as $tab => $name) {
 			$html = $this->drawer($tab);
 			$this->assertStringContainsString('class="vf-button vf-button--small" data-wccr-doc-open="' . $name . '.md"', $html);
 			$this->assertStringContainsString('<template data-wccr-doc-template="' . $name . '.md"><h1 id="wccr-doc-doc-' . $name . '">', $html);
-			$this->assertSame(5, substr_count($html, '<template data-wccr-doc-template='));
+			$this->assertSame(7, substr_count($html, '<template data-wccr-doc-template='));
 		}
+	}
+
+	public function test_license_tab_opens_the_index_without_its_guide(): void
+	{
+		$this->write('index.md');
+
+		$this->assertStringContainsString('data-wccr-doc-open="index.md"', $this->drawer('license'));
+		$this->assertStringNotContainsString('data-wccr-doc-open=', $this->drawer('carts'));
+	}
+
+	public function test_hidden_notes_are_removed_without_splitting_blocks(): void
+	{
+		$this->assertSame(
+			'<h1 id="wccr-doc-title">Title</h1><ol><li>a sigue</li><li>b</li></ol><p>Uno dos.</p><p>Tres  cuatro.</p>',
+			$this->convert("# Title\n\n<!-- captura: uno · Texto alternativo -->\n\n1. a\n   <!-- captura: dos · Otro -->\n   sigue\n<!-- captura: tres · Varias\nlíneas -->\n2. b\n\nUno\n<!-- captura: cuatro -->\ndos.\n\nTres <!-- captura: cinco --> cuatro.\n\n<!-- captura: seis -->")
+		);
 	}
 
 	public function test_links_to_missing_documents_are_plain_text(): void

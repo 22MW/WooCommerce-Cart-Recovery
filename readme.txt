@@ -4,7 +4,7 @@ Tags: woocommerce, abandoned cart, cart recovery, coupons
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,7 +97,15 @@ The Documentation button in the plugin header opens the guides. For support, wri
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.1.0 =
+First public version after 0.2.8. It also includes everything listed in 1.0.0, which was never published.
+
+* New: guides for the License screen and for what changes in this version, and every guide checked against the current screens.
+* New: the Documentation button on License opens the license guide.
+* Changed: the plugin declares WooCommerce as a required plugin, so WordPress asks for it before activating.
+* Changed: Spanish, Catalan, German and English translations compiled with all the new texts.
+
+= 1.0.0 (not published) =
 * New: 22MW license. The plugin admin needs an active license (one activation key from the 22MW store); without it only the License screen is open. The shop, emails, scheduled tasks and cart capture keep working without a license.
 * New: updates come from the 22MW store through the normal WordPress update screens, and every package is checked against its author signature before it is installed. The GitHub updater is removed.
 * New: the whole admin uses the 22MW Admin Kit 2.7.0: a side menu with icons that opens with the mouse or the keyboard and can be pinned, day and night mode, documentation in a side panel, a save bar in Settings and confirmations before deleting or deactivating.
@@ -153,3 +161,8 @@ The Documentation button in the plugin header opens the guides. For support, wri
 * Switched recurring jobs to WooCommerce Action Scheduler.
 * Fixed email rendering issues with serialized cart snapshots.
 * Improved WPML locale capture and localized email fallback handling.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Have your activation key ready: Carts and Settings now need an active license. Your shop, the cart capture and the recovery emails keep working without it, with the settings you already had.
