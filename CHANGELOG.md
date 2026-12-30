@@ -4,15 +4,14 @@ All notable changes to this project should be documented in this file.
 
 The format is based on Keep a Changelog, and this project follows a simple `MAJOR.MINOR.PATCH` versioning scheme.
 
-## 0.2.8.1 (desarrollo)
+## [1.0.0] - 2026-12-15
 
-Development version, not released. Includes the license changes listed under Unreleased. Technical detail: `DOCUMENTATION.md` 2.12.
+First release with the 22MW license and the 22MW Admin Kit 2.1.0. **The plugin admin needs an active 22MW license** (see «License» below); the shop, emails and cart capture keep working without one. Technical detail: `DOCUMENTATION.md` 2.11 and 2.12.
 
 ### Added
 
-- Night logo (`assets/img/logo-night.svg`, the same logo in the kit night text colour).
 - From the kit 2.1.0: if the header does not fit on one line, the section buttons drop to a second line and the logo, day and night and Documentation stay on top; a table that does not fit becomes cards at any width. No horizontal scroll.
-- Complete translations (es_ES, ca, de_DE, en_US) for every new admin text; the nine wrong "fuzzy" entries are fixed. The `.mo` files are not compiled yet.
+- Complete translations (es_ES, ca, de_DE, en_US) for every new admin text; the nine wrong "fuzzy" entries are fixed.
 - Footer with **Documentation** (the public guide on 22mw.online), **Support** (22MW support desk) and «© 22MW · year». The **Documentation** header button is also on **License** (general guide).
 - From the kit 2.1.0: the figures are shared out in equal rows (6 figures: 6 or 3 + 3, never 5 + 1); the open second-level tab is violet like the open header section; inside the window and the side panel, links and the close button use the kit focus ring.
 
@@ -30,36 +29,38 @@ Development version, not released. Includes the license changes listed under Unr
 - **Carts:** the list controls in one row: Select all and the bulk action on the left; sort and view on the right, applied as soon as they change (same GET reload; without JavaScript the Apply button shows and works). On mobile, one above the other.
 - Header (kit 2.1.0): only the name and the version on the left; on the right, together, the sections, Documentation, day and night and the logo. If they do not fit, the sections drop to a second line on the right. Header buttons use the small text size.
 - Spanish name in the header: «Recuperar carritos».
+- Header logo: the plugin no longer passes its own logo; the kit shows the round 22MW logo (day and night versions), the same height as the day and night button, with a link to 22mw.online in a new tab. Hidden below 782 px, as before.
 
 ### Removed
 
 - The plugin's own admin style and script (`assets/css/admin.css`, `assets/js/admin.js`): its own toast, `window.confirm()` questions, the documentation drawer, the settings autosave, the "Bulk delete" mode and every `wccr-*` admin class (including the framework items listed under Unreleased). The admin only uses the kit and `assets/js/admin-screens.js`.
 - The unused legacy statistics screen class (`WCCR_Stats_Page`).
+- The night logo `assets/img/logo-night.svg` (never released) and the «Plugin logo» text: the header uses the kit 22MW logo. `assets/img/logo.svg` stays in the plugin but is no longer used.
 
 ### Known issues
 
 - The excluded products search does not filter (it passes `search` instead of `s` to `wc_get_products()`; since 0.1.27).
 - Without JavaScript the kit confirmations do not exist: bulk Delete and Deactivate run without asking, Delete of one cart does nothing, and the general settings cannot be used.
 
-## [Unreleased]
+### License
 
-### Added
+#### Added
 
 - 22MW license with the shared license core 1.1.0 (`includes/licencia-22mw/`, namespace `WCCR\Licencia22mw`). Only answers signed by the store's licenser change what the plugin knows about its license: no connection, a fake store, an edited database or a cloned site never open the admin. One activation key `<store-code>.<key>`, no email.
 - **License** tab in the Cart Recovery screen: status (Active, Inactive, Expired, Revoked, Not valid, Not checked), explanation, masked key and expiry, with **Activate**, **Check**, **Change key**, **Deactivate** and **Check for updates**. Works by AJAX (one action at a time, buttons always come back) and without JavaScript. On the store site it explains how to update by uploading the ZIP.
 - With the plugin admin locked the shop, emails, scheduled tasks and the checkout capture keep working; the screen shows only the License tab (same URL, no redirects) and every plugin form, settings AJAX request and `options.php` save of `wccr_settings_group` is rejected on the server. "Activate license" / "License" link in the Plugins row and a notice on the Dashboard, Plugins and the plugin screen.
 - Admin framework: `.wccr-toast.warning` and a hidden-state rule for the license tab; generic badge tones (`--neutral`, `--success`, `--warning`, `--danger`), `.wccr-field`, `.wccr-actions--spaced`, a busy state, a disabled state for every plugin button (same button, dimmed, `not-allowed` cursor) and a toast shared by every admin module.
 
-### Changed
+#### Changed
 
 - Updates come from the store through the native WordPress update screens. The install button only appears with the admin open; the package URL is a decoy without the key, and each package is checked against its author signature (`<ZIP>.sig`) before WordPress installs it: an unsigned or altered package is not installed.
 - Requires PHP 8.1 (already the plugin minimum).
 
-### Removed
+#### Removed
 
 - The GitHub updater (`WCCR_Github_Updater`). No request goes to GitHub any more.
 
-### Privacy
+#### Privacy
 
 - What is sent to the store and when: see `readme.txt`, "License and updates".
 

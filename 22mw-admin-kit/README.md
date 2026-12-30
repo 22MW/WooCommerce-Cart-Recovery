@@ -1,6 +1,6 @@
 # 22MW Admin Kit
 
-> **Vigente** · 2026-12-14 · Sustituye, como regla visual de VFWoo, a `DESIGN.md` y `design.html` (archivados en `_dev/archive/diseno-anterior/`), y a la guía de la versión 2.0.0. Versión del kit: 2.1.0 (suma los botones en la cabecera, la rejilla de tarjetas y los datos en una línea; la 2.0.0 sumó las piezas que pidió AI Knowledge, letra más grande y paneles hasta 1200 px). El violeta `--vf-accent` es el corporativo: no se cambia.
+> **Vigente** · 2026-12-14 · Sustituye, como regla visual de VFWoo, a `DESIGN.md` y `design.html` (archivados en `_dev/archive/diseno-anterior/`), y a la guía de la versión 2.0.0. Versión del kit: 2.1.0 (suma los botones en la cabecera, la rejilla de tarjetas, los datos en una línea y el logo de 22MW de serie; la 2.0.0 sumó las piezas que pidió AI Knowledge, letra más grande y paneles hasta 1200 px). El violeta `--vf-accent` es el corporativo: no se cambia.
 > Guía del kit de pantallas de administración para plugins de WordPress y WooCommerce. Viaja dentro de la carpeta del kit: al copiar la carpeta a otro plugin, la guía va con ella.
 
 Un solo sistema para todas las pantallas: la misma cabecera, el mismo menú, los mismos bloques, campos, botones, ventana y mensajes. Si una pantalla no se parece al [catálogo](catalogo.html), la pantalla está mal.
@@ -13,6 +13,7 @@ Un solo sistema para todas las pantallas: la misma cabecera, el mismo menú, los
 | [`js/admin-kit.js`](js/admin-kit.js) | Todo el comportamiento: ventana, mensaje, confirmación, AJAX, menú del móvil. Sin jQuery ni librerías |
 | [`admin-kit.php`](admin-kit.php) | Ayudantes de PHP (`VF_Admin_Kit`): escriben el HTML correcto de cada pieza |
 | [`fonts/`](fonts/README.txt) | Las letras Afacad y Fredoka, incluidas (no se cargan de Google) |
+| [`img/logo-22mw.svg`](img/logo-22mw.svg), [`img/logo-22mw-night.svg`](img/logo-22mw-night.svg) | 2.1.0: el logo de 22MW que la cabecera lleva de serie, de día y de noche (punto 9) |
 | [`example/example-page.php`](example/example-page.php) | Página de ejemplo: una pantalla de ajustes, una lista y todas las piezas |
 | [`example/build-catalog.php`](example/build-catalog.php) | Genera el catálogo que se abre sin WordPress |
 | [`catalogo.html`](catalogo.html), [`catalogo-ajustes.html`](catalogo-ajustes.html), [`catalogo-lista.html`](catalogo-lista.html), [`catalogo-foco.html`](catalogo-foco.html), [`catalogo-cabecera.html`](catalogo-cabecera.html) | El catálogo generado. No se edita a mano |
@@ -42,7 +43,7 @@ Un solo sistema para todas las pantallas: la misma cabecera, el mismo menú, los
 
 ## 4. Estructura de la pantalla
 
-- **Cabecera fija arriba.** A la izquierda, la píldora con el nombre del plugin (con su punto de estado) y, a su lado, la versión. A la derecha, el logo. Los tres se pasan en `page_start()` y se cambian sin tocar el kit: `brand`, `state`, `version`, `logo_url`. `header_extra` deja añadir algo propio en la cabecera.
+- **Cabecera fija arriba.** A la izquierda, la píldora con el nombre del plugin (con su punto de estado) y, a su lado, la versión. A la derecha, el logo: de serie, el de 22MW (ver el punto 9). Se pasan en `page_start()` y se cambian sin tocar el kit: `brand`, `state`, `version`, `logo_url`. `header_extra` deja añadir algo propio en la cabecera. La cabecera es la misma con el menú lateral, con los botones en la cabecera y en la pantalla sin menú.
 - **Menú izquierdo fijo.** Llega como mucho hasta casi abajo, con el mismo hueco que arriba (en el móvil, el 70 % del alto); si no cabe, el menú se desplaza por dentro. Otro tope: `--vf-shell-nav-max-h`. Debajo van los enlaces (documentación, soporte) y la firma.
 - **Contenido.** Un panel blanco (`panel_start`) con bloques dentro. Todos los paneles llegan hasta 1200 px (`--vf-content-max` y, para `wide`, `--vf-content-wide-max`): el ancho no salta al cambiar de pantalla. El nombre de cada fila mide 300 px (`--vf-row-label-w`) y las listas de 4 casillas o más van en columnas.
 - **Letra.** Texto 17 px (`--vf-size-sm`), títulos 20 y 24 px, y las celdas de una tabla 15 px (`--vf-size-table`), para que las listas quepan.
@@ -206,6 +207,7 @@ VF_Admin_Kit::setup( array(
 3. Los textos del kit (`labels`): `menu`, `help`, `close`, `ok`, `cancel`, `copied`, `show`, `hide`, `remove`, `error`, `theme`, `select_all`, `select`, `bulk`, `apply`, `loading` y `details` (2.1.0: la insignia que abre el detalle de una tarjeta, si no se da `detail_label`). El kit no traduce: los pasa el plugin.
 4. Escribir cada pantalla entre `page_start()` y `page_end()`, como en [`example-page.php`](example/example-page.php).
 5. Para usar piezas fuera de una pantalla propia (la ficha de un pedido): llamar a `VF_Admin_Kit::enqueue()` y envolver el HTML en un elemento con la clase `vf-kit`.
+6. **El logo de 22MW va de serie** (2.1.0): si `page_start()` no recibe `logo_url`, la cabecera lleva el logo redondo de 22MW ([`img/logo-22mw.svg`](img/logo-22mw.svg) y, de noche, [`img/logo-22mw-night.svg`](img/logo-22mw-night.svg)), con enlace a https://22mw.online/ en una pestaña nueva. No hace falta copiar ni pasar nada: va en la carpeta `img/` del kit. Para otro logo, el punto 9.
 
 **Varias copias del kit en la misma web: gana la de versión más alta** y las pantallas de todos los plugins se suman. Cargar [`admin-kit.php`](admin-kit.php) solo apunta la copia; la clase se declara la primera vez que se usa. Por eso cada plugin carga el archivo pronto (al cargarse el plugin) y usa la clase después (`admin_init`, `admin_menu`…). Una copia anterior a la 2.0.0 no sabe esperar: si se carga antes que las demás, se queda ella. Los estilos y el script son los de la copia que gana.
 
@@ -213,6 +215,7 @@ VF_Admin_Kit::setup( array(
 
 - **Colores, letras y medidas:** repetir en el CSS del plugin, después del kit, el bloque de variables con solo las que cambian. No se toca [`admin-kit.css`](css/admin-kit.css).
 - **Nombre, versión y logo:** se pasan en `page_start()`.
+- **Logo** (2.1.0): de serie, el de 22MW, redondo, del tamaño del botón de día y noche (`--vf-logo-round`), con el texto alternativo «22MW» y enlace a https://22mw.online/ en una pestaña nueva. Otro logo: `logo_url` (y `logo_dark_url` para la noche, `logo_alt` para el texto alternativo); entonces manda el del plugin, a 34 px de alto, sin enlace. `logo_link` cambia el enlace (`''` lo quita; con un logo propio, se lo pone). `logo_url => false`: sin logo. Los SVG del logo se cargan siempre como imagen (`<img>`), nunca dentro del HTML: llevan estilos propios que chocarían con los de otros logos. Por debajo de 782 px no sale ningún logo.
 
 ## 10. Modo día y modo noche
 
@@ -220,7 +223,7 @@ VF_Admin_Kit::setup( array(
 - Son las mismas variables con otros valores: el bloque «Modo noche» de [`admin-kit.css`](css/admin-kit.css). Una pieza nueva no necesita nada especial si solo usa variables.
 - Parejas que se respetan siempre: sobre `primary`, `accent`, `danger` y `success` se escribe con `surface`; sobre `bg`, `surface` y los colores suaves, con `text`; sobre el naranja de aviso, con `--vf-on-warning`.
 - Con qué modo se abre la primera vez: `theme` en `setup()`: `'light'` (de serie), `'dark'` o `'auto'` (el del sistema).
-- Logo de noche: `logo_dark_url` en `page_start()`. Sin él se usa el mismo logo.
+- Logo de noche: el de 22MW ya trae el suyo. Con un logo propio, `logo_dark_url` en `page_start()`; sin él se usa el mismo logo.
 - Quitar el botón: `theme_switch => false`.
 - Los PDF y los correos son siempre de día.
 - Desde JavaScript: `vfKit.theme.get()`, `.set()` y `.toggle()`.

@@ -1,8 +1,8 @@
-# WooCommerce Cart Recovery · Documentación (v0.2.8.1, desarrollo)
+# WooCommerce Cart Recovery · Documentación (v1.0.0)
 
 Documento en tres partes: **funcionamiento**, **referencia de cada opción** y **soporte**. Al final va la lista de capturas de pantalla que hay que añadir (ver el anexo).
 
-Versión documentada: 0.2.8.1, de desarrollo (rama `wcrDev`; ajustes probados en un staging sobre la 0.2.5). El admin usa el 22MW Admin Kit 2.1.0: ver 2.12.
+Versión documentada: 1.0.0 (ajustes probados en un staging sobre la 0.2.5). El admin usa el 22MW Admin Kit 2.1.0: ver 2.12.
 
 ---
 
@@ -228,7 +228,7 @@ El botón **Documentation** de la cabecera (en las tres pestañas; en License ab
 - **Archivos:** `index.md`, `instalacion.md`, `tab-carritos.md` (abre en *Carts*), `tab-ajustes.md` (abre en *Settings*) y `preguntas.md`. Un archivo con otro nombre no se carga. Si falta el de la pestaña, no sale el botón; un enlace a un documento que falta queda como texto.
 - **Markdown admitido:** títulos `#` a `####`, párrafos, listas de un nivel (`-`, `*`, `1.`), tablas con fila `|---|`, `**negrita**`, `` `código` `` y enlaces (`otro.md`, `otro.md#titulo`, `#titulo`, `http(s)`). Lo demás, HTML incluido, se muestra como texto.
 
-### 2.11 Licencia y actualizaciones (0.2.8.1, desarrollo)
+### 2.11 Licencia y actualizaciones (1.0.0)
 
 Licencia 22MW con el **núcleo común 1.1.0** copiado en `includes/licencia-22mw/` (namespace `WCCR\Licencia22mw`, dominio `woocommerce-cart-recovery`). El núcleo no se edita salvo `wp/Textos.php` (textos en inglés, traducidos en los `.po`). Contrato completo: `license-22mw/_dev/cliente-sdk/nucleo/README.md`. El plugin habla solo con el **Bridge** de la tienda (`{tienda}/wp-json/mwlwb/v1/...`), nunca con el Licenser ni con GitHub.
 
@@ -256,7 +256,7 @@ Licencia 22MW con el **núcleo común 1.1.0** copiado en `includes/licencia-22mw
 Todo el admin se pinta con el **22MW Admin Kit 2.1.0**, copiado en `22mw-admin-kit/` (su guía: `22mw-admin-kit/README.md`). El kit no se edita en el plugin: se cambia en el kit y se vuelve a copiar. El plugin **no tiene CSS propio**; su único script de admin es `assets/js/admin-screens.js` (sin jQuery, depende del script del kit y solo se carga en esta pantalla). Ya no existen `assets/css/admin.css`, `assets/js/admin.js`, el cajón de documentación, el guardado automático, el modo «Bulk delete», las clases `wccr-*` del admin ni `WCCR_Stats_Page`.
 
 - **Carga del kit** (`includes/admin/class-admin-menu.php`): `kit_ready()` carga `22mw-admin-kit/admin-kit.php`; la clase `VF_Admin_Kit` se declara con la versión más alta que haya registrado cualquier plugin. `KIT_MIN = '2.1.0'`: si otro plugin cargó antes un kit más viejo, la pantalla enseña la cabecera y el aviso «This screen cannot be shown in full», sin las secciones (la licencia sigue). Los textos del kit (Menu, Close, Cancel, Bulk actions…) se los pasa el plugin traducidos con `VF_Admin_Kit::setup( labels )`.
-- **Cabecera:** `page_start()` con `nav_style => 'header'`. A la izquierda, el nombre con el punto de estado (verde con el admin abierto; rojo solo con la licencia caducada, revocada o no válida) y la versión; a la derecha, juntos, los botones de sección, **Documentation** (`header_extra`), el botón de día y noche y el logo. Logo de día `assets/img/logo.svg`; de noche `assets/img/logo-night.svg` (`logo_dark_url`): el mismo logo con el color del texto de noche del kit (`#f2f2f5`). Si no cabe todo en una línea, el kit pone la clase `is-stacked` y los botones de sección bajan a la segunda línea, a la derecha; el logo, el día y noche y Documentation se quedan arriba, y el nombre se corta con «…» solo si ni así cabe. Por debajo de 782 px el logo no sale.
+- **Cabecera:** `page_start()` con `nav_style => 'header'`. A la izquierda, el nombre con el punto de estado (verde con el admin abierto; rojo solo con la licencia caducada, revocada o no válida) y la versión; a la derecha, juntos, los botones de sección, **Documentation** (`header_extra`), el botón de día y noche y el logo. Logo: el plugin no pasa `logo_url`, así que sale el de 22MW que el kit lleva de serie (`22mw-admin-kit/img/logo-22mw.svg` y, de noche, `logo-22mw-night.svg`), redondo, del alto del botón de día y noche (`--vf-logo-round`), con el texto «22MW» y enlace a https://22mw.online/ en una pestaña nueva. `assets/img/logo.svg` sigue en el plugin, pero ya no lo usa nada. Si no cabe todo en una línea, el kit pone la clase `is-stacked` y los botones de sección bajan a la segunda línea, a la derecha; el logo, el día y noche y Documentation se quedan arriba, y el nombre se corta con «…» solo si ni así cabe. Por debajo de 782 px el logo no sale.
 - **Pie:** enlaces **Documentation** (`https://22mw.online/docs/woo-cart-recovery/`, la guía pública, en pestaña nueva) y **Support** (`https://22mw.online/soporte/#/create`, el mismo que AI Knowledge), y la firma «© 22MW · año actual» (`credit_html`).
 - **Fechas y números:** `WCCR_Email_Eligibility_Service::format_gmt_for_display()` usa `wp_date()` con `date_format` y `time_format` de la web; las cifras, `number_format_i18n()`.
 - **Del kit 2.1.0:** las cifras se reparten en filas iguales (`fitStats()`), la pestaña de segundo nivel abierta va en violeta y, dentro de la ventana y del panel lateral, el foco es el del kit.

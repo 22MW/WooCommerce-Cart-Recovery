@@ -236,9 +236,14 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *     @type string   $state    '' | 'ok' | 'error': punto de estado en la píldora.
 		 *     @type string   $version  Versión, a la derecha del nombre.
 		 *     @type callable $header_extra Función que escribe piezas propias en la cabecera (opcional).
-		 *     @type string   $logo_url Imagen de la derecha.
+		 *     @type string   $logo_url Imagen de la derecha. 2.1.0 (C10): sin ella sale el logo redondo de 22MW
+		 *                              (img/logo-22mw.svg y, de noche, img/logo-22mw-night.svg), con el texto
+		 *                              alternativo «22MW» y enlace a https://22mw.online/. false = sin logo.
 		 *     @type string   $logo_dark_url Imagen de la derecha en modo noche (opcional; sin ella se usa la misma).
 		 *     @type string   $logo_alt Texto alternativo del logo.
+		 *     @type string   $logo_link 2.1.0 (C10): enlace del logo, en una pestaña nueva. Con el logo de 22MW, de
+		 *                              serie https://22mw.online/; '' = sin enlace. Con un logo propio, sin enlace
+		 *                              salvo que se pase.
 		 *     @type bool     $theme_switch false para no enseñar el botón de día y noche.
 		 *     @type array[]  $nav      Entradas del menú: label, url, active, count, disabled, separator.
 		 *     @type array[]  $links    Enlaces bajo el menú: label, url, new_tab, attrs (id, data-*…).
@@ -289,13 +294,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			if ( ! $focus && ! $header ) {
 				echo '<button type="button" class="vf-app__menu-btn" aria-expanded="false" aria-controls="vf-app-nav">' . esc_html( self::$labels['menu'] ) . ' <span aria-hidden="true">&#9776;</span></button>';
 			}
-			if ( ! empty( $args['logo_url'] ) ) {
-				$night = (string) ( $args['logo_dark_url'] ?? '' );
-				echo '<img class="vf-app__logo' . ( '' === $night ? '' : ' vf-app__logo--day' ) . '" src="' . esc_url( (string) $args['logo_url'] ) . '" alt="' . esc_attr( (string) ( $args['logo_alt'] ?? '' ) ) . '">';
-				if ( '' !== $night ) {
-					echo '<img class="vf-app__logo vf-app__logo--night" src="' . esc_url( $night ) . '" alt="' . esc_attr( (string) ( $args['logo_alt'] ?? '' ) ) . '">';
-				}
-			}
+			self::logo( $args );
 			echo '</header>';
 
 			// WordPress coloca aquí los avisos propios y los de otros plugins.
@@ -1743,6 +1742,43 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * Uso interno
 		 * ------------------------------------------------------------------
 		 */
+
+		/**
+		 * Escribe el logo de la cabecera (page_start). 2.1.0 (C10): sin logo_url, el redondo de 22MW con su versión de
+		 * noche, el texto «22MW» y enlace a https://22mw.online/. Los SVG se cargan siempre como <img>: llevan clases
+		 * propias en su <style> y no se meten en el HTML.
+		 *
+		 * @param array $args Los de page_start(): logo_url, logo_dark_url, logo_alt, logo_link.
+		 */
+		private static function logo( array $args ): void {
+			if ( false === ( $args['logo_url'] ?? null ) ) {
+				return;
+			}
+			$own = ! empty( $args['logo_url'] );
+			if ( $own ) {
+				$day   = (string) $args['logo_url'];
+				$night = (string) ( $args['logo_dark_url'] ?? '' );
+				$alt   = (string) ( $args['logo_alt'] ?? '' );
+				$link  = (string) ( $args['logo_link'] ?? '' );
+				$class = 'vf-app__logo';
+			} else {
+				$day   = self::$base_url . 'img/logo-22mw.svg';
+				$night = self::$base_url . 'img/logo-22mw-night.svg';
+				$alt   = (string) ( $args['logo_alt'] ?? '22MW' );
+				$link  = (string) ( $args['logo_link'] ?? 'https://22mw.online/' );
+				$class = 'vf-app__logo vf-app__logo--round';
+			}
+			if ( '' !== $link ) {
+				echo '<a class="vf-app__logo-link" href="' . esc_url( $link ) . '" target="_blank" rel="noopener noreferrer">';
+			}
+			echo '<img class="' . esc_attr( $class . ( '' === $night ? '' : ' vf-app__logo--day' ) ) . '" src="' . esc_url( $day ) . '" alt="' . esc_attr( $alt ) . '">';
+			if ( '' !== $night ) {
+				echo '<img class="' . esc_attr( $class . ' vf-app__logo--night' ) . '" src="' . esc_url( $night ) . '" alt="' . esc_attr( $alt ) . '">';
+			}
+			if ( '' !== $link ) {
+				echo '</a>';
+			}
+		}
 
 		/**
 		 * Dirección de la carpeta de esta copia del kit, si está dentro de plugins o mu-plugins (2.0.0).

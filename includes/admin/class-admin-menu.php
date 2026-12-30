@@ -168,9 +168,7 @@ final class WCCR_Admin_Menu
 				'brand'        => __('Cart Recovery', 'woocommerce-cart-recovery'),
 				'state'        => $this->get_brand_state($open),
 				'version'      => 'v' . WCCR_VERSION,
-				'logo_url'     => WCCR_PLUGIN_URL . 'assets/img/logo.svg',
-				'logo_dark_url' => WCCR_PLUGIN_URL . 'assets/img/logo-night.svg', // Same logo in the kit night text colour.
-				'logo_alt'     => __('Plugin logo', 'woocommerce-cart-recovery'),
+				// No logo_url: the kit shows the 22MW logo (day and night) with a link to 22mw.online.
 				'nav_style'    => 'header',
 				'nav'          => $this->get_nav($tab, $open),
 				'header_extra' => $ready ? static function () use ($documentation, $tab): void {

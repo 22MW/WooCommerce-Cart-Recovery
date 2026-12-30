@@ -4,7 +4,7 @@ Tags: woocommerce, abandoned cart, cart recovery, coupons
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.8
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,13 @@ Yes. If WPML or Polylang is active, the plugin shows separate email tabs by loca
 Yes. You can exclude individual products and taxonomy terms from Settings. Exclusions also expand to translated products and terms when WPML or Polylang is active.
 
 == Changelog ==
+
+= 1.0.0 =
+* New: 22MW license. The plugin admin needs an active license (one activation key from the 22MW store); without it only the License screen is open. The shop, emails, scheduled tasks and cart capture keep working without a license.
+* New: updates come from the 22MW store through the normal WordPress update screens, and every package is checked against its author signature before it is installed. The GitHub updater is removed.
+* New: the whole admin uses the 22MW Admin Kit 2.1.0: sections as buttons in the header, day and night mode, documentation in a side panel, a save bar in Settings and confirmations before deleting or deactivating.
+* New: Carts as cards or as a table, with sort, view and bulk delete in one row; Settings with one folding block per email and email texts by language.
+* Changed: footer with links to the documentation and to 22MW support.
 
 = 0.2.8 =
 * New: the dashboard also lists captured carts that are not abandoned yet, labelled "Waiting". They go last when sorting by status and do not count in the statistics.

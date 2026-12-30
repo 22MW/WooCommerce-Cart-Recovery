@@ -68,6 +68,7 @@ body.vf-kit-page {
 
   /* Campos */
   --vf-control-height: 41px;
+  --vf-logo-round: 36px;                   /* 2.1.0 (C10): alto y ancho del logo redondo de 22MW en la cabecera: el del botón de día y noche */
   --vf-field-max: 468px;
   --vf-field-bg: var(--vf-bg);             /* cambia solo según el bloque: siempre el contrario al fondo */
   --vf-under-bg: var(--vf-surface);        /* el fondo del bloque en el que se está */
@@ -209,6 +210,13 @@ body.vf-kit-page { background: var(--vf-bg); color: var(--vf-text); }
 .vf-app__logo--night { display: none; }
 html[data-vf-theme="dark"] .vf-app__logo--day { display: none; }
 html[data-vf-theme="dark"] .vf-app__logo--night { display: block; }
+/* 2.1.0 (C10): el logo de 22MW de serie es redondo y mide como el botón de día y noche, así la cabecera no crece.
+   Con logo_link (de serie con el de 22MW), el logo va dentro de un enlace que se abre en una pestaña nueva. */
+.vf-app__logo--round { width: var(--vf-logo-round); height: var(--vf-logo-round); max-width: none; }
+.vf-kit .vf-app__logo-link { display: flex; flex: none; max-width: 40%; border-radius: var(--vf-radius-pill); box-shadow: none; }
+.vf-app__logo-link .vf-app__logo { max-width: 100%; }
+.vf-kit .vf-app__logo-link:focus { box-shadow: none; }
+.vf-kit .vf-app__logo-link:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
 /* Botón de día y noche */
 .vf-kit .vf-app__theme { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-bg); color: var(--vf-primary); cursor: pointer; }
 .vf-kit .vf-app__theme:hover { background: var(--vf-accent); color: var(--vf-surface); }
@@ -940,7 +948,8 @@ body.vf-modal-open { overflow: hidden; }
   .vf-app--header .vf-app__pills { order: 2; }
   .vf-app--header .vf-app__extra { order: 3; margin-left: 0; }
   .vf-app--header .vf-app__theme { order: 4; }
-  .vf-app--header .vf-app__logo { order: 5; }
+  .vf-app--header .vf-app__logo,
+  .vf-app--header .vf-app__logo-link { order: 5; }
   .vf-app--header .vf-app__header.is-stacked .vf-app__pills { order: 10; flex: 1 1 100%; justify-content: flex-end; }
   .vf-kit.vf-app--header .vf-app__header.is-stacked .vf-app__brand { display: block; flex: 1 1 0; min-width: 0; max-width: max-content; overflow: hidden; text-overflow: ellipsis; }
   .vf-app--header .vf-app__header.is-stacked .vf-app__brand--ok::before,
@@ -1039,7 +1048,7 @@ body.vf-modal-open { overflow: hidden; }
   .vf-listbar { flex-direction: column; align-items: stretch; } /* 2.1.0 (C9): las dos zonas, una debajo de otra */
   .vf-listbar__side--end { margin-left: 0; justify-content: flex-start; }
   .vf-app__header { min-height: 56px; padding: var(--vf-space-sm); }
-  .vf-app__logo, html[data-vf-theme="dark"] .vf-app__logo--night, .vf-app__version, .vf-app__spacer { display: none; }
+  .vf-app__logo, html[data-vf-theme="dark"] .vf-app__logo--night, .vf-kit .vf-app__logo-link, .vf-app__version, .vf-app__spacer { display: none; }
   .vf-kit .vf-app__theme { margin-left: auto; }
   .vf-kit .vf-app__menu-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; margin: 0 0 0 auto; padding: 0 var(--vf-space-md); border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-primary); color: var(--vf-surface); font-family: var(--vf-font-display); font-size: var(--vf-size-sm); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
   .vf-kit .vf-app__theme + .vf-app__menu-btn { margin-left: var(--vf-space-sm); }
