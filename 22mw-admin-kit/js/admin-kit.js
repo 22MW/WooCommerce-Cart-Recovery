@@ -1,5 +1,5 @@
 /*
- * 22MW Admin Kit 2.1.0 — comportamiento. Sin jQuery ni otras dependencias.
+ * 22MW Admin Kit 2.7.0 — comportamiento. Sin jQuery ni otras dependencias.
  * Guía: ../README.md
  *
  * Deja un objeto global `vfKit` con:
@@ -19,12 +19,31 @@
  *   vfKit.chartColors(elemento?)                                   colores --vf-* resueltos, para un gráfico
  *   aviso 'vf:theme' en document al cambiar día o noche            detail: { theme }
  *
+ * 2.3.0:
+ *   una línea que se desliza (.vf-scroll: pestañas y botones de la cabecera): flechas de «hay más», rueda y la
+ *   elegida a la vista. El marcado de antes (.vf-tabs sin .vf-tabs__list) se pasa solo al nuevo.
+ *   menú desplegable de páginas (.vf-pages): abre y cierra; se cierra al elegir, al pulsar fuera o con Escape.
+ *
+ * 2.4.0:
+ *   menú lateral plegable (.vf-app--collapsible): el botón .vf-app__nav-toggle pone y quita is-nav-collapsed en .vf-app.
+ *   segundo nivel del menú (.vf-app__nav-parent + .vf-app__nav-sub): abre y cierra con aria-expanded; se abre solo si
+ *   contiene la página activa (.is-active); plegado, pulsar una entrada con hijos abre el menú y esa entrada.
+ *
+ * 2.4.2:
+ *   menú que recuerda su estado (data-vf-nav-remember="clave" en .vf-app): si está plegado y qué entradas con hijos están
+ *   abiertas, en localStorage (vfKitNav:clave); lo repone al cargar la página siguiente. Los grupos se reconocen por su nombre.
+ *
+ * 2.4.3:
+ *   menú plegable que se abre al pasar el ratón (.vf-app--nav-hover, con .vf-app--collapsible): plegado, el ratón dentro
+ *   (unos 200 ms) o el teclado (foco visible) le pone is-nav-peek y lo dibuja encima de la página; al salir se pliega. El
+ *   botón del menú lo deja fijo abierto. Lo abierto así no se guarda con data-vf-nav-remember.
+ *
  * El resto funciona solo, por atributos en el HTML (ver «Comportamientos» en la guía).
  */
 (function () {
   'use strict';
 
-  var labels = { close: 'Close', ok: 'OK', cancel: 'Cancel', copied: 'Copied.', show: 'Show', hide: 'Hide', error: 'Something went wrong. Please try again.', loading: 'Loading…' };
+  var labels = { close: 'Close', ok: 'OK', cancel: 'Cancel', copied: 'Copied.', show: 'Show', hide: 'Hide', error: 'Something went wrong. Please try again.', loading: 'Loading…', previous: 'Previous', next: 'Next' };
   if (window.vfKitLabels) { Object.keys(window.vfKitLabels).forEach(function (k) { labels[k] = window.vfKitLabels[k]; }); }
 
   function escapeHtml(text) {
@@ -289,12 +308,22 @@
 
   /* ---------- Día y noche ---------- */
   // El modo elegido se guarda en el navegador. Sin elección: el que diga el plugin (light, dark o auto = el del sistema).
+  // 2.6.0 · En front (la cuenta del cliente, una página pública) manda window.vfKitFront = { theme, switch, key }, que
+  // pone VF_Front_Kit::enqueue() o la propia página: el modo es theme ('light' o 'dark'); solo con switch se recuerda
+  // lo que elija el cliente, y en una clave distinta de la del admin (vfKitFrontTheme). Sin vfKitFront, todo como antes.
   var theme = (function () {
-    var KEY = 'vfKitTheme';
+    var front = window.vfKitFront && typeof window.vfKitFront === 'object' ? window.vfKitFront : null;
+    var KEY = front ? String(front.key || 'vfKitFrontTheme') : 'vfKitTheme';
     function stored() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
     function get() {
+      var t;
+      if (front) {
+        t = front.switch ? stored() : null;
+        if (t === 'light' || t === 'dark') { return t; }
+        return front.theme === 'dark' ? 'dark' : 'light';
+      }
       if (window.vfKitEmbedded) { return 'light'; } // piezas dentro de otra pantalla (un pedido): siempre de día
-      var t = stored();
+      t = stored();
       if (t === 'light' || t === 'dark') { return t; }
       var def = window.vfKitTheme || 'light';
       if (def === 'auto') { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
@@ -306,7 +335,8 @@
     }
     function set(t) {
       t = t === 'dark' ? 'dark' : 'light';
-      try { window.localStorage.setItem(KEY, t); } catch (e) { /* sin memoria: vale solo para esta página */ }
+      if (front && !front.switch) { t = get(); } // 2.6.0: en front, con el modo fijo, no se cambia ni se guarda
+      else { try { window.localStorage.setItem(KEY, t); } catch (e) { /* sin memoria: vale solo para esta página */ } }
       apply(t);
       // 2.0.0: aviso para lo que pinta el plugin con colores leídos (gráficos): que los vuelva a pedir.
       document.dispatchEvent(new CustomEvent('vf:theme', { detail: { theme: t } }));
@@ -365,6 +395,11 @@
           var r = c.getBoundingClientRect();
           return r.height > 0 && r.top >= bottom - 1;
         });
+        // 2.3.0: las secciones se deslizan en su línea; solo bajan a la segunda si les queda muy poco sitio.
+        var track = header.querySelector('.vf-app__pills .vf-scroll__track');
+        if (!wrapped && track && window.matchMedia('(min-width: 783px)').matches) {
+          wrapped = track.clientWidth < Math.min(track.scrollWidth, 260);
+        }
         header.classList.toggle('is-stacked', wrapped);
       };
       stack();
@@ -390,6 +425,112 @@
     if (btn) { btn.addEventListener('click', function () { setOpen(!app.classList.contains('is-nav-open')); }); }
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); } });
     document.addEventListener('click', function (e) { if (!e.target.closest('.vf-app__nav, .vf-app__menu-btn')) { setOpen(false); } });
+  }
+
+  /* ---------- 2.4.0: menú lateral plegable y segundo nivel ---------- */
+  function initNavTree(app) {
+    var toggle = app.querySelector('.vf-app__nav-toggle');
+    var parents = app.querySelectorAll('.vf-app__nav-parent');
+    var wide = window.matchMedia ? window.matchMedia('(min-width: 783px)') : { matches: true };
+    // Plegado solo cuenta por encima de 782 px: por debajo manda el botón «Menu» de la cabecera, como siempre.
+    function isCollapsed() { return app.classList.contains('is-nav-collapsed') && wide.matches; }
+    // 2.4.2: el menú recuerda su estado entre páginas (opcional: data-vf-nav-remember en .vf-app).
+    var remember = app.getAttribute('data-vf-nav-remember');
+    var storeKey = remember ? 'vfKitNav:' + remember : '';
+    var ready = false;
+    // 2.4.3: nav_hover. peeking = el menú está plegado y abierto de paso (is-nav-peek). Para el resto, sigue «plegado».
+    var navEl = app.querySelector('.vf-app__nav');
+    var hoverOpt = app.classList.contains('vf-app--nav-hover') && app.classList.contains('vf-app--collapsible') && !!navEl;
+    var peeking = false;
+    var tIn = null;
+    var tOut = null;
+    function isFolded() { return peeking || app.classList.contains('is-nav-collapsed'); }
+    function startPeek() {
+      if (peeking || !wide.matches || !app.classList.contains('is-nav-collapsed')) { return; }
+      peeking = true;
+      app.classList.remove('is-nav-collapsed');
+      app.classList.add('is-nav-peek');
+    }
+    function endPeek() {
+      clearTimeout(tIn);
+      if (!peeking) { return; }
+      peeking = false;
+      app.classList.remove('is-nav-peek');
+      app.classList.add('is-nav-collapsed');
+    }
+    function groupName(group) {
+      var b = group.querySelector('.vf-app__nav-parent');
+      return b ? b.textContent.replace(/\s+/g, ' ').trim() : '';
+    }
+    function save() {
+      if (!storeKey || !ready) { return; }
+      var open = [];
+      app.querySelectorAll('.vf-app__nav-group').forEach(function (g) { if (g.classList.contains('is-open')) { open.push(groupName(g)); } });
+      try { localStorage.setItem(storeKey, JSON.stringify({ collapsed: isFolded(), open: open })); } catch (e) { /* sin almacenamiento: no se recuerda */ }
+    }
+    function setCollapsed(on) {
+      if (peeking) { peeking = false; app.classList.remove('is-nav-peek'); } // el botón lo deja fijo
+      app.classList.toggle('is-nav-collapsed', on);
+      if (toggle) { toggle.setAttribute('aria-expanded', on ? 'false' : 'true'); }
+      save();
+    }
+    function setGroup(group, open) {
+      var btn = group.querySelector('.vf-app__nav-parent');
+      var sub = group.querySelector('.vf-app__nav-sub');
+      if (!btn || !sub) { return; }
+      sub.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      group.classList.toggle('is-open', open);
+      save();
+    }
+    // Lo recordado se repone antes de abrir la entrada de la página activa (esa se abre siempre).
+    var saved = null;
+    if (storeKey) { try { saved = JSON.parse(localStorage.getItem(storeKey)); } catch (e) { saved = null; } }
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.collapsed === 'boolean' && app.classList.contains('vf-app--collapsible')) { setCollapsed(saved.collapsed); }
+      var names = Array.isArray(saved.open) ? saved.open : [];
+      app.querySelectorAll('.vf-app__nav-group').forEach(function (g) { setGroup(g, names.indexOf(groupName(g)) !== -1); });
+    }
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', app.classList.contains('is-nav-collapsed') ? 'false' : 'true');
+      toggle.addEventListener('click', function () { setCollapsed(!isFolded()); });
+    }
+    parents.forEach(function (btn) {
+      var group = btn.closest('.vf-app__nav-group');
+      if (!group) { return; }
+      // Se abre sola si contiene la página activa (también en el HTML sin PHP).
+      var hasActive = !!group.querySelector('.vf-app__nav-subitem.is-active, .vf-app__nav-subitem[aria-current="page"]');
+      group.classList.toggle('has-active', hasActive);
+      if (hasActive) { setGroup(group, true); }
+      btn.addEventListener('click', function () {
+        if (isCollapsed()) { setCollapsed(false); setGroup(group, true); return; }
+        setGroup(group, btn.getAttribute('aria-expanded') !== 'true');
+      });
+    });
+    if (hoverOpt) {
+      var canHover = window.matchMedia ? window.matchMedia('(hover: hover)') : { matches: false };
+      var keyboardIn = function () { var a = document.activeElement; return !!a && navEl.contains(a) && a.matches && a.matches(':focus-visible'); };
+      navEl.addEventListener('mouseenter', function () {
+        if (!canHover.matches) { return; }
+        clearTimeout(tOut); clearTimeout(tIn);
+        tIn = setTimeout(startPeek, 200);
+      });
+      navEl.addEventListener('mouseleave', function () {
+        clearTimeout(tIn); clearTimeout(tOut);
+        tOut = setTimeout(function () { if (!keyboardIn()) { endPeek(); } }, 120);
+      });
+      navEl.addEventListener('focusin', function (e) {
+        if (e.target.matches && e.target.matches(':focus-visible')) { clearTimeout(tOut); startPeek(); }
+      });
+      navEl.addEventListener('focusout', function (e) {
+        if (e.relatedTarget && navEl.contains(e.relatedTarget)) { return; }
+        if (!navEl.matches(':hover')) { endPeek(); }
+      });
+      navEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { endPeek(); } });
+      if (wide.addEventListener) { wide.addEventListener('change', function () { if (!wide.matches) { endPeek(); } }); }
+    }
+    ready = true;
+    save();
   }
 
   /* ---------- Comportamientos por atributos ---------- */
@@ -461,6 +602,16 @@
         var panel = document.getElementById(b.getAttribute('data-vf-tab'));
         if (panel) { panel.hidden = !on; }
       });
+      scrollIntoTrack(t); // 2.3.0: la elegida, a la vista en su línea
+      // 2.0.1: con pestañas fijas (.vf-tabs--sticky), la pantalla va a la parte elegida, bajo la cabecera y las pestañas.
+      if (group.classList.contains('vf-tabs--sticky')) { // 2.3.0: el grupo sigue siendo la caja .vf-tabs
+        var shown = document.getElementById(t.getAttribute('data-vf-tab'));
+        if (shown) {
+          group.parentNode.style.setProperty('--vf-tabs-h', group.offsetHeight + 'px');
+          var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          shown.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
       return;
     }
 
@@ -488,6 +639,8 @@
 
     // Confirmar antes de seguir un enlace o enviar un formulario: data-vf-confirm="¿Seguro?"
     t = e.target.closest('[data-vf-confirm]');
+    // Un interruptor o una casilla solo pregunta al encenderse (al hacer clic ya tiene el estado nuevo).
+    if (t && t.type === 'checkbox' && !t.checked) { t = null; }
     if (t && !t.vfConfirmed) {
       e.preventDefault();
       // 2.0.0 (K-4): data-vf-confirm-ok nombra el botón de aceptar; data-vf-confirm-danger lo pone en rojo.
@@ -641,6 +794,219 @@
   });
   window.vfKit.media = media;
 
+  // Texto con formato (rich_text): la caja que se escribe y el texto escondido que se guarda, con el formato de
+  // siempre: strong, em, ul/li y a, y saltos de línea. Lo pegado se limpia y solo se queda ese formato.
+  var rich = (function () {
+    var INLINE = { STRONG: 'strong', B: 'strong', EM: 'em', I: 'em' };
+    var SKIP = { SCRIPT: 1, STYLE: 1, TEMPLATE: 1, HEAD: 1, TITLE: 1, META: 1, LINK: 1, XML: 1 };
+    var CMD = { bold: 'bold', italic: 'italic', list: 'insertUnorderedList' };
+    function text(t) { return String(t).replace(/ /g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function safeUrl(url) { url = String(url || '').trim(); return /^(https?:|mailto:|tel:|\/|#)/i.test(url) ? url : ''; }
+    function attrUrl(url) { return url.replace(/&/g, '&amp;').replace(/"/g, '&quot;'); }
+
+    // De lo que hay en la caja (o de lo pegado) al texto que se guarda.
+    function serialize(root) {
+      var out = '';
+      function nl() { if (out !== '' && !/(\n|<\/ul>)$/.test(out)) { out += '\n'; } }
+      function inner(n) { var start = out.length; walkChildren(n); var s = out.slice(start); out = out.slice(0, start); return s; }
+      function walkChildren(n) { Array.prototype.forEach.call(n.childNodes, walk); }
+      function walk(n) {
+        if (n.nodeType === 3) { out += text(n.nodeValue); return; }
+        if (n.nodeType !== 1 || SKIP[n.nodeName]) { return; }
+        var tag = n.nodeName, s;
+        if (tag === 'BR') { out += '\n'; return; }
+        if (INLINE[tag]) {
+          s = inner(n);
+          out += s.replace(/\s/g, '') === '' ? s : '<' + INLINE[tag] + '>' + s + '</' + INLINE[tag] + '>';
+          return;
+        }
+        if (tag === 'A') {
+          var href = safeUrl(n.getAttribute('href'));
+          s = inner(n);
+          out += href && s !== '' ? '<a href="' + attrUrl(href) + '">' + s + '</a>' : s;
+          return;
+        }
+        if (tag === 'UL' || tag === 'OL') {
+          var items = [];
+          Array.prototype.forEach.call(n.childNodes, function (c) {
+            var item = c.nodeName === 'LI' ? inner(c) : (c.nodeType === 3 ? text(c.nodeValue) : '');
+            item = item.replace(/^\n+|\n+$/g, '');
+            if (item.replace(/\s/g, '') !== '') { items.push('<li>' + item + '</li>'); }
+          });
+          if (items.length) { nl(); out += '<ul>' + items.join('') + '</ul>'; }
+          return;
+        }
+        if (tag === 'LI' || /^(DIV|P|H[1-6]|BLOCKQUOTE|PRE|TR|TABLE|SECTION|ARTICLE|HEADER|FOOTER)$/.test(tag)) {
+          nl(); walkChildren(n); nl();
+          return;
+        }
+        walkChildren(n);
+      }
+      walkChildren(root);
+      return out.replace(/\n+$/, '');
+    }
+
+    // Del texto guardado a lo que enseña la caja: solo pasa ese formato.
+    function toHtml(stored) {
+      var tpl = document.createElement('template');
+      tpl.innerHTML = String(stored || '').replace(/\r\n?/g, '\n').replace(/\n/g, '<br>');
+      function clean(n) {
+        if (n.nodeType === 3) { return document.createTextNode(n.nodeValue); }
+        if (n.nodeType !== 1 || SKIP[n.nodeName]) { return null; }
+        var tag = n.nodeName, node;
+        if (tag === 'BR') { return document.createElement('br'); }
+        if (INLINE[tag]) { node = document.createElement(INLINE[tag]); }
+        else if (tag === 'A' && safeUrl(n.getAttribute('href'))) { node = document.createElement('a'); node.setAttribute('href', safeUrl(n.getAttribute('href'))); }
+        else if (tag === 'UL' || tag === 'OL') {
+          node = document.createElement('ul');
+          Array.prototype.forEach.call(n.childNodes, function (c) { if (c.nodeName === 'LI') { node.appendChild(clean(c)); } });
+          return node;
+        }
+        else if (tag === 'LI') { node = document.createElement('li'); }
+        else { node = document.createDocumentFragment(); }
+        Array.prototype.forEach.call(n.childNodes, function (c) { var k = clean(c); if (k) { node.appendChild(k); } });
+        if (tag === 'LI' && node.lastChild && node.lastChild.nodeName === 'BR') { node.removeChild(node.lastChild); }
+        return node;
+      }
+      var frag = document.createDocumentFragment();
+      Array.prototype.forEach.call(tpl.content.childNodes, function (c) { var k = clean(c); if (k) { frag.appendChild(k); } });
+      return frag;
+    }
+    function htmlString(stored) { var d = document.createElement('div'); d.appendChild(toHtml(stored)); return d.innerHTML; }
+
+    function parts(wrap) { return { box: wrap.querySelector('[data-vf-rich-box]'), source: wrap.querySelector('[data-vf-rich-source]') }; }
+    function render(wrap) {
+      var p = parts(wrap);
+      if (!p.box || !p.source) { return; }
+      p.box.innerHTML = '';
+      p.box.appendChild(toHtml(p.source.value));
+    }
+    function setup(wrap) {
+      var p = parts(wrap);
+      if (!p.box || wrap.hasAttribute('data-vf-rich-ready')) { return; }
+      wrap.setAttribute('data-vf-rich-ready', '');
+      p.box.setAttribute('contenteditable', 'true');
+      p.box.setAttribute('aria-multiline', 'true');
+      render(wrap);
+    }
+    function sync(wrap) {
+      var p = parts(wrap);
+      p.source.value = serialize(p.box);
+      if (p.box.textContent === '' && !p.box.querySelector('li')) { p.box.innerHTML = ''; } // vacía: se ve el texto de ayuda
+      p.source.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    function state(wrap) {
+      wrap.querySelectorAll('[data-vf-rich-cmd][aria-pressed]').forEach(function (b) {
+        var on = false;
+        try { on = document.queryCommandState(CMD[b.getAttribute('data-vf-rich-cmd')]); } catch (e) { on = false; }
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    // El cursor dentro de la caja: si no lo está, al final.
+    function caret(box) {
+      var sel = window.getSelection();
+      if (sel.rangeCount && box.contains(sel.getRangeAt(0).commonAncestorContainer)) { return sel.getRangeAt(0).cloneRange(); }
+      box.focus();
+      var r = document.createRange();
+      r.selectNodeContents(box);
+      r.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(r);
+      return r.cloneRange();
+    }
+    function restore(box, range) {
+      box.focus();
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    function link(wrap) {
+      var box = parts(wrap).box;
+      var range = caret(box);
+      var chosen = range.toString();
+      var title = wrap.getAttribute('data-vf-rich-link-title') || 'Link';
+      var input = el('input', 'vf-input vf-w-full');
+      input.type = 'url';
+      input.value = 'https://';
+      input.setAttribute('aria-label', title);
+      modal.open({
+        title: title,
+        content: input,
+        buttons: [
+          { label: labels.cancel },
+          { label: labels.ok, primary: true, onClick: function () {
+            var url = safeUrl(input.value);
+            if (!url || url === 'https://') { input.focus(); return false; }
+            // Al cerrarse la ventana el foco vuelve; el enlace se escribe después.
+            setTimeout(function () {
+              restore(box, range);
+              if (chosen !== '') { document.execCommand('createLink', false, url); }
+              else { document.execCommand('insertHTML', false, '<a href="' + attrUrl(url) + '">' + text(url) + '</a>'); }
+              sync(wrap);
+            }, 0);
+          } }
+        ]
+      });
+      setTimeout(function () { input.focus(); input.select(); }, 0);
+    }
+
+    document.addEventListener('mousedown', function (e) {
+      if (e.target.closest && e.target.closest('[data-vf-rich-cmd]')) { e.preventDefault(); } // la selección no se pierde
+    });
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-vf-rich-cmd]');
+      var wrap = btn && btn.closest('[data-vf-rich]');
+      if (!wrap) { return; }
+      e.preventDefault();
+      setup(wrap);
+      var cmd = btn.getAttribute('data-vf-rich-cmd');
+      if (cmd === 'link') { link(wrap); return; }
+      caret(parts(wrap).box);
+      document.execCommand(CMD[cmd], false, null);
+      sync(wrap);
+      state(wrap);
+    });
+    document.addEventListener('input', function (e) {
+      var wrap = e.target.closest && e.target.matches('[data-vf-rich-box]') ? e.target.closest('[data-vf-rich]') : null;
+      if (wrap) { sync(wrap); }
+    });
+    document.addEventListener('paste', function (e) {
+      var box = e.target.closest && e.target.closest('[data-vf-rich-box]');
+      if (!box || !e.clipboardData) { return; }
+      e.preventDefault();
+      var html = e.clipboardData.getData('text/html');
+      var stored;
+      if (html) {
+        var tpl = document.createElement('template');
+        tpl.innerHTML = html;
+        stored = serialize(tpl.content);
+      } else {
+        stored = text(e.clipboardData.getData('text/plain'));
+      }
+      document.execCommand('insertHTML', false, htmlString(stored));
+      sync(box.closest('[data-vf-rich]'));
+    });
+    // Otro script cambia el texto escondido: lanza «change» (o llama a vfKit.rich.set) y la caja se vuelve a pintar.
+    document.addEventListener('change', function (e) {
+      var wrap = e.target.matches && e.target.matches('[data-vf-rich-source]') ? e.target.closest('[data-vf-rich]') : null;
+      if (wrap) { render(wrap); }
+    });
+    document.addEventListener('selectionchange', function () {
+      var sel = window.getSelection();
+      var node = sel.rangeCount ? sel.getRangeAt(0).commonAncestorContainer : null;
+      var box = node && (node.nodeType === 1 ? node : node.parentElement);
+      var wrap = box && box.closest('[data-vf-rich]');
+      if (wrap) { state(wrap); }
+    });
+
+    return {
+      setup: setup,
+      serialize: serialize,
+      set: function (source, value) { source.value = value; render(source.closest('[data-vf-rich]')); source.dispatchEvent(new Event('input', { bubbles: true })); }
+    };
+  })();
+  window.vfKit.rich = rich;
+
   // Barra de guardar: aparece cuando el formulario cambia. <form data-vf-savebar> … <div class="vf-savebar" hidden>
   function initSavebar(form) {
     var bar = form.querySelector('.vf-savebar');
@@ -687,9 +1053,11 @@
   function mount(root) {
     if (!root || !root.querySelectorAll) { return; }
     root.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
+    root.querySelectorAll('[data-vf-rich]').forEach(rich.setup);
     root.querySelectorAll('.vf-table').forEach(fitTable); // 2.1.0 (cr)
     root.querySelectorAll('.vf-stats').forEach(fitStats); // 2.1.0 (M5)
     root.querySelectorAll('form[data-vf-autosubmit]').forEach(function (f) { f.classList.add('is-autosubmit'); }); // 2.1.0 (C9)
+    root.querySelectorAll('.vf-tabs, .vf-app__pills, .vf-scroll').forEach(initScroll); // 2.3.0
   }
 
   // 2.1.0 (cr): una tabla que no cabe a lo ancho pasa a fichas (clase is-cards), como por debajo de 782 px.
@@ -740,12 +1108,113 @@
     } else { window.addEventListener('resize', fit); }
   }
 
+  /* ---------- 2.3.0 (A161): una línea que se desliza ---------- */
+  var CHEVRON = {
+    previous: '<path d="m15 18-6-6 6-6"/>',
+    next: '<path d="m9 18 6-6-6-6"/>'
+  };
+  function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // La pieza abierta (o la que se elige), a la vista dentro de su línea, sin mover la página.
+  function scrollIntoTrack(item) {
+    var track = item && item.closest ? item.closest('.vf-scroll__track') : null;
+    if (!track || track.scrollWidth <= track.clientWidth) { return; }
+    var left = item.offsetLeft, right = left + item.offsetWidth;
+    var arrow = (track.parentNode.querySelector('.vf-scroll__arrow') || { offsetWidth: 0 }).offsetWidth;
+    if (left < track.scrollLeft + arrow || right > track.scrollLeft + track.clientWidth - arrow) {
+      track.scrollTo({ left: Math.max(0, left - (track.clientWidth - item.offsetWidth) / 2), behavior: calm() ? 'auto' : 'smooth' });
+    }
+  }
+  // El marcado de antes (pestañas sin .vf-tabs__list, botones de la cabecera sin .vf-scroll__track) pasa al nuevo.
+  function upgradeScroll(box) {
+    if (box.querySelector(':scope > .vf-scroll__track')) { box.classList.add('vf-scroll'); return; }
+    var track = document.createElement('div');
+    track.className = (box.classList.contains('vf-tabs') ? 'vf-tabs__list ' : '') + 'vf-scroll__track';
+    if (box.getAttribute('role') === 'tablist') { track.setAttribute('role', 'tablist'); box.removeAttribute('role'); }
+    while (box.firstChild) { track.appendChild(box.firstChild); }
+    box.appendChild(track);
+    box.classList.add('vf-scroll');
+  }
+  function initScroll(box) {
+    if (!box || box.getAttribute('data-vf-scroll') === '1') { return; }
+    box.setAttribute('data-vf-scroll', '1');
+    upgradeScroll(box);
+    var track = box.querySelector(':scope > .vf-scroll__track');
+    var arrows = {};
+    ['previous', 'next'].forEach(function (dir) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf-scroll__arrow vf-scroll__arrow--' + (dir === 'previous' ? 'prev' : 'next');
+      b.setAttribute('aria-label', labels[dir]);
+      b.title = labels[dir];
+      b.hidden = true;
+      b.innerHTML = '<svg class="vf-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + CHEVRON[dir] + '</svg>';
+      b.addEventListener('click', function () {
+        track.scrollBy({ left: (dir === 'previous' ? -1 : 1) * Math.max(80, track.clientWidth * 0.7), behavior: calm() ? 'auto' : 'smooth' });
+      });
+      box.appendChild(b);
+      arrows[dir] = b;
+    });
+    function edges() {
+      var max = track.scrollWidth - track.clientWidth;
+      var start = max > 2 && track.scrollLeft > 2;
+      var end = max > 2 && track.scrollLeft < max - 2;
+      box.classList.toggle('is-more-start', start);
+      box.classList.toggle('is-more-end', end);
+      arrows.previous.hidden = !start;
+      arrows.next.hidden = !end;
+    }
+    track.addEventListener('scroll', edges, { passive: true });
+    // La rueda del ratón (arriba y abajo) desliza la línea mientras quede por ver; después, baja la página.
+    track.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) { return; }
+      var max = track.scrollWidth - track.clientWidth;
+      if (max <= 2) { return; }
+      if ((e.deltaY < 0 && track.scrollLeft <= 0) || (e.deltaY > 0 && track.scrollLeft >= max - 1)) { return; }
+      e.preventDefault();
+      track.scrollLeft += e.deltaY;
+    }, { passive: false });
+    function fit() {
+      edges();
+      scrollIntoTrack(track.querySelector('.is-active, [aria-current="page"]'));
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
+    if (window.ResizeObserver) { new ResizeObserver(edges).observe(track); } else { window.addEventListener('resize', edges); }
+  }
+
+  /* ---------- 2.3.0 (A165): menú desplegable de páginas ---------- */
+  function pagesOpen(box, open) {
+    var btn = box.querySelector('.vf-pages__btn');
+    var menu = box.querySelector('.vf-pages__menu');
+    if (!btn || !menu) { return; }
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { var cur = menu.querySelector('.is-active') || menu.querySelector('a, button'); if (cur) { cur.focus(); } }
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.vf-pages__btn');
+    document.querySelectorAll('.vf-pages').forEach(function (box) {
+      if (btn && box.contains(btn)) { pagesOpen(box, box.querySelector('.vf-pages__menu').hidden); return; }
+      if (!box.querySelector('.vf-pages__menu').hidden && (!box.contains(e.target) || e.target.closest('.vf-pages__item'))) { pagesOpen(box, false); }
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') { return; }
+    document.querySelectorAll('.vf-pages').forEach(function (box) {
+      var menu = box.querySelector('.vf-pages__menu');
+      if (menu && !menu.hidden) { pagesOpen(box, false); box.querySelector('.vf-pages__btn').focus(); }
+    });
+  });
+
   function init() {
     theme.refresh();
     applyConditions();
     openFoldFromHash();
+    document.querySelectorAll('.vf-kit .vf-tabs, .vf-kit .vf-app__pills, .vf-kit .vf-scroll').forEach(initScroll); // 2.3.0: antes que la cabecera, que mide las secciones
     document.querySelectorAll('.vf-app').forEach(initShell);
+    document.querySelectorAll('.vf-app').forEach(initNavTree); // 2.4.0
     document.querySelectorAll('form[data-vf-savebar]').forEach(initSavebar);
+    document.querySelectorAll('[data-vf-rich]').forEach(rich.setup);
     document.querySelectorAll('.vf-kit .vf-table').forEach(fitTable);
     document.querySelectorAll('.vf-kit .vf-stats').forEach(fitStats);
     document.querySelectorAll('form[data-vf-autosubmit]').forEach(function (f) { f.classList.add('is-autosubmit'); }); // 2.1.0 (C9)

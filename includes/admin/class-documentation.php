@@ -31,7 +31,7 @@ final class WCCR_Documentation
 			return;
 		}
 
-		// One word, like the section buttons beside it (it takes their size in the header).
+		// One word, in the small size of the header.
 		\VF_Admin_Kit::button(
 			__('Documentation', 'woocommerce-cart-recovery'),
 			array(

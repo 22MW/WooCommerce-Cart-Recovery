@@ -425,6 +425,14 @@ msgstr "Cargando…"
 msgid "Details"
 msgstr "Detalles"
 
+#: includes/admin/class-admin-menu.php:104
+msgid "Previous"
+msgstr "Anterior"
+
+#: includes/admin/class-admin-menu.php:105
+msgid "Next"
+msgstr "Siguiente"
+
 #: includes/admin/class-admin-menu.php:127
 msgid ""
 "Tip: reminders are sent by WooCommerce scheduled actions, which by default "
@@ -1526,12 +1534,6 @@ msgstr "No quiero recibir más recordatorios"
 
 #~ msgid "Pages"
 #~ msgstr "Páginas"
-
-#~ msgid "Previous"
-#~ msgstr "Anterior"
-
-#~ msgid "Next"
-#~ msgstr "Siguiente"
 
 #~ msgid "Cart Recovery sections"
 #~ msgstr "Secciones de Recuperación de carritos"

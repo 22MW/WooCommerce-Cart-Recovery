@@ -410,6 +410,14 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
+#: includes/admin/class-admin-menu.php:104
+msgid "Previous"
+msgstr ""
+
+#: includes/admin/class-admin-menu.php:105
+msgid "Next"
+msgstr ""
+
 #: includes/admin/class-admin-menu.php:127
 msgid "Tip: reminders are sent by WooCommerce scheduled actions, which by default only run when someone visits the site. For exact timing, add a server cron every 5 minutes (e.g. \"wp action-scheduler run\") and set DISABLE_WP_CRON to true in wp-config.php."
 msgstr ""

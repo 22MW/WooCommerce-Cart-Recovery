@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 
 /**
  * Register the Cart Recovery screen and print its shell with the 22MW Admin Kit
- * (22mw-admin-kit/README.md): header with the sections as buttons, documentation in a side panel.
+ * (22mw-admin-kit/README.md): side menu folded to icons with the sections, documentation in a side panel.
  */
 final class WCCR_Admin_Menu
 {
@@ -11,10 +11,13 @@ final class WCCR_Admin_Menu
 	public const PAGE = 'wccr-cart-recovery';
 
 	/**
-	 * Minimum 22MW Admin Kit version the screens need (2.1.0: buttons in the header, cards grid and
-	 * facts()). If another plugin loaded an older copy first, its copy wins: see kit_ready().
+	 * Minimum 22MW Admin Kit version the screens need (the copy the plugin brings). If another plugin
+	 * loaded an older copy first, its copy wins: see kit_ready().
 	 */
-	public const KIT_MIN = '2.1.0';
+	public const KIT_MIN = '2.7.0';
+
+	/** Key the kit uses to remember in the browser if the side menu is pinned open. */
+	private const NAV_KEY = 'wccr-cart-recovery';
 
 	public function __construct(
 		private WCCR_Settings_Page $settings_page,
@@ -66,9 +69,14 @@ final class WCCR_Admin_Menu
 			return;
 		}
 
-		self::kit_ready();
+		$ready = self::kit_ready();
 		if (! class_exists('VF_Admin_Kit')) {
 			return;
+		}
+
+		if ($ready) {
+			// Menu icons the kit does not bring. The kit looks in the folder of every plugin, then in its own.
+			\VF_Admin_Kit::icons_dir(WCCR_PLUGIN_DIR . 'assets/icons');
 		}
 
 		\VF_Admin_Kit::setup(
@@ -93,6 +101,8 @@ final class WCCR_Admin_Menu
 					'apply'      => __('Apply', 'woocommerce-cart-recovery'),
 					'loading'    => __('Loading…', 'woocommerce-cart-recovery'),
 					'details'    => __('Details', 'woocommerce-cart-recovery'),
+					'previous'   => __('Previous', 'woocommerce-cart-recovery'),
+					'next'       => __('Next', 'woocommerce-cart-recovery'),
 				),
 			)
 		);
@@ -149,7 +159,8 @@ final class WCCR_Admin_Menu
 	}
 
 	/**
-	 * Render the Cart Recovery screen: kit header with the sections as buttons, then the section.
+	 * Render the Cart Recovery screen: kit header, side menu with the sections (folded to icons, it opens
+	 * with the mouse or the keyboard) and the section. With the plugin admin locked there is no menu.
 	 */
 	public function render_page(): void
 	{
@@ -169,8 +180,11 @@ final class WCCR_Admin_Menu
 				'state'        => $this->get_brand_state($open),
 				'version'      => 'v' . WCCR_VERSION,
 				// No logo_url: the kit shows the 22MW logo (day and night) with a link to 22mw.online.
-				'nav_style'    => 'header',
-				'nav'          => $this->get_nav($tab, $open),
+				'layout'       => $open ? '' : 'focus',
+				'nav'          => $open ? $this->get_nav($tab) : array(),
+				'nav_collapse' => true,
+				'nav_hover'    => true,
+				'nav_remember' => self::NAV_KEY,
 				'header_extra' => $ready ? static function () use ($documentation, $tab): void {
 					$documentation->render_button($tab);
 				} : null,
@@ -196,7 +210,7 @@ final class WCCR_Admin_Menu
 	}
 
 	/**
-	 * Footer links. Documentation goes to the public guide on 22mw.online; Support is the 22MW support
+	 * Links under the side menu. Documentation goes to the public guide on 22mw.online; Support is the 22MW support
 	 * desk, the same as AI Knowledge. Both open in a new tab.
 	 *
 	 * @return array<int, array<string, mixed>>
@@ -219,20 +233,17 @@ final class WCCR_Admin_Menu
 	}
 
 	/**
-	 * Header buttons: Carts, Settings and License; with the plugin admin locked, only License.
+	 * Side menu: Carts, Settings and License, each with its icon (the folded menu only shows icons).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function get_nav(string $tab, bool $open): array
+	private function get_nav(string $tab): array
 	{
-		$items = array();
-		if ($open) {
-			$items[] = array('label' => __('Carts', 'woocommerce-cart-recovery'), 'url' => $this->get_tab_url('carts'), 'active' => 'carts' === $tab);
-			$items[] = array('label' => __('Settings', 'woocommerce-cart-recovery'), 'url' => $this->get_tab_url('settings'), 'active' => 'settings' === $tab);
-		}
-		$items[] = array('label' => __('License', 'woocommerce-cart-recovery'), 'url' => $this->get_tab_url(WCCR_License_Page::TAB), 'active' => WCCR_License_Page::TAB === $tab);
-
-		return $items;
+		return array(
+			array('label' => __('Carts', 'woocommerce-cart-recovery'), 'icon' => 'shopping-cart', 'url' => $this->get_tab_url('carts'), 'active' => 'carts' === $tab),
+			array('label' => __('Settings', 'woocommerce-cart-recovery'), 'icon' => 'settings', 'url' => $this->get_tab_url('settings'), 'active' => 'settings' === $tab),
+			array('label' => __('License', 'woocommerce-cart-recovery'), 'icon' => 'key-round', 'url' => $this->get_tab_url(WCCR_License_Page::TAB), 'active' => WCCR_License_Page::TAB === $tab),
+		);
 	}
 
 	/**

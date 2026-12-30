@@ -1,0 +1,364 @@
+/*
+ * 22MW Design Kit 2.7.0 — parte front: la cuenta del cliente y las piezas públicas de una web o de un plugin.
+ * Guía: ../../README.md (punto 5 c) · Catálogo: ../../catalogo-front.html
+ *
+ * Es un extra del kit: solo lo carga quien lo pide. Va DESPUÉS de css/admin-kit.css y de css/app.css (de app.css salen
+ * vf-copy, vf-line, vf-steps y las tablas a tamaño de texto), en ese orden. Con PHP: VF_Admin_Kit::front() y
+ * VF_Front_Kit::enqueue(). Sin PHP: las tres hojas, js/admin-kit.js y front/js/front.js.
+ * Mismas reglas que admin-kit.css: todo cuelga de .vf-kit (o de .vf-vars, que da las variables sin escudo), solo
+ * variables --vf-*, ningún id en el HTML, ni !important, ni @layer, ni rem, ni bordes de 1 px; cada selector de las
+ * partes 2 y 3, también con su gemelo con el prefijo fijo (ver admin-kit.css). Lo vigila
+ * herramientas/banco-temas/comprobar-reglas.mjs.
+ * Las piezas salen de la web de verifacwoo.com (22mw-web 0.2.46) y se ven como en sus maquetas. Donde aquella web usa
+ * tamaños propios, la pieza usa las variables del kit y la web las fija.
+ *
+ * Qué trae:
+ *   1. Variables   título, entradilla y medidas de la cuenta (2.7.0: el objetivo táctil, --vf-tap, está en admin-kit.css).
+ *   2. Retoques    aviso con su botón, tarjetas igual de altas y campo de archivo.
+ *   3. Piezas      enlace de texto, migas, lista de enlaces, tarjeta blanca, caja de la cuenta con su menú y pasos.
+ * De noche: la marca y la pestaña abierta del menú de la cuenta y el paso de ahora conservan su color de día (están en
+ * la lista «Bloques de color, también de noche» de admin-kit.css).
+ */
+
+/* ==========================================================================
+   1. VARIABLES
+   ========================================================================== */
+.vf-kit,
+body.vf-kit-page,
+.vf-vars {
+  --vf-size-title: clamp(34px, 27px + 1.79vw, 52px);   /* título de la pantalla de la cuenta: de 34 a 52 px, según el ancho */
+  --vf-size-lead: var(--vf-size-md);       /* la frase de debajo del título */
+  --vf-measure: 760px;                     /* ancho máximo de un título con su frase */
+  --vf-acct-top: 0px;                      /* alto de lo que la web deja fijo arriba (su cabecera): el menú de la cuenta se queda debajo */
+  --vf-acct-nav-w: 280px;                  /* ancho del menú de la cuenta, cuando la caja va en dos columnas */
+  --vf-acct-pad: var(--vf-space-lg);       /* relleno de la caja de la cuenta; la web que ya la mete en un bloque suyo pone 0 */
+  /* --vf-acct-bg y --vf-acct-radius (2.6.0-rc.3): el fondo y el radio de la caja de la cuenta. Sin valor de serie:
+     salen de --vf-bg y --vf-radius-lg en la propia caja, como hasta la rc.2. Una marca o una web puede fijarlos. */
+  /* --vf-hover-bg y --vf-hover-ink: el fondo y el texto al pasar el ratón por una fila. Sin valor de serie: salen de
+     --vf-accent-soft y --vf-text en cada sitio (así valen también dentro de un bloque de color, de noche). Una marca
+     o una web puede fijarlos. */
+}
+
+/* ==========================================================================
+   2. RETOQUES DE PIEZAS QUE YA EXISTEN
+   ========================================================================== */
+
+/* --- Aviso con su botón: div.vf-note.vf-note--action > p + a.vf-button.vf-button--small -----------------------
+   El texto y, siempre a la derecha, su botón, en una fila. En pantallas estrechas el botón baja debajo del texto si
+   no cabe. El círculo del aviso se queda a la izquierda, fuera de la fila, para que el botón baje alineado con el
+   texto. No deja margen debajo: varios seguidos se separan solos, con un hueco pequeño. */
+.vf-note--action,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--action { position: relative; flex-wrap: nowrap; align-items: center; margin-bottom: 0; padding-block: var(--vf-space-xs); padding-left: calc(var(--vf-space-lg) + 22px + var(--vf-space-sm)); }
+.vf-note--action::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--action::before { position: absolute; top: 50%; left: var(--vf-space-lg); width: 22px; margin-top: -11px; }
+.vf-kit .vf-note--action > p,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--action > p { flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--vf-size-xs); }
+.vf-note--action > .vf-button,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--action > .vf-button { flex: none; }
+.vf-note--action + .vf-note--action,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--action + .vf-note--action { margin-top: var(--vf-space-sm); }
+@media (max-width: 599px) {
+  .vf-note--action,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--action { flex-wrap: wrap; align-items: flex-start; padding-block: var(--vf-space-md); }
+  .vf-note--action::before,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--action::before { top: var(--vf-space-md); margin-top: 0; }
+  .vf-kit .vf-note--action > p,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--action > p { flex: 0 1 auto; }
+}
+
+/* --- Tarjetas del kit (vf-cards: licencias, emisores) ----------------------------------------------------------
+   Las de una fila, igual de altas; el texto para copiar y los botones, abajo del todo. Por debajo de 600 px la
+   insignia baja a su línea, debajo del título, y el nombre tiene el ancho entero. */
+.vf-cards,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-cards { align-items: stretch; }
+.vf-cards__item > .vf-copy,
+.vf-cards__item > .vf-cards__actions,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-cards__item > .vf-copy,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-cards__item > .vf-cards__actions { margin-top: auto; }
+.vf-cards__item > .vf-copy ~ .vf-cards__actions,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-cards__item > .vf-copy ~ .vf-cards__actions { margin-top: 0; }
+@media (max-width: 599.98px) {
+  .vf-cards__main,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-cards__main { flex-direction: column; align-items: flex-start; gap: var(--vf-space-xs); }
+}
+
+/* --- Campo de archivo: input.vf-input[type="file"] ------------------------------------------------------------
+   El botón de elegir, con el aspecto de los botones del kit y no el gris del navegador. Solo el aspecto: el nombre
+   del archivo lo sigue pintando el navegador. */
+.vf-kit .vf-input[type="file"],
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-input[type="file"] { height: auto; padding: var(--vf-space-xs); font-size: var(--vf-size-xs); cursor: pointer; }
+.vf-kit .vf-input[type="file"]::file-selector-button,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-input[type="file"]::file-selector-button { min-height: var(--vf-tap); margin: 0 var(--vf-space-md) 0 0; padding: 0 var(--vf-space-md); border: 0; border-radius: var(--vf-radius-pill); background: var(--vf-accent-soft); color: var(--vf-primary); font-family: var(--vf-font-nav); font-size: var(--vf-size-xs); font-weight: 700; cursor: pointer; }
+.vf-kit .vf-input[type="file"]:hover::file-selector-button,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-input[type="file"]:hover::file-selector-button { background: var(--vf-hover-bg, var(--vf-accent-soft)); color: var(--vf-hover-ink, var(--vf-text)); }
+
+/* ==========================================================================
+   3. PIEZAS
+   ========================================================================== */
+
+/* --- Enlace de texto: a.vf-link o button.vf-link ---------------------------------------------------------------
+   Un enlace suelto con subrayado fino, o un botón con aspecto de enlace (abre algo en la misma página: «Cambiar»). */
+.vf-kit .vf-link,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--vf-tap); color: var(--vf-text); font-family: var(--vf-font-nav); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.vf-kit .vf-link:hover,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-link:hover { color: var(--vf-primary); text-decoration-color: var(--vf-accent); }
+.vf-kit button.vf-link,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit button.vf-link { margin: 0; padding: 0; border: 0; background: none; font-size: inherit; text-align: left; cursor: pointer; }
+.vf-kit .vf-link:focus-visible,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-link:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+
+/* --- Migas: ol.vf-crumbs[aria-label] > li > a | span[aria-current="page"] --------------------------------------
+   Dónde se está. La última, en gris y sin enlace. */
+.vf-kit .vf-crumbs,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--vf-space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--vf-size-xs); }
+.vf-kit .vf-crumbs > li,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-crumbs > li { display: inline-flex; align-items: center; gap: var(--vf-space-xs); margin: 0; padding: 0; }
+.vf-kit .vf-crumbs > li + li::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-crumbs > li + li::before { content: "/"; color: var(--vf-text-muted); }
+.vf-kit .vf-crumbs a,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-crumbs a { color: var(--vf-text); }
+.vf-kit .vf-crumbs [aria-current],
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-crumbs [aria-current] { color: var(--vf-text-muted); }
+
+/* --- Lista de enlaces: div.vf-links > a (svg.vf-glyph + span + span.vf-links__count | span.vf-badge) -----------
+   Filas con icono que se pintan al pasar el ratón; a la derecha, un dato o una insignia. */
+.vf-links,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-links { display: grid; gap: 2px; align-self: stretch; }
+.vf-kit .vf-links a,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-links a { display: flex; align-items: center; gap: var(--vf-space-sm); min-height: var(--vf-tap); padding: 6px var(--vf-space-sm); border-radius: var(--vf-radius-md); color: var(--vf-text); font-family: var(--vf-font-nav); text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
+.vf-kit .vf-links a:hover,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-links a:hover { background: var(--vf-hover-bg, var(--vf-accent-soft)); color: var(--vf-hover-ink, var(--vf-text)); }
+.vf-kit .vf-links a:focus-visible,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-links a:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+.vf-links a > svg,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-links a > svg { color: var(--vf-primary); }
+.vf-links .vf-badge,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-links .vf-badge { margin-left: auto; }
+.vf-kit .vf-links__count,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-links__count { margin-left: auto; font-size: var(--vf-size-xs); color: var(--vf-text-muted); }
+
+/* --- Tarjeta blanca: div.vf-tile(.vf-tile--lg) > [div.vf-tile__head >] h2.vf-tile__title (+ insignia) + … -------
+   Una caja blanca neutra para un bloque de la cuenta (resumen, licencia, datos). Dentro, los campos van en gris. */
+.vf-tile,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--vf-space-md); min-width: 0; padding: calc(var(--vf-space-md) * 2); border-radius: var(--vf-radius-lg); background: var(--vf-surface); color: var(--vf-text); --vf-field-bg: var(--vf-bg); --vf-under-bg: var(--vf-surface); }
+.vf-tile--lg,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-tile--lg { padding: clamp(calc(var(--vf-space-md) * 2), 3vw, calc(var(--vf-space-lg) * 2)); gap: var(--vf-space-lg); }
+.vf-tile__head,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-tile__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs) var(--vf-space-sm); }
+.vf-kit .vf-tile__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-tile__title { margin: 0; padding: 0; font-family: var(--vf-font-display); font-size: var(--vf-size-lg); font-weight: 500; line-height: 1.2; color: var(--vf-primary); }
+.vf-kit .vf-tile__text,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-tile__text { margin: 0; font-size: var(--vf-size-sm); color: var(--vf-text); }
+.vf-tile > .vf-totals,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-tile > .vf-totals { align-self: flex-end; }
+
+/* --- Caja de la cuenta -------------------------------------------------------------------------------------------
+   div.vf-acct (con .vf-kit o con .vf-vars) > nav.vf-acct__nav[data-vf-acct] + div.vf-acct__main
+   nav > [button.vf-app__theme.vf-acct__theme] + details.vf-acct__box[open] > summary.vf-acct__toggle («Tu cuenta») +
+         div.vf-acct__in > div.vf-acct__brand (svg | img.vf-acct__mark + span.vf-acct__who > b.vf-acct__name +
+         span.vf-acct__mail) · div.vf-acct__group > p.vf-acct__label + ul.vf-acct__list > li >
+         a.vf-acct__link[aria-current="page"] (svg.vf-glyph + nombre)
+   main > ol.vf-crumbs + div.vf-acct__head(.vf-acct__head--row) > h1 | h2.vf-acct__title (> span.vf-acct__strong) +
+         p.vf-acct__lead · h2 | h3.vf-acct__subtitle · el contenido
+   Dos columnas cuando la caja mide por dentro 960 px o más: el menú, fijo al lado, y el contenido. Por debajo, el
+   menú es un desplegable arriba («Tu cuenta», con + y −). El script (data-vf-acct, front.js) lo deja abierto en dos
+   columnas y plegado en una; sin script, abierto. Sin movimiento. La caja pinta su fondo: de noche se oscurece ella,
+   no la página.
+   2.6.0-rc.3: manda el ancho de la CAJA, no el de la ventana (hasta la rc.2, la ventana desde 1100 px: con una barra
+   lateral del tema la caja medía 740 px y el contenido quedaba estrecho). La caja es un contenedor (@container
+   vf-acct) y su rejilla tiene siempre dos pistas: la del menú, que mide lo que mida él, y la del contenido. En una
+   columna todo ocupa las dos pistas (la del menú se queda en 0); en dos, el menú toma su ancho (--vf-acct-nav-w) y
+   su pista. Un contenedor no toma su ancho de lo que lleva dentro: por eso la caja mide el 100 % de donde está.
+   El menú va siempre dentro de la caja: suelto, se queda como desplegable. */
+/* Escudo de la caja. Con .vf-vars, la caja y su columna no son una zona del kit (dentro cabe HTML de fuera) y el
+   escudo de admin-kit.css no las cubre. Estas dos reglas se lo dan a esos dos elementos, y solo a ellos: lo de dentro
+   que no es del kit sigue siendo del tema. Como allí: solo fuera del admin y con el peso del prefijo nada más
+   (`:where()` no suma), así que las reglas de la pieza les ganan. La letra de la caja es la del kit: la hereda lo
+   de dentro. */
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) :where(.vf-acct, .vf-acct__main) {
+  display: revert; position: revert; inset: revert; float: revert; clear: revert; box-sizing: revert;
+  width: revert; height: revert; min-width: revert; min-height: revert; max-width: revert; max-height: revert;
+  margin: revert; padding: revert; border: revert; border-radius: revert; background: revert; box-shadow: revert;
+  outline: revert; outline-offset: revert; opacity: revert; filter: revert; transform: revert; overflow: revert;
+  color: revert; font: revert; letter-spacing: revert; word-spacing: revert; text-transform: revert; text-align: revert;
+  text-indent: revert; text-shadow: revert; white-space: revert; vertical-align: revert; text-decoration: revert;
+  text-decoration-thickness: revert; text-underline-offset: revert; list-style: revert; cursor: revert;
+  appearance: revert; accent-color: revert; transition: revert; border-collapse: revert; border-spacing: revert;
+  table-layout: revert;
+}
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) :where(.vf-acct) {
+  font-style: normal; font-variant: normal; text-transform: none; word-spacing: normal; text-indent: 0;
+  text-shadow: none; text-align: start; white-space: normal; cursor: auto; list-style: disc outside;
+  border-collapse: separate; border-spacing: 0; accent-color: auto; text-underline-offset: auto;
+}
+.vf-acct,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct { container: vf-acct / inline-size; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--vf-space-lg); width: 100%; padding: var(--vf-acct-pad); border-radius: var(--vf-acct-radius, var(--vf-radius-lg)); background: var(--vf-acct-bg, var(--vf-bg)); color: var(--vf-text); font-family: var(--vf-font-body); font-size: var(--vf-size-sm); font-weight: 400; line-height: 1.5; letter-spacing: normal; --vf-field-bg: var(--vf-surface); --vf-under-bg: var(--vf-bg); }
+.vf-acct > *,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct > * { grid-column: 1 / -1; }
+.vf-acct__nav,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__nav { position: relative; min-width: 0; border-radius: var(--vf-radius-lg); background: var(--vf-surface); --vf-field-bg: var(--vf-bg); --vf-under-bg: var(--vf-surface); }
+.vf-acct__main,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--vf-space-lg); min-width: 0; }
+.vf-acct__main > *,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__main > * { max-width: 100%; }
+/* Una zona del kit dentro del contenido (la de un plugin, con embed_start()) sigue el color del bloque en el que
+   está: sobre el gris de la caja, sus tarjetas y sus campos van en blanco; dentro de una tarjeta blanca, en gris. */
+.vf-acct__main .vf-kit,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__main .vf-kit { --vf-field-bg: inherit; --vf-under-bg: inherit; }
+/* «Tu cuenta»: el título del desplegable, con su + (dos líneas finas: la vertical gira y queda el −). */
+.vf-kit .vf-acct__toggle,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__toggle { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--vf-space-sm); min-height: var(--vf-tap); padding: var(--vf-space-sm) var(--vf-space-md); border-radius: var(--vf-radius-lg); font-family: var(--vf-font-nav); font-weight: 700; color: var(--vf-text); list-style: none; cursor: pointer; }
+.vf-acct__toggle::-webkit-details-marker,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__toggle::-webkit-details-marker { display: none; }
+.vf-acct__toggle::before,
+.vf-acct__toggle::after,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__toggle::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__toggle::after { content: ""; flex: none; width: 17px; height: 17px; transition: transform 0.3s cubic-bezier(0.77, 0, 0.175, 1); }
+.vf-acct__toggle::after,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__toggle::after { background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
+.vf-acct__toggle::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__toggle::before { position: absolute; top: 0; bottom: 0; right: var(--vf-space-md); margin-block: auto; background: linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat; }
+.vf-acct__box[open] > .vf-acct__toggle::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__box[open] > .vf-acct__toggle::before { transform: rotate(90deg); }
+.vf-acct__box[open] > .vf-acct__toggle::after,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__box[open] > .vf-acct__toggle::after { transform: rotate(180deg); }
+.vf-kit .vf-acct__toggle:focus-visible,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__toggle:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+.vf-acct__in,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__in { display: grid; gap: var(--vf-space-md); padding: var(--vf-space-sm) var(--vf-space-sm) var(--vf-space-md); }
+.vf-acct__brand,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__brand { display: flex; align-items: center; gap: var(--vf-space-xs); min-width: 0; padding: var(--vf-space-sm); border-radius: var(--vf-radius-md); background: var(--vf-accent-soft); }
+.vf-acct__mark,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__mark { flex: none; width: 30px; height: 40px; object-fit: contain; color: var(--vf-primary); }
+/* 2.6.0-rc.3: un correo o un nombre largos se leen enteros: parten la línea (por donde haga falta si no hay espacios)
+   dentro de la marca, sin salirse ni meterse bajo el botón de día y noche. Hasta la rc.2 el correo se cortaba con
+   puntos suspensivos y un nombre con una palabra muy larga ensanchaba la marca. Uno corto queda igual. */
+.vf-acct__who,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__who { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.vf-kit .vf-acct__name,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__name { font-family: var(--vf-font-nav); font-size: var(--vf-size-sm); font-weight: 700; line-height: 1.3; color: var(--vf-text); overflow-wrap: anywhere; }
+.vf-kit .vf-acct__mail,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__mail { font-size: var(--vf-size-xs); line-height: 1.4; color: var(--vf-text-muted); overflow-wrap: anywhere; }
+.vf-acct__group,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__group { display: grid; gap: var(--vf-space-xs); }
+.vf-kit .vf-acct__label,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__label { margin: 0; padding: 0 var(--vf-space-sm); font-family: var(--vf-font-nav); font-size: var(--vf-size-xs); font-weight: 700; color: var(--vf-text-muted); }
+.vf-kit .vf-acct__list,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.vf-kit .vf-acct__list > li,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__list > li { margin: 0; padding: 0; }
+.vf-kit .vf-acct__link,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__link { display: flex; align-items: center; gap: var(--vf-space-sm); min-height: var(--vf-tap); padding: 0 var(--vf-space-sm); border-radius: var(--vf-radius-md); color: var(--vf-text); font-family: var(--vf-font-nav); font-size: var(--vf-size-sm); font-weight: 600; line-height: 1.2; text-decoration: none; }
+.vf-kit .vf-acct__link:hover,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__link:hover { background: var(--vf-hover-bg, var(--vf-accent-soft)); color: var(--vf-hover-ink, var(--vf-text)); }
+.vf-kit .vf-acct__link[aria-current],
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__link[aria-current] { background: var(--vf-accent-soft); color: var(--vf-text); }
+.vf-kit .vf-acct__link:focus-visible,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__link:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+/* El botón de día y noche (el del kit, .vf-app__theme) dentro del menú: arriba a la derecha de la caja, sobre la
+   marca; en una columna, junto a «Tu cuenta», siempre a la vista. Solo sale si quien monta el menú lo pide. */
+.vf-kit .vf-acct__theme,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__theme { position: absolute; z-index: 1; top: 4px; right: calc(var(--vf-space-md) * 2 + 17px); }
+/* Título de la pantalla, su frase y el título de un apartado. */
+.vf-acct .vf-acct__head,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct .vf-acct__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--vf-space-md); max-width: var(--vf-measure); margin: 0 0 calc(var(--vf-space-lg) * 2); }
+.vf-acct__head > .vf-badge,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__head > .vf-badge { justify-self: start; }
+:not(.vf-acct__main) > .vf-crumbs + .vf-acct__head,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) :not(.vf-acct__main) > .vf-crumbs + .vf-acct__head { margin-top: var(--vf-space-lg); }
+.vf-acct .vf-acct__head--row,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct .vf-acct__head--row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--vf-space-md) calc(var(--vf-space-md) * 2); max-width: none; margin-bottom: calc(var(--vf-space-md) * 2); }
+.vf-acct__head--row > :first-child,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__head--row > :first-child { display: grid; gap: var(--vf-space-sm); justify-items: start; max-width: var(--vf-measure); }
+.vf-kit .vf-acct__title,
+.vf-kit .vf-acct__subtitle,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__subtitle { margin: 0; padding: 0; font-family: var(--vf-font-body); font-size: var(--vf-size-title); font-weight: 400; line-height: 1.08; letter-spacing: -0.01em; color: var(--vf-primary); text-wrap: balance; }
+.vf-kit .vf-acct__subtitle,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__subtitle { font-size: var(--vf-size-lg); line-height: 1.2; }
+/* En una zona del kit (embed_start()), donde las piezas van una debajo de otra sin hueco propio, el título de un apartado deja el suyo. */
+.vf-kit.vf-embed > .vf-acct__subtitle,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit.vf-embed > .vf-acct__subtitle { margin-bottom: var(--vf-space-sm); }
+.vf-kit.vf-embed > * + .vf-acct__subtitle,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit.vf-embed > * + .vf-acct__subtitle { margin-top: var(--vf-space-lg); }
+.vf-kit .vf-acct__strong,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__strong { font-weight: 700; }
+.vf-kit .vf-acct__lead,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__lead { margin: 0; font-size: var(--vf-size-lead); line-height: 1.45; color: var(--vf-text); }
+@container vf-acct (min-width: 960px) {
+  .vf-acct > .vf-acct__nav,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct > .vf-acct__nav { grid-column: 1; width: var(--vf-acct-nav-w); position: sticky; top: calc(var(--vf-acct-top) + var(--vf-space-lg)); }
+  .vf-acct > .vf-acct__main,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct > .vf-acct__main { grid-column: 2; }
+  .vf-kit .vf-acct__toggle,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__toggle { display: none; }
+  .vf-kit .vf-acct__theme,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-acct__theme { top: calc(var(--vf-space-sm) * 2 + 12px); right: calc(var(--vf-space-sm) * 2); }
+  .vf-acct__nav:has(.vf-acct__theme) .vf-acct__brand,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-acct__nav:has(.vf-acct__theme) .vf-acct__brand { padding-right: calc(var(--vf-space-sm) * 2 + 36px); }
+}
+
+/* --- Pasos que se pliegan (la ficha del emisor) ---------------------------------------------------------------
+   ol.vf-stepper > li.vf-stepper__step(.is-done | .is-now | .is-todo) > details.vf-stepper__box (open en el de ahora;
+   con el mismo name, al abrir uno se cierra el otro) > summary.vf-stepper__head (span.vf-steps__n, de la capa
+   aplicación, con el número o svg.vf-glyph.vf-stepper__check + span.vf-stepper__title + span.vf-badge) +
+   div.vf-stepper__body. Los hechos, plegados; el de ahora, abierto y en lila; el que falta, en gris. Sin movimiento.
+   La flecha es una línea de 1 px en ángulo, sin bordes: dos fondos de 1 px, en el lado derecho y en el de abajo
+   (2.6.0-rc.3; hasta la rc.2 era un recorte, que el navegador pinta un 30 % más claro que la línea aprobada).
+   Los pasos con número (vf-steps) de dentro de un paso hecho o de uno que falta llevan el número en claro, como el de
+   su cabecera (2.6.0-rc.3). */
+.vf-kit .vf-stepper,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper { display: grid; gap: var(--vf-space-sm); margin: 0; padding: 0; list-style: none; }
+.vf-kit .vf-stepper__step,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__step { margin: 0; padding: 0; border-radius: var(--vf-radius-lg); background: var(--vf-surface); --vf-field-bg: var(--vf-bg); --vf-under-bg: var(--vf-surface); }
+.vf-kit .vf-stepper__step.is-now,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__step.is-now { background: var(--vf-accent-soft); --vf-field-bg: var(--vf-surface); --vf-under-bg: var(--vf-accent-soft); }
+.vf-kit .vf-stepper__head,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--vf-space-xs) var(--vf-space-md); min-height: var(--vf-tap); padding: 12px var(--vf-space-md); border-radius: var(--vf-radius-lg); list-style: none; cursor: pointer; }
+.vf-stepper__head::-webkit-details-marker,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__head::-webkit-details-marker { display: none; }
+.vf-stepper__head::after,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__head::after { content: ""; box-sizing: border-box; grid-column: -2 / -1; width: 9px; height: 9px; margin-left: var(--vf-space-xs); background: linear-gradient(currentColor, currentColor) right / 1px 100% no-repeat, linear-gradient(currentColor, currentColor) bottom / 100% 1px no-repeat; transform: rotate(45deg); }
+.vf-stepper__box[open] > .vf-stepper__head::after,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__box[open] > .vf-stepper__head::after { transform: rotate(-135deg); }
+.vf-kit .vf-stepper__head:hover,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__head:hover { background: var(--vf-hover-bg, var(--vf-accent-soft)); }
+.vf-kit .vf-stepper__head:focus-visible,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__head:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; box-shadow: none; }
+.vf-kit .vf-stepper__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__title { min-width: 0; font-family: var(--vf-font-nav); font-size: var(--vf-size-md); font-weight: 700; line-height: 1.3; color: var(--vf-text); }
+.vf-stepper__step.is-done .vf-stepper__head .vf-steps__n,
+.vf-stepper__step.is-done .vf-stepper__body .vf-steps__n,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__step.is-done .vf-stepper__head .vf-steps__n,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__step.is-done .vf-stepper__body .vf-steps__n { background: var(--vf-field-bg); color: var(--vf-primary); }
+.vf-stepper__step.is-todo .vf-stepper__head .vf-steps__n,
+.vf-stepper__step.is-todo .vf-stepper__body .vf-steps__n,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__step.is-todo .vf-stepper__head .vf-steps__n,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__step.is-todo .vf-stepper__body .vf-steps__n { background: var(--vf-field-bg); color: var(--vf-text-muted); }
+.vf-kit .vf-stepper__step.is-todo .vf-stepper__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__step.is-todo .vf-stepper__title { color: var(--vf-text-muted); }
+.vf-kit .vf-stepper__check,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__check { width: 22px; height: 22px; }
+.vf-stepper__body,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__body { display: grid; gap: var(--vf-space-md); justify-items: start; padding: 0 var(--vf-space-md) var(--vf-space-lg) calc(var(--vf-steps-n) + var(--vf-space-md) * 2); }
+.vf-kit .vf-stepper__body > :is(.vf-copy, .vf-steps, .vf-note, .vf-cards, .vf-cols, form),
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__body > :is(.vf-copy, .vf-steps, .vf-note, .vf-cards, .vf-cols, form) { justify-self: stretch; margin: 0; }
+.vf-kit .vf-stepper__body > p,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__body > p { margin: 0; }
+.vf-stepper__body .vf-steps__item > div,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__body .vf-steps__item > div { flex: 1 1 auto; min-width: 0; }
+.vf-kit .vf-stepper__body .vf-input[type="file"],
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__body .vf-input[type="file"] { width: 100%; max-width: 100%; }
+/* En el móvil, la insignia baja bajo el título (no bajo el número) y la flecha se queda a la derecha. */
+@media (max-width: 599px) {
+  .vf-stepper__body,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__body { padding-left: var(--vf-space-md); }
+  .vf-kit .vf-stepper__head,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stepper__head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .vf-stepper__head:has(> .vf-badge) > .vf-steps__n,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__head:has(> .vf-badge) > .vf-steps__n { grid-row: 1 / span 2; }
+  .vf-stepper__head > .vf-badge,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__head > .vf-badge { grid-column: 2; grid-row: 2; justify-self: start; }
+  .vf-stepper__head:has(> .vf-badge)::after,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stepper__head:has(> .vf-badge)::after { grid-row: 1 / span 2; }
+}

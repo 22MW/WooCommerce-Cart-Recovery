@@ -1091,6 +1091,7 @@ final class WCCR_Exclusion_Service
 
 const WCCR_PLUGIN_URL = 'https://example.test/plugin/';
 const WCCR_VERSION    = '0.0.0-test';
+define('WCCR_PLUGIN_DIR', dirname(__DIR__, 2) . '/');
 
 function is_checkout(): bool
 {
@@ -1228,4 +1229,21 @@ final class WCCR_Test_Json_Exit extends Exception
 	{
 		parent::__construct('json');
 	}
+}
+
+function wp_date(string $format): string
+{
+	return gmdate($format);
+}
+
+function determine_locale(): string
+{
+	return 'en_US';
+}
+
+function settings_errors(string $setting = ''): void {}
+
+function has_action(string $hook, $callback = false): bool
+{
+	return false;
 }

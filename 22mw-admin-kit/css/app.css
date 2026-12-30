@@ -1,0 +1,212 @@
+/*
+ * 22MW Design Kit 2.7.0 — capa aplicación: la web y las aplicaciones fuera de WordPress (el gestor web…).
+ * Guía: ../README.md (punto 5 b) · Catálogo: ../catalogo-app.html
+ *
+ * Se carga DESPUÉS de admin-kit.css y solo en la web y las aplicaciones (A112). Los plugins no la cargan: su admin
+ * no cambia. Mismas reglas que admin-kit.css: todo cuelga de .vf-kit, solo variables --vf-*, ningún id en el HTML ni
+ * !important; 2.5.0: cada selector de las partes 2 y 3, también con su gemelo con el prefijo fijo (ver admin-kit.css).
+ *
+ * Qué trae:
+ *   1. Medidas de la aplicación   celdas de tabla al tamaño del texto, 19 px (en el admin siguen a 16 px).
+ *   2. Variantes                  línea de detalle para frases, frase destacada y aviso con etiqueta.
+ *   3. Piezas gráficas            pasos, etapas, flujo, zonas, comparativa, fila con botones, texto para copiar,
+ *                                 selector de opciones, lista de tareas y tablero.
+ */
+
+/* ==========================================================================
+   1. MEDIDAS DE LA APLICACIÓN
+   ========================================================================== */
+.vf-kit,
+.vf-vars,
+body.vf-kit-page {
+  --vf-size-table: var(--vf-size-sm);      /* E10: celdas al tamaño del texto (19 px desde la 2.6.0) */
+  --vf-steps-n: 44px;                      /* E12: círculo del número de un paso */
+  --vf-stages-dot: 48px;                   /* E13: parada de la línea de etapas */
+  --vf-todo-box: 26px;                     /* E20: casilla de la lista de tareas */
+}
+
+/* ==========================================================================
+   2. VARIANTES DE PIEZAS QUE YA EXISTEN
+   ========================================================================== */
+
+/* --- E11 · Línea de detalle para frases: <span class="vf-fold__info vf-fold__info--text"> -------------
+   Bajo el título de un plegable, una frase al tamaño del texto (19 px) en gris. La pequeña (14 px) sigue para datos cortos. */
+.vf-kit .vf-fold__info--text,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-fold__info--text { font-size: var(--vf-size-sm); line-height: 1.4; }
+
+/* --- E18 · Frase destacada: <div class="vf-note vf-note--quote"> -------------------------------------
+   Una caja en el color principal con una frase grande: la idea que hay que recordar. */
+.vf-kit .vf-note--quote,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--quote { display: block; padding: var(--vf-space-lg); border-radius: var(--vf-radius-lg); background: var(--vf-primary); color: var(--vf-surface); font-size: var(--vf-size-md); font-weight: 600; line-height: 1.35; text-align: center; }
+.vf-kit .vf-note--quote::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--quote::before { content: none; }
+.vf-kit .vf-note--quote a,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--quote a { color: var(--vf-surface); }
+
+/* --- E18 · Aviso con etiqueta: <div class="vf-note vf-note--tagged"><span class="vf-note__tag">… ---------
+   Un aviso naranja suave con su etiqueta en el borde: lo importante que no se puede pasar por alto. */
+.vf-kit .vf-note--tagged,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--tagged { position: relative; display: block; margin-top: calc(var(--vf-space-lg) + 4px); padding: calc(var(--vf-space-lg) + 6px) var(--vf-space-lg) var(--vf-space-md); border-radius: var(--vf-radius-lg); background: var(--vf-warning-soft); color: var(--vf-text); font-size: var(--vf-size-md); }
+.vf-kit .vf-note--tagged::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note--tagged::before { content: none; }
+.vf-kit .vf-note__tag,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-note__tag { position: absolute; top: -14px; right: var(--vf-space-md); padding: 3px var(--vf-space-md); border-radius: var(--vf-radius-pill); background: var(--vf-warning); color: var(--vf-on-warning); font-size: var(--vf-size-sm); font-weight: 700; line-height: 1.4; }
+
+/* ==========================================================================
+   3. PIEZAS GRÁFICAS (2.3.0, A172 · D7: todas las de la lista)
+   ========================================================================== */
+
+/* --- E12 · Pasos con número: ol.vf-steps > li.vf-steps__item(.vf-steps__item--first) --------------------
+   > span.vf-steps__n + div > b.vf-steps__title + span.vf-steps__text. Lo que hay que hacer en orden. */
+.vf-kit .vf-steps,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-steps { display: flex; flex-direction: column; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); padding: 0; list-style: none; }
+.vf-kit .vf-steps__item,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-steps__item { display: flex; align-items: center; gap: var(--vf-space-md); margin: 0; padding: 12px var(--vf-space-md); border-radius: var(--vf-radius-lg); background: var(--vf-field-bg); }
+.vf-kit .vf-steps__item--first,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-steps__item--first { background: var(--vf-accent-soft); }
+.vf-steps__n,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-steps__n { display: flex; flex: none; align-items: center; justify-content: center; width: var(--vf-steps-n); height: var(--vf-steps-n); border-radius: 50%; background: var(--vf-primary); color: var(--vf-surface); font-size: var(--vf-size-lg); font-weight: 700; line-height: 1; }
+.vf-kit .vf-steps__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-steps__title { display: block; font-size: var(--vf-size-md); font-weight: 700; line-height: 1.3; }
+.vf-kit .vf-steps__text,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-steps__text { display: block; color: var(--vf-text-muted); }
+
+/* --- E13 · Línea de etapas: ol.vf-stages > li.vf-stages__stop(.is-current) > span.vf-stages__dot + b -------
+   Paradas redondas sobre una línea; la etapa en la que se está, en el color principal (aria-current="step"). */
+.vf-kit .vf-stages,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stages { position: relative; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--vf-space-xs); margin: 0 0 var(--vf-space-lg); padding: var(--vf-space-lg) var(--vf-space-sm) var(--vf-space-md); border-radius: var(--vf-radius-lg); background: var(--vf-field-bg); list-style: none; }
+.vf-stages::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stages::before { content: ""; position: absolute; top: calc(var(--vf-space-lg) + var(--vf-stages-dot) / 2 - 4px); left: 10%; right: 10%; height: 8px; border-radius: var(--vf-radius-pill); background: var(--vf-accent); }
+.vf-kit .vf-stages__stop,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stages__stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--vf-space-sm); margin: 0; text-align: center; }
+.vf-stages__dot,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stages__dot { display: flex; align-items: center; justify-content: center; width: var(--vf-stages-dot); height: var(--vf-stages-dot); border-radius: 50%; background: var(--vf-field-bg); color: var(--vf-primary); font-size: var(--vf-size-md); font-weight: 700; line-height: 1; box-shadow: 0 0 0 6px var(--vf-accent); }
+.vf-stages__stop.is-current .vf-stages__dot,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stages__stop.is-current .vf-stages__dot { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-kit .vf-stages__stop b,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stages__stop b { font-size: var(--vf-size-sm); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+
+/* --- E14 · Flujo con flechas: div.vf-flow > span.vf-flow__box(.vf-flow__box--last) + span.vf-flow__arrow ----
+   Cajas unidas con flechas: una cosa lleva a otra. La flecha es texto («→») y no la leen los lectores (aria-hidden). */
+.vf-flow,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-xs); margin: 0 0 var(--vf-space-lg); }
+.vf-flow__box,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-flow__box { flex: 1 1 100px; min-width: 0; padding: var(--vf-space-sm) 12px; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); font-weight: 600; text-align: center; }
+.vf-flow__box--last,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-flow__box--last { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-flow__arrow,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-flow__arrow { flex: none; color: var(--vf-primary); font-size: var(--vf-size-lg); font-weight: 700; line-height: 1; }
+
+/* --- E15 · Zonas sí / idea / no: div.vf-zones > div.vf-zone.vf-zone--yes | --idea | --no > b + texto -------
+   Tres columnas de color suave. El título dice la zona («✓ Sí», «Idea», «✗ No»): el color solo acompaña. */
+.vf-zones,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); }
+.vf-zone,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-zone { padding: var(--vf-space-md); border-radius: var(--vf-radius-lg); color: var(--vf-text); }
+.vf-kit .vf-zone b,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-zone b { display: block; margin: 0 0 var(--vf-space-xs); font-size: var(--vf-size-md); }
+.vf-zone--yes,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-zone--yes { background: var(--vf-success-soft); }
+.vf-zone--idea,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-zone--idea { background: var(--vf-accent-soft); }
+.vf-zone--no,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-zone--no { background: var(--vf-danger-soft); }
+
+/* --- E16 · Comparativa en columnas: div.vf-compare (style --vf-compare-cols: 2) > div.vf-compare__h | __l | celda ---
+   Lo que se compara a la izquierda y las opciones a la derecha, con su cabecera. La primera celda va vacía. */
+.vf-compare,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare { display: grid; grid-template-columns: minmax(0, 0.6fr) repeat(var(--vf-compare-cols, 2), minmax(0, 1fr)); gap: 6px; margin: 0 0 var(--vf-space-lg); }
+.vf-compare > *,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare > * { padding: var(--vf-space-xs) 12px; border-radius: var(--vf-radius-md); background: var(--vf-field-bg); overflow-wrap: anywhere; }
+.vf-compare > :first-child:empty,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare > :first-child:empty { background: none; }
+.vf-compare__h,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare__h { background: var(--vf-primary); color: var(--vf-surface); font-weight: 700; }
+.vf-compare__l,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare__l { color: var(--vf-primary); font-weight: 700; }
+.vf-compare--3,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare--3 { --vf-compare-cols: 3; }
+
+/* --- E17 · Fila con título y botones: div.vf-line > b.vf-line__title + span.vf-line__actions ---------------
+   Un texto a la izquierda y sus botones a la derecha; en el móvil los botones bajan. Los dos botones, distintos:
+   contorno y normal (o principal y contorno). También sirve para una lista: filas con una insignia a la derecha. */
+.vf-kit .vf-line,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--vf-space-sm); margin: 0 0 6px; padding: var(--vf-space-xs) var(--vf-space-xs) var(--vf-space-xs) var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+.vf-line > *,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-line > * { --vf-field-bg: var(--vf-under-bg); } /* los botones, del color contrario a la fila */
+.vf-kit .vf-line:has(> .vf-badge:last-child),
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-line:has(> .vf-badge:last-child) { padding: 12px var(--vf-space-md); }
+.vf-kit .vf-line__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-line__title { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.vf-line__actions,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-line__actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--vf-space-sm); }
+
+/* --- E17 · Texto para copiar: div.vf-copy > b.vf-copy__text + button.vf-button--primary[data-vf-copy] -------
+   Una caja con un texto y su botón «Copiar», del color contrario a la caja. */
+.vf-kit .vf-copy,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-sm); padding: var(--vf-space-xs) var(--vf-space-xs) var(--vf-space-xs) var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); }
+.vf-kit .vf-copy__text,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-copy__text { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.vf-copy > *,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-copy > * { --vf-field-bg: var(--vf-under-bg); }
+
+/* --- E19 · Selector de dos o tres opciones: div.vf-segment[role=radiogroup] > label.vf-segment__opt > -------
+   input[type=radio] + span. Elegir una vista de pocas opciones (día, semana, mes). Sin script: son radios. */
+.vf-segment,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-segment { display: inline-flex; flex-wrap: wrap; gap: 6px; max-width: 100%; margin: 0 0 var(--vf-space-lg); padding: 6px; border-radius: var(--vf-radius-pill); background: var(--vf-field-bg); }
+.vf-kit .vf-segment__opt,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-segment__opt { position: relative; display: inline-flex; cursor: pointer; }
+.vf-kit .vf-segment__opt input,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-segment__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vf-segment__opt span,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-segment__opt span { padding: 6px var(--vf-space-lg); border-radius: var(--vf-radius-pill); background: var(--vf-under-bg); font-family: var(--vf-font-nav); font-weight: 700; line-height: 1.5; }
+.vf-segment__opt:hover span,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-segment__opt:hover span { background: var(--vf-accent-soft); }
+.vf-segment__opt input:checked + span,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-segment__opt input:checked + span { background: var(--vf-primary); color: var(--vf-surface); }
+.vf-segment__opt input:focus-visible + span,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-segment__opt input:focus-visible + span { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+
+/* --- E20 · Lista de tareas (A162 · D6: «Suave 1»): label.vf-todo > input[type=checkbox] + span.vf-todo__text --
+   (+ una insignia). Lo pendiente que se va marcando: la casilla marcada se rellena de lila claro, sin icono, y el
+   texto se tacha suave. El guardado lo pone cada aplicación. Las casillas del admin (vf-check) no cambian. */
+.vf-kit .vf-todo,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo { display: flex; align-items: center; gap: var(--vf-space-md); margin: 0 0 6px; padding: 12px var(--vf-space-md); border-radius: var(--vf-radius-md); background: var(--vf-field-bg); cursor: pointer; }
+.vf-kit .vf-todo input,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo input { -webkit-appearance: none; appearance: none; flex: none; width: var(--vf-todo-box); height: var(--vf-todo-box); margin: 0; padding: 0; border: 0; border-radius: 7px; background: var(--vf-under-bg); box-shadow: none; cursor: pointer; }
+.vf-kit .vf-todo input::before,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo input::before { content: none; }
+.vf-kit .vf-todo input:checked,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo input:checked { background: var(--vf-accent-soft); }
+.vf-kit .vf-todo input:focus-visible,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo input:focus-visible { outline: 2px solid var(--vf-accent); outline-offset: 2px; }
+.vf-kit .vf-todo__text,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo__text { flex: 1 1 auto; min-width: 0; }
+.vf-kit .vf-todo:has(input:checked) .vf-todo__text,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-todo:has(input:checked) .vf-todo__text { color: var(--vf-text-muted); text-decoration: line-through; text-decoration-color: var(--vf-accent); text-decoration-thickness: 2px; }
+
+/* --- E21 · Tablero: div.vf-board > div.vf-board__col > b.vf-board__title + div.vf-board__card… --------------
+   Columnas con tarjetas: ideas o tareas por estado. En el móvil, una columna debajo de otra. */
+.vf-board,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--vf-space-sm); margin: 0 0 var(--vf-space-lg); }
+.vf-board__col,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-board__col { padding: var(--vf-space-sm); border-radius: var(--vf-radius-lg); background: var(--vf-field-bg); }
+.vf-kit .vf-board__title,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-board__title { display: block; margin: 0 0 6px; padding: 0 var(--vf-space-xs); }
+.vf-board__card,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-board__card { margin: 0 0 6px; padding: 6px var(--vf-space-sm); border-radius: var(--vf-radius-md); background: var(--vf-under-bg); font-weight: 600; }
+.vf-board__card:last-child,
+body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-board__card:last-child { margin-bottom: 0; }
+
+@media (max-width: 782px) {
+  .vf-kit .vf-stages,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stages { grid-auto-flow: row; grid-auto-columns: auto; justify-items: start; padding: var(--vf-space-md); }
+  .vf-stages::before,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-stages::before { top: var(--vf-space-md); bottom: var(--vf-space-md); left: calc(var(--vf-space-md) + var(--vf-stages-dot) / 2 - 4px); right: auto; width: 8px; height: auto; }
+  .vf-kit .vf-stages__stop,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-stages__stop { flex-direction: row; text-align: left; }
+  .vf-compare,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-compare { grid-template-columns: minmax(0, 0.8fr) repeat(var(--vf-compare-cols, 2), minmax(0, 1fr)); }
+  .vf-line__actions,
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-line__actions { flex: 1 1 100%; }
+}

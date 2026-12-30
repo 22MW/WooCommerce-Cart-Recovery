@@ -1,8 +1,9 @@
 <?php
 /**
- * 22MW Admin Kit 2.1.0 — ayudantes para montar pantallas de administración.
+ * 22MW Admin Kit 2.7.0 — ayudantes para montar pantallas de administración.
  *
  * Guía completa: README.md (en esta carpeta). Ejemplo de uso: example/example-page.php.
+ * 2.6.0: la parte front (la cuenta del cliente y las piezas públicas) es un extra, en front/: VF_Admin_Kit::front().
  *
  * Uso mínimo, desde el plugin:
  *
@@ -22,14 +23,15 @@ defined( 'ABSPATH' ) || exit;
 
 /*
  * ------------------------------------------------------------------
- * Varias copias del kit: gana la de versión más alta (2.0.0)
+ * Varias copias del kit: gana la de versión más alta (2.7.0)
  * ------------------------------------------------------------------
  * Cargar este archivo solo apunta la copia y su versión. La clase se declara la primera vez que
  * alguien la usa (autoload), con la copia de versión más alta de las apuntadas hasta ese momento.
  * Por eso conviene que cada plugin cargue este archivo pronto (al cargarse el plugin) y use la
  * clase después (admin_init, admin_menu…). Los nombres de abajo no cambian nunca entre versiones.
  */
-$GLOBALS['vf_admin_kit_copies'][ __FILE__ ] = '2.1.0'; // La misma que VF_Admin_Kit::VERSION.
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Nombre del kit compartido entre plugins (22MW): no cambia nunca entre versiones.
+$GLOBALS['vf_admin_kit_copies'][ __FILE__ ] = '2.7.0'; // La misma que VF_Admin_Kit::VERSION.
 
 if ( ! function_exists( 'vf_admin_kit_autoload' ) ) {
 	/**
@@ -37,7 +39,7 @@ if ( ! function_exists( 'vf_admin_kit_autoload' ) ) {
 	 *
 	 * @param string $class Clase pedida.
 	 */
-	function vf_admin_kit_autoload( $class ) {
+	function vf_admin_kit_autoload( $class ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Nombre del kit compartido entre plugins (22MW): no cambia nunca entre versiones.
 		if ( 'VF_Admin_Kit' !== $class || empty( $GLOBALS['vf_admin_kit_copies'] ) ) {
 			return;
 		}
@@ -49,7 +51,7 @@ if ( ! function_exists( 'vf_admin_kit_autoload' ) ) {
 				$version = (string) $copy_version;
 			}
 		}
-		$GLOBALS['vf_admin_kit_loading'] = $best;
+		$GLOBALS['vf_admin_kit_loading'] = $best; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Nombre del kit compartido entre plugins (22MW): no cambia nunca entre versiones.
 		require $best; // Otra vez el mismo archivo: ahora sí declara la clase (ver la condición de abajo).
 		unset( $GLOBALS['vf_admin_kit_loading'] );
 	}
@@ -61,9 +63,9 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 	/**
 	 * Estructura y componentes del kit.
 	 */
-	final class VF_Admin_Kit {
+	final class VF_Admin_Kit { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Nombre del kit compartido entre plugins (22MW): no cambia nunca entre versiones.
 
-		const VERSION = '2.1.0';
+		const VERSION = '2.7.0';
 		const HANDLE  = 'vf-admin-kit';
 
 		/**
@@ -72,6 +74,13 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * @var string
 		 */
 		private static $base_url = '';
+
+		/**
+		 * Carpetas de iconos de los proyectos (2.4.1): se miran antes que img/icons/ del kit.
+		 *
+		 * @var string[]
+		 */
+		private static $icon_dirs = array();
 
 		/**
 		 * Valores de ?page= en los que se carga el kit.
@@ -105,6 +114,9 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			'loading'    => 'Loading…',
 			// 2.1.0
 			'details'    => 'Details',
+			// 2.3.0: las flechas de una línea que se desliza (pestañas y botones de la cabecera)
+			'previous'   => 'Previous',
+			'next'       => 'Next',
 		);
 
 		/**
@@ -129,6 +141,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		private static $table = array(
 			'select'       => '',
 			'select_label' => '',
+			'groups'       => false,
 		);
 
 		/**
@@ -154,6 +167,13 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * @var int
 		 */
 		private static $cards_uid = 0;
+
+		/**
+		 * Contador para dar un id al error y a la ayuda de una casilla suelta sin id propio (2.7.0).
+		 *
+		 * @var int
+		 */
+		private static $checkbox_uid = 0;
 
 		/*
 		 * ------------------------------------------------------------------
@@ -207,8 +227,38 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 */
 		public static function enqueue(): void {
 			wp_enqueue_style( self::HANDLE, self::$base_url . 'css/admin-kit.css', array(), self::VERSION );
-			wp_enqueue_script( self::HANDLE, self::$base_url . 'js/admin-kit.js', array(), self::VERSION );
+			wp_enqueue_script( self::HANDLE, self::$base_url . 'js/admin-kit.js', array(), self::VERSION, false );
 			wp_add_inline_script( self::HANDLE, 'window.vfKitLabels = ' . wp_json_encode( self::$labels ) . '; window.vfKitAjax = ' . wp_json_encode( array( 'url' => admin_url( 'admin-ajax.php' ) ) ) . '; window.vfKitTheme = ' . wp_json_encode( self::$theme ) . '; window.vfKitEmbedded = ' . ( self::is_kit_page() ? 'false' : 'true' ) . ';', 'before' );
+		}
+
+		/**
+		 * Dirección de la carpeta del kit que se está usando, con barra final (2.6.0). La usa la parte front para
+		 * cargar sus archivos de la misma copia; '' si nadie ha llamado a setup() y la copia no está en plugins.
+		 */
+		public static function base_url(): string {
+			if ( '' === self::$base_url ) {
+				self::$base_url = self::own_url();
+			}
+			return self::$base_url;
+		}
+
+		/**
+		 * Carga la parte front del kit (2.6.0): la clase VF_Front_Kit, de esta misma copia, que es la que ha ganado. Así
+		 * backend y front son siempre de la misma versión. Es un extra: solo se carga si alguien lo pide. Después,
+		 * VF_Front_Kit::enqueue() en la página que la use. Guía: README, punto 5 c.
+		 *
+		 * @return bool false si esta copia no trae la parte front.
+		 */
+		public static function front(): bool {
+			if ( class_exists( 'VF_Front_Kit', false ) ) {
+				return true;
+			}
+			$file = __DIR__ . '/front/front-kit.php';
+			if ( ! is_readable( $file ) ) {
+				return false;
+			}
+			require_once $file;
+			return class_exists( 'VF_Front_Kit', false );
 		}
 
 		/**
@@ -236,6 +286,9 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *     @type string   $state    '' | 'ok' | 'error': punto de estado en la píldora.
 		 *     @type string   $version  Versión, a la derecha del nombre.
 		 *     @type callable $header_extra Función que escribe piezas propias en la cabecera (opcional).
+		 *     @type array    $search   Buscador en la cabecera (2.0.1): name (por defecto 's'), value, placeholder, label (para lectores
+		 *                              de pantalla), button (texto del botón; sin él, se busca con Intro), hidden (nombre => valor
+		 *                              de los datos que viajan con la búsqueda, p. ej. page). Busca recargando la pantalla (GET).
 		 *     @type string   $logo_url Imagen de la derecha. 2.1.0 (C10): sin ella sale el logo redondo de 22MW
 		 *                              (img/logo-22mw.svg y, de noche, img/logo-22mw-night.svg), con el texto
 		 *                              alternativo «22MW» y enlace a https://22mw.online/. false = sin logo.
@@ -254,7 +307,38 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *     @type string   $nav_style 2.1.0: 'header' = las entradas de nav (label, url, active, count, disabled; sin
 		 *                              separator) van como botones en la cabecera, tras la versión. Sin menú lateral ni
 		 *                              botón «Menú»; links y credit van en una línea al pie del contenido. Con layout
-		 *                              'focus' no se usa.
+		 *                              'focus' no se usa. 2.3.0: las secciones van siempre en una línea que se desliza.
+		 *                              2.3.0 (A160): 'plain' = menú lateral sin fondo (entradas sueltas en letra grande;
+		 *                              la elegida, en píldora del color principal), para la web y las aplicaciones.
+		 *     @type array[]  $pages    2.3.0 (A165): menú desplegable de páginas en la cabecera, tras el nombre: label, url,
+		 *                              active. El botón dice la página abierta (la que lleva active) y abre la lista.
+		 *                              Va con cualquier nav_style. En nav, 2.3.0: icon (nombre de un icono de img/icons/).
+		 *     @type bool     $nav_collapse 2.4.0: el menú lateral se pliega: al cargar la página solo se ven los iconos de cada
+		 *                              entrada de nav (por eso cada una lleva icon) y un botón arriba lo abre y lo cierra. Va con
+		 *                              el menú de siempre y con nav_style 'plain'; con 'header' y con layout 'focus' no se usa.
+		 *                              Por debajo de 782 px no cambia nada: sigue el botón «Menu» de la cabecera.
+		 *                              2.4.0, en nav: children (segundo nivel: una entrada con hijos se despliega con una flecha;
+		 *                              los hijos son label, url, active, count, disabled, separator, y una entrada con solo
+		 *                              group => 'Título' abre un grupo con su título, hasta el siguiente group) y open (la
+		 *                              entrada con hijos empieza abierta; se abre sola si un hijo es el activo).
+		 *     @type bool     $nav_nowrap 2.4.2: los hijos del menú no se parten en dos líneas: si no caben, cortan con puntos
+		 *                              suspensivos y el nombre entero va en title. Además ensancha el menú (--vf-nav-wide-w,
+		 *                              290 px) para que quepan nombres como «Marta (Panadería y Librería)». Por debajo de
+		 *                              782 px no cambia el ancho.
+		 *     @type bool|string $nav_remember 2.4.2: el menú recuerda, en este navegador (localStorage), si está plegado y qué
+		 *                              entradas con hijos están abiertas, y lo repone en la página siguiente; una vez abierto,
+		 *                              no se cierra solo al pinchar ni al cambiar de página. true usa la clave «vf-kit»; un
+		 *                              texto, esa clave (para dos aplicaciones en el mismo sitio). Por debajo de 782 px el
+		 *                              menú sigue cerrándose al elegir, como siempre.
+		 *                              2.4.2, en un hijo de nav con group: group_badge ('primary', 'success', 'warning',
+		 *                              'danger', 'attention', 'soft' o true = gris suave): el título del grupo sale como una
+		 *                              insignia del kit en lugar de texto gris pequeño.
+		 *     @type bool     $nav_hover 2.4.3: con nav_collapse, y con el menú plegado, al pasar el ratón (o al entrar con el teclado)
+		 *                              el menú se abre por encima de la página, sin moverla, tras unos 200 ms, y se pliega al salir.
+		 *                              Solo con ratón (hover: hover) y por encima de 782 px. El botón de arriba lo deja fijo abierto
+		 *                              (eso sí se recuerda con nav_remember); lo abierto por el ratón no se guarda.
+		 *     @type array[]  $header_pills 2.4.2: botones en píldora en la cabecera, justo al lado del nombre (label, url, active,
+		 *                              icon, count, disabled). Fuera de nav_style 'header', que las lleva a la derecha.
 		 * }
 		 */
 		public static function page_start( array $args ): void {
@@ -263,9 +347,19 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			$tag    = empty( $args['brand_url'] ) ? 'span' : 'a';
 			$focus  = 'focus' === ( $args['layout'] ?? '' );
 			$header = ! $focus && 'header' === ( $args['nav_style'] ?? '' );
+			$plain  = ! $focus && 'plain' === ( $args['nav_style'] ?? '' );
+			// 2.4.0: menú lateral plegable. Solo con menú lateral (no con los botones en la cabecera ni sin menú).
+			$collapse = ! $focus && ! $header && ! empty( $args['nav_collapse'] );
+			// 2.4.2: hijos del menú sin partir (y menú más ancho) y menú que recuerda su estado entre páginas.
+			$nowrap   = ! $focus && ! $header && ! empty( $args['nav_nowrap'] );
+			$hover    = $collapse && ! empty( $args['nav_hover'] ); // 2.4.3: el menú plegado se abre al pasar el ratón.
+			$remember = '';
+			if ( ! $focus && ! $header && ! empty( $args['nav_remember'] ) ) {
+				$remember = true === $args['nav_remember'] ? 'vf-kit' : (string) $args['nav_remember'];
+			}
 
 			self::$page_foot = '';
-			echo '<div class="wrap vf-kit vf-app' . ( $focus ? ' vf-app--focus' : '' ) . ( $header ? ' vf-app--header' : '' ) . '">';
+			echo '<div class="wrap vf-kit vf-app' . ( $focus ? ' vf-app--focus' : '' ) . ( $header ? ' vf-app--header' : '' ) . ( $plain ? ' vf-app--plain' : '' ) . ( $collapse ? ' vf-app--collapsible is-nav-collapsed' : '' ) . ( $nowrap ? ' vf-app--nav-nowrap' : '' ) . ( $hover ? ' vf-app--nav-hover' : '' ) . '"' . ( '' !== $remember ? ' data-vf-nav-remember="' . esc_attr( $remember ) . '"' : '' ) . '>';
 			if ( ! empty( $args['title'] ) ) {
 				echo '<h1 class="vf-app__sr">' . esc_html( (string) $args['title'] ) . '</h1>';
 			}
@@ -279,6 +373,12 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			if ( ! empty( $args['version'] ) ) {
 				echo '<span class="vf-app__version">' . esc_html( (string) $args['version'] ) . '</span>';
 			}
+			if ( ! empty( $args['header_pills'] ) ) {
+				self::header_pills( (array) $args['header_pills'], $brand );
+			}
+			if ( ! empty( $args['pages'] ) ) {
+				self::header_pages( (array) $args['pages'], $brand );
+			}
 			if ( $header ) {
 				self::header_nav( (array) ( $args['nav'] ?? array() ), $brand );
 			}
@@ -286,6 +386,9 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 				echo '<span class="vf-app__extra">';
 				call_user_func( $args['header_extra'] );
 				echo '</span>';
+			}
+			if ( ! empty( $args['search'] ) ) {
+				self::header_search( (array) $args['search'] );
 			}
 			echo '<span class="vf-app__spacer"></span>';
 			if ( false !== ( $args['theme_switch'] ?? true ) ) {
@@ -319,16 +422,26 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			}
 			echo '<nav class="vf-app__nav" id="vf-app-nav" aria-label="' . esc_attr( $brand ) . '">';
 			echo '<div class="vf-app__nav-menu">';
+			if ( $collapse ) {
+				// 2.4.0: el botón que pliega y despliega el menú. Los dos iconos van dentro; el CSS enseña el que toca.
+				echo '<button type="button" class="vf-app__nav-toggle" aria-expanded="false" aria-controls="vf-app-nav" aria-label="' . esc_attr( self::$labels['menu'] ) . '" title="' . esc_attr( self::$labels['menu'] ) . '">' . self::glyph_html( 'panel-left-open', array( 'class' => 'vf-app__nav-toggle-open' ) ) . self::glyph_html( 'panel-left-close', array( 'class' => 'vf-app__nav-toggle-close' ) ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- glyph_html() solo lee un archivo del kit.
+			}
 			foreach ( (array) ( $args['nav'] ?? array() ) as $item ) {
 				if ( ! empty( $item['separator'] ) ) {
 					echo '<span class="vf-app__nav-sep"></span>';
 				}
+				if ( ! empty( $item['children'] ) ) {
+					self::nav_group( $item, $collapse, $nowrap );
+					continue;
+				}
 				$classes = 'vf-app__nav-item' . ( ! empty( $item['active'] ) ? ' is-active' : '' ) . ( ! empty( $item['disabled'] ) ? ' is-disabled' : '' );
 				$count   = empty( $item['count'] ) ? '' : '<span class="vf-app__nav-count">' . esc_html( (string) $item['count'] ) . '</span>';
+				$text    = self::glyph_html( (string) ( $item['icon'] ?? '' ) ) . ( empty( $item['icon'] ) ? esc_html( (string) $item['label'] ) : '<span>' . esc_html( (string) $item['label'] ) . '</span>' );
+				$title   = $collapse ? self::attr( 'title', (string) $item['label'] ) : ''; // 2.4.0: plegado, el nombre sale al pasar el ratón.
 				if ( ! empty( $item['disabled'] ) ) {
-					echo '<span class="' . esc_attr( $classes ) . '">' . esc_html( (string) $item['label'] ) . $count . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $count ya va escapado.
+					echo '<span class="' . esc_attr( $classes ) . '"' . $title . '>' . $text . $count . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text, $count y $title ya van escapados.
 				} else {
-					echo '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( (string) $item['url'] ) . '"' . ( ! empty( $item['active'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) $item['label'] ) . $count . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $count ya va escapado.
+					echo '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( (string) $item['url'] ) . '"' . ( ! empty( $item['active'] ) ? ' aria-current="page"' : '' ) . $title . '>' . $text . $count . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text, $count y $title ya van escapados.
 				}
 			}
 			echo '</div>';
@@ -339,6 +452,107 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			}
 			echo '</nav>';
 			echo '<main class="vf-app__main">';
+		}
+
+		/**
+		 * Una entrada del menú lateral con segundo nivel (2.4.0): un botón con flecha que despliega a sus hijos. Se abre
+		 * sola si un hijo es el activo (o con open). Los hijos admiten grupos con título: una entrada con solo
+		 * group => 'Título' abre un grupo (con una línea de separación antes del segundo y los siguientes).
+		 *
+		 * @param array $item     La entrada de nav: label, icon, count, open y children.
+		 * @param bool  $collapse true si el menú es plegable: el nombre también va en title.
+		 * @param bool  $nowrap   true (2.4.2) si los hijos no se parten: el nombre de cada hijo también va en title.
+		 */
+		private static function nav_group( array $item, bool $collapse, bool $nowrap = false ): void {
+			$children   = (array) $item['children'];
+			$has_active = false;
+			foreach ( $children as $child ) {
+				if ( ! empty( $child['active'] ) ) {
+					$has_active = true;
+					break;
+				}
+			}
+			$open  = $has_active || ! empty( $item['open'] );
+			$id    = 'vf-app-sub-' . ( ++self::$uid );
+			$count = empty( $item['count'] ) ? '' : '<span class="vf-app__nav-count">' . esc_html( (string) $item['count'] ) . '</span>';
+			$text  = self::glyph_html( (string) ( $item['icon'] ?? '' ) ) . ( empty( $item['icon'] ) ? esc_html( (string) $item['label'] ) : '<span>' . esc_html( (string) $item['label'] ) . '</span>' );
+			$title = $collapse ? self::attr( 'title', (string) $item['label'] ) : '';
+
+			echo '<div class="vf-app__nav-group' . ( $open ? ' is-open' : '' ) . ( $has_active ? ' has-active' : '' ) . '">';
+			echo '<button type="button" class="vf-app__nav-item vf-app__nav-parent" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="' . esc_attr( $id ) . '"' . $title . '>' . $text . $count . self::glyph_html( 'chevron-right', array( 'class' => 'vf-app__nav-chevron' ) ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text, $count, $title y glyph_html() ya van escapados.
+			echo '<div class="vf-app__nav-sub" id="' . esc_attr( $id ) . '"' . ( $open ? '' : ' hidden' ) . '>';
+
+			$in_group = false;
+			$first    = true;
+			$groups   = 0;
+			foreach ( $children as $child ) {
+				if ( isset( $child['group'] ) && '' !== (string) $child['group'] ) {
+					if ( $in_group ) {
+						echo '</div>';
+					}
+					if ( ! $first ) {
+						echo '<span class="vf-app__nav-sep"></span>';
+					}
+					$title_id = $id . '-t' . ( ++$groups );
+					// 2.4.2: group_badge = el título del grupo como insignia del kit (de un tono o gris suave).
+					$tones = array( 'primary', 'success', 'warning', 'danger', 'attention', 'soft' );
+					$badge = $child['group_badge'] ?? '';
+					if ( ! empty( $badge ) ) {
+						$tone  = in_array( $badge, $tones, true ) ? ' vf-badge--' . $badge : '';
+						$title = '<span class="vf-badge vf-app__nav-subbadge' . $tone . '" id="' . esc_attr( $title_id ) . '">' . esc_html( (string) $child['group'] ) . '</span>';
+					} else {
+						$title = '<span class="vf-app__nav-subtitle" id="' . esc_attr( $title_id ) . '">' . esc_html( (string) $child['group'] ) . '</span>';
+					}
+					echo '<div class="vf-app__nav-subgroup" role="group" aria-labelledby="' . esc_attr( $title_id ) . '">' . $title; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $title ya va escapado.
+					$in_group = true;
+					$first    = false;
+					continue;
+				}
+				if ( ! empty( $child['separator'] ) && ! $first ) {
+					echo '<span class="vf-app__nav-sep"></span>';
+				}
+				$first   = false;
+				$classes = 'vf-app__nav-subitem' . ( ! empty( $child['active'] ) ? ' is-active' : '' ) . ( ! empty( $child['disabled'] ) ? ' is-disabled' : '' );
+				$ccount  = empty( $child['count'] ) ? '' : '<span class="vf-app__nav-count">' . esc_html( (string) $child['count'] ) . '</span>';
+				// 2.4.2: sin partir, el nombre va en un <span> (el que se corta con puntos suspensivos) y también en title.
+				$ctitle = $nowrap ? self::attr( 'title', (string) ( $child['label'] ?? '' ) ) : '';
+				$ctext  = $nowrap ? '<span>' . esc_html( (string) ( $child['label'] ?? '' ) ) . '</span>' : esc_html( (string) ( $child['label'] ?? '' ) );
+				if ( ! empty( $child['disabled'] ) ) {
+					echo '<span class="' . esc_attr( $classes ) . '" aria-disabled="true"' . $ctitle . '>' . $ctext . $ccount . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ctext, $ccount y $ctitle ya van escapados.
+				} else {
+					echo '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( (string) ( $child['url'] ?? '' ) ) . '"' . ( ! empty( $child['active'] ) ? ' aria-current="page"' : '' ) . $ctitle . '>' . $ctext . $ccount . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ctext, $ccount y $ctitle ya van escapados.
+				}
+			}
+			if ( $in_group ) {
+				echo '</div>';
+			}
+			echo '</div></div>';
+		}
+
+		/**
+		 * Buscador de la cabecera (2.0.1): un formulario GET con un campo de búsqueda y, si se pide, su botón.
+		 *
+		 * @param array $search Los de page_start( [ search ] ).
+		 */
+		private static function header_search( array $search ): void {
+			echo '<form class="vf-app__search" method="get" role="search">';
+			foreach ( (array) ( $search['hidden'] ?? array() ) as $name => $value ) {
+				self::hidden( (string) $name, (string) $value );
+			}
+			self::input(
+				array(
+					'id'          => 'vf-app-search',
+					'name'        => (string) ( $search['name'] ?? 's' ),
+					'type'        => 'search',
+					'value'       => (string) ( $search['value'] ?? '' ),
+					'placeholder' => (string) ( $search['placeholder'] ?? '' ),
+					'attrs'       => array( 'aria-label' => (string) ( $search['label'] ?? $search['placeholder'] ?? '' ) ),
+				)
+			);
+			if ( ! empty( $search['button'] ) ) {
+				self::button( (string) $search['button'], array( 'variant' => 'primary', 'type' => 'submit' ) );
+			}
+			echo '</form>';
 		}
 
 		/**
@@ -378,19 +592,73 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			if ( empty( $items ) ) {
 				return;
 			}
-			echo '<nav class="vf-app__pills" aria-label="' . esc_attr( $label ) . '">';
+			// 2.3.0 (A161): en una línea que se desliza (vf-scroll); las flechas las pone el script.
+			echo '<nav class="vf-app__pills vf-scroll" aria-label="' . esc_attr( $label ) . '"><div class="vf-scroll__track">';
 			foreach ( $items as $item ) {
 				$active   = ! empty( $item['active'] );
 				$disabled = ! empty( $item['disabled'] );
 				$classes  = 'vf-app__pill' . ( $active ? ' is-active' : '' ) . ( $disabled ? ' is-disabled' : '' );
 				$count    = empty( $item['count'] ) ? '' : '<span class="vf-app__pill-count">' . esc_html( (string) $item['count'] ) . '</span>';
+				$text     = self::glyph_html( (string) ( $item['icon'] ?? '' ) ) . esc_html( (string) ( $item['label'] ?? '' ) );
 				if ( $disabled ) {
-					echo '<span class="' . esc_attr( $classes ) . '" aria-disabled="true">' . esc_html( (string) ( $item['label'] ?? '' ) ) . $count . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $count ya va escapado.
+					echo '<span class="' . esc_attr( $classes ) . '" aria-disabled="true">' . $text . $count . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text y $count ya van escapados.
 					continue;
 				}
-				echo '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( (string) ( $item['url'] ?? '' ) ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) ( $item['label'] ?? '' ) ) . $count . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $count ya va escapado.
+				echo '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( (string) ( $item['url'] ?? '' ) ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . $text . $count . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text y $count ya van escapados.
+			}
+			echo '</div></nav>';
+		}
+
+		/**
+		 * Botones en píldora junto al nombre, en la cabecera (page_start( [ header_pills ] ), 2.4.2). Sin la línea que se
+		 * desliza: son pocos y van pegados al nombre, a la izquierda.
+		 *
+		 * @param array[] $items label, url, active, icon, count, disabled.
+		 * @param string  $label Nombre del grupo para los lectores de pantalla (el del plugin o la aplicación).
+		 */
+		private static function header_pills( array $items, string $label ): void {
+			echo '<nav class="vf-app__pillbar" aria-label="' . esc_attr( $label ) . '">';
+			foreach ( $items as $item ) {
+				$active   = ! empty( $item['active'] );
+				$disabled = ! empty( $item['disabled'] );
+				$classes  = 'vf-app__pill' . ( $active ? ' is-active' : '' ) . ( $disabled ? ' is-disabled' : '' );
+				$count    = empty( $item['count'] ) ? '' : '<span class="vf-app__pill-count">' . esc_html( (string) $item['count'] ) . '</span>';
+				$text     = self::glyph_html( (string) ( $item['icon'] ?? '' ) ) . esc_html( (string) ( $item['label'] ?? '' ) );
+				if ( $disabled ) {
+					echo '<span class="' . esc_attr( $classes ) . '" aria-disabled="true">' . $text . $count . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text y $count ya van escapados.
+					continue;
+				}
+				echo '<a class="' . esc_attr( $classes ) . '" href="' . esc_url( (string) ( $item['url'] ?? '' ) ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . $text . $count . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text y $count ya van escapados.
 			}
 			echo '</nav>';
+		}
+
+		/**
+		 * Menú desplegable de páginas en la cabecera (page_start( [ pages ] ), 2.3.0, A165): un botón con la página
+		 * abierta y una flecha; al pulsarlo, la lista de páginas con la actual marcada. Lo abre y cierra el script.
+		 *
+		 * @param array[] $items label, url, active.
+		 * @param string  $label Nombre del grupo para los lectores de pantalla (el del plugin o la aplicación).
+		 */
+		private static function header_pages( array $items, string $label ): void {
+			$current = '';
+			foreach ( $items as $item ) {
+				if ( '' === $current || ! empty( $item['active'] ) ) {
+					$current = (string) ( $item['label'] ?? '' );
+				}
+				if ( ! empty( $item['active'] ) ) {
+					break;
+				}
+			}
+			$id = 'vf-app-pages-' . ( ++self::$uid );
+			echo '<div class="vf-pages">';
+			echo '<button type="button" class="vf-pages__btn" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '">' . esc_html( $current ) . self::glyph_html( 'chevron-down' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- glyph_html() solo lee un archivo del kit.
+			echo '<nav class="vf-pages__menu" id="' . esc_attr( $id ) . '" aria-label="' . esc_attr( $label ) . '" hidden>';
+			foreach ( $items as $item ) {
+				$active = ! empty( $item['active'] );
+				echo '<a class="vf-pages__item' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( (string) ( $item['url'] ?? '' ) ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) ( $item['label'] ?? '' ) ) . '</a>';
+			}
+			echo '</nav></div>';
 		}
 
 		/*
@@ -403,7 +671,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * Abre un panel (la caja blanca de una pantalla).
 		 *
 		 * @param string $title Título de la pantalla.
-		 * @param array  $args  wide (sin ancho máximo), help (texto de la ayuda «?» junto al título), intro (texto bajo el título), tabs (ver tabs()), id.
+		 * @param array  $args  wide (sin ancho máximo), help (texto de la ayuda «?» junto al título), intro (texto bajo el título), tabs (ver tabs()), tabs_sticky (2.0.1: las pestañas quedan fijas bajo la cabecera al bajar), id.
 		 */
 		public static function panel_start( string $title = '', array $args = array() ): void {
 			echo '<div class="vf-panel' . ( ! empty( $args['wide'] ) ? ' vf-panel--wide' : '' ) . '"' . self::attr( 'id', $args['id'] ?? '' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() escapa.
@@ -418,7 +686,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 				echo '<p class="vf-panel__intro">' . wp_kses_post( (string) $args['intro'] ) . '</p>';
 			}
 			if ( ! empty( $args['tabs'] ) ) {
-				self::tabs( (array) $args['tabs'] );
+				self::tabs( (array) $args['tabs'], array( 'sticky' => ! empty( $args['tabs_sticky'] ) ) );
 			}
 		}
 
@@ -433,23 +701,31 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * Pestañas de segundo nivel: enlaces a otra pantalla o, con `panel`, botones que enseñan una parte de la misma
 		 * pantalla sin recargar (el panel es cualquier pieza con ese id; las demás del grupo se esconden).
 		 *
-		 * @param array[] $items label, url, active; o label, panel (id de lo que enseña), active, disabled, attrs.
+		 * @param array[] $items label, url, active; o label, panel (id de lo que enseña), active, disabled, attrs. 2.3.0: num (un
+		 *                       número delante del nombre) e icon (nombre de un icono de img/icons/).
+		 * @param array   $args  sticky (2.0.1): quedan fijas bajo la cabecera al bajar y, al pulsar una, la pantalla va a su parte
+		 *                       (solo con `panel`). 2.3.0: la elegida va en el color principal y las demás, en gris; siempre en
+		 *                       una línea que se desliza si no caben (A161). variant (2.6.0, viene de la copia de VFWoo):
+		 *                       'line' = texto con una raya debajo de la elegida, a la izquierda, para que no se confundan
+		 *                       con los botones que tengan cerca.
 		 */
-		public static function tabs( array $items ): void {
+		public static function tabs( array $items, array $args = array() ): void {
 			$inpage = false;
 			foreach ( $items as $item ) {
 				$inpage = $inpage || isset( $item['panel'] ) || ! isset( $item['url'] );
 			}
-			echo '<div class="vf-tabs"' . ( $inpage ? ' data-vf-tabs role="tablist"' : '' ) . '>';
+			echo '<div class="vf-tabs vf-scroll' . ( ! empty( $args['sticky'] ) ? ' vf-tabs--sticky' : '' ) . ( 'line' === ( $args['variant'] ?? '' ) ? ' vf-tabs--line' : '' ) . '"' . ( $inpage ? ' data-vf-tabs' : '' ) . '>';
+			echo '<div class="vf-tabs__list vf-scroll__track"' . ( $inpage ? ' role="tablist"' : '' ) . '>';
 			foreach ( $items as $item ) {
 				$active = ! empty( $item['active'] );
+				$text   = ( isset( $item['num'] ) && '' !== (string) $item['num'] ? '<span class="vf-tabs__num">' . esc_html( (string) $item['num'] ) . '</span>' : '' ) . self::glyph_html( (string) ( $item['icon'] ?? '' ) ) . esc_html( (string) $item['label'] );
 				if ( $inpage ) {
-					echo '<button type="button" role="tab" class="vf-tabs__item' . ( $active ? ' is-active' : '' ) . '" aria-selected="' . ( $active ? 'true' : 'false' ) . '"' . self::attr( 'data-vf-tab', $item['panel'] ?? '' ) . ( ! empty( $item['disabled'] ) ? ' disabled' : '' ) . self::attrs( (array) ( $item['attrs'] ?? array() ) ) . '>' . esc_html( (string) $item['label'] ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
+					echo '<button type="button" role="tab" class="vf-tabs__item' . ( $active ? ' is-active' : '' ) . '" aria-selected="' . ( $active ? 'true' : 'false' ) . '"' . self::attr( 'data-vf-tab', $item['panel'] ?? '' ) . ( ! empty( $item['disabled'] ) ? ' disabled' : '' ) . self::attrs( (array) ( $item['attrs'] ?? array() ) ) . '>' . $text . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr(), attrs() y $text escapan.
 					continue;
 				}
-				echo '<a class="vf-tabs__item' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( (string) $item['url'] ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) $item['label'] ) . '</a>';
+				echo '<a class="vf-tabs__item' . ( $active ? ' is-active' : '' ) . '" href="' . esc_url( (string) $item['url'] ) . '"' . ( $active ? ' aria-current="page"' : '' ) . '>' . $text . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $text ya va escapado.
 			}
-			echo '</div>';
+			echo '</div></div>';
 		}
 
 		/**
@@ -646,13 +922,25 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		}
 
 		/**
-		 * Contraseña o clave, con el botón del ojo.
+		 * Contraseña o clave, con el botón del ojo. 2.7.0: autocomplete, required y full, y el ojo es un icono del kit (ya no
+		 * hacen falta los dashicons de WordPress en la web). Sin esas opciones, el campo es el de antes.
 		 *
-		 * @param array $args Los de input().
+		 * @param array $args id, name, value, placeholder, hint, error, full, disabled, attrs, required y autocomplete:
+		 *                    'off' (de serie: una clave que no se guarda), 'current-password' (entrar) o 'new-password'
+		 *                    (crear o cambiar la contraseña), para que los gestores de contraseñas la rellenen y la guarden.
 		 */
 		public static function password( array $args ): void {
-			echo '<span class="vf-pass"><input type="password" class="vf-input' . ( ! empty( $args['error'] ) ? ' is-invalid' : '' ) . '" autocomplete="off"' . self::common( $args ) . self::attr( 'value', $args['value'] ?? '' ) . self::attr( 'placeholder', $args['placeholder'] ?? '' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- common() y attr() escapan.
-			echo '<button type="button" class="vf-pass__eye" aria-pressed="false" aria-label="' . esc_attr( self::$labels['show'] ) . '"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button></span>';
+			$attrs    = (array) ( $args['attrs'] ?? array() );
+			$complete = (string) ( $args['autocomplete'] ?? ( $attrs['autocomplete'] ?? 'off' ) );
+			$required = '';
+			unset( $attrs['autocomplete'] ); // Un atributo repetido no vale: el navegador se queda con el primero.
+			if ( ! empty( $args['required'] ) ) {
+				unset( $attrs['required'] );
+				$required = ' required';
+			}
+			$args['attrs'] = $attrs;
+			echo '<span class="vf-pass' . ( ! empty( $args['full'] ) ? ' vf-w-full' : '' ) . '"><input type="password" class="vf-input' . ( ! empty( $args['error'] ) ? ' is-invalid' : '' ) . '"' . self::attr( 'autocomplete', '' === $complete ? 'off' : $complete ) . self::common( $args ) . $required . self::attr( 'value', $args['value'] ?? '' ) . self::attr( 'placeholder', $args['placeholder'] ?? '' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- common() y attr() escapan.
+			echo '<button type="button" class="vf-pass__eye" aria-pressed="false" aria-label="' . esc_attr( self::$labels['show'] ) . '">' . self::glyph_html( 'eye' ) . '</button></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- glyph_html() solo lee un archivo del kit.
 			self::hints( $args );
 		}
 
@@ -666,6 +954,49 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			$class = 'vf-textarea' . ( ! empty( $args['error'] ) ? ' is-invalid' : '' ) . ( ! empty( $args['full'] ) ? ' vf-w-full' : '' ) . ( ! empty( $args['code'] ) ? ' vf-textarea--code' : '' );
 			echo '<textarea class="' . esc_attr( $class ) . '" rows="' . esc_attr( (string) (int) ( $args['rows'] ?? 3 ) ) . '"' . self::common( $args ) . self::attr( 'placeholder', $args['placeholder'] ?? '' ) . '>' . esc_textarea( (string) ( $args['value'] ?? '' ) ) . '</textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- common() y attr() escapan.
 			self::hints( $args );
+		}
+
+		/**
+		 * Texto con formato: se escribe y se ve la negrita, la cursiva, la lista y el enlace como quedarán, sin
+		 * etiquetas. El valor se guarda en un texto largo escondido, con el mismo formato que antes (las etiquetas
+		 * strong, em, ul, li y a, y saltos de línea), así un formulario lo lee y lo manda como cualquier campo. Lo que
+		 * se pega se limpia: solo se queda ese formato. El script prepara la caja al cargar; si otro script cambia el
+		 * valor escondido, lanza «change» sobre él y la caja se vuelve a pintar.
+		 *
+		 * @param array $args id, name, value, full, placeholder, attrs (van al texto escondido), label (nombre de la caja,
+		 *                    se lee), tools (botones de la barra: lista de array( 'cmd' => bold|italic|list|link,
+		 *                    'img' => dirección del icono, 'label' => nombre )), link_title (título de la ventana del
+		 *                    enlace), hint, error.
+		 */
+		public static function rich_text( array $args ): void {
+			$full  = ! empty( $args['full'] ) ? ' vf-w-full' : '';
+			$attrs = self::attr( 'data-vf-rich-link-title', (string) ( $args['link_title'] ?? '' ) );
+			echo '<div class="vf-rich' . esc_attr( $full ) . '" data-vf-rich' . $attrs . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() escapa.
+			$tools = array_filter(
+				(array) ( $args['tools'] ?? array() ),
+				static function ( $tool ) {
+					return is_array( $tool ) && in_array( $tool['cmd'] ?? '', array( 'bold', 'italic', 'list', 'link' ), true );
+				}
+			);
+			if ( $tools ) {
+				echo '<div class="vf-rich__tools" role="toolbar">';
+				foreach ( $tools as $tool ) {
+					$pressed = 'link' === $tool['cmd'] ? array() : array( 'aria-pressed' => 'false' );
+					self::icon(
+						array(
+							'img'   => (string) ( $tool['img'] ?? '' ),
+							'label' => (string) ( $tool['label'] ?? '' ),
+							'line'  => true,
+							'attrs' => array( 'data-vf-rich-cmd' => (string) $tool['cmd'] ) + $pressed,
+						)
+					);
+				}
+				echo '</div>';
+			}
+			echo '<div class="vf-textarea vf-rich__box' . esc_attr( $full ) . '" role="textbox" data-vf-rich-box' . self::attr( 'aria-label', (string) ( $args['label'] ?? '' ) ) . self::attr( 'data-placeholder', (string) ( $args['placeholder'] ?? '' ) ) . '></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() escapa.
+			echo '<textarea class="vf-rich__source" hidden' . self::common( $args ) . ' data-vf-rich-source>' . esc_textarea( (string) ( $args['value'] ?? '' ) ) . '</textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- common() escapa.
+			self::hints( $args );
+			echo '</div>';
 		}
 
 		/**
@@ -743,6 +1074,52 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		}
 
 		/**
+		 * Casilla suelta (2.7.0): una sola, con el nombre de campo tal cual (checks() le añade «[]»). Para «Recordarme»,
+		 * aceptar la privacidad o apuntarse a un boletín. Toda la línea se pulsa y mide 44 px de alto como mínimo.
+		 *
+		 * @param array $args id, name, value (lo que se envía marcada; por defecto 'yes'), checked, label (el texto; admite
+		 *                    enlaces y negrita: a, strong, b y em, lo demás se quita), required (con su asterisco), disabled,
+		 *                    hint, error (los dos los lee el lector de pantalla con la casilla), attrs.
+		 */
+		public static function checkbox( array $args ): void {
+			$attrs     = (array) ( $args['attrs'] ?? array() );
+			$described = array_filter( array( (string) ( $attrs['aria-describedby'] ?? '' ) ) );
+			$id        = '';
+			if ( ! empty( $args['error'] ) || ! empty( $args['hint'] ) ) {
+				$id = (string) ( $args['id'] ?? '' );
+				$id = '' !== $id ? $id : 'vf-checkbox-' . ( ++self::$checkbox_uid );
+				if ( ! empty( $args['error'] ) ) {
+					$described[] = $id . '-error';
+				}
+				if ( ! empty( $args['hint'] ) ) {
+					$described[] = $id . '-hint';
+				}
+			}
+			unset( $attrs['aria-describedby'] );
+			if ( ! empty( $args['required'] ) ) {
+				unset( $attrs['required'] );
+			}
+			$args['attrs'] = $attrs;
+
+			echo '<div class="vf-check-one"><label class="vf-check"><input type="checkbox"' . ( ! empty( $args['error'] ) ? ' class="is-invalid" aria-invalid="true"' : '' ) . self::common( $args ) . self::attr( 'value', $args['value'] ?? 'yes' ) . ( ! empty( $args['checked'] ) ? ' checked' : '' ) . ( ! empty( $args['required'] ) ? ' required' : '' ) . self::attr( 'aria-describedby', implode( ' ', $described ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- common() y attr() escapan.
+			echo '<span class="vf-check__text">' . wp_kses(
+				(string) ( $args['label'] ?? '' ),
+				array(
+					'a'      => array(
+						'href'   => true,
+						'target' => true,
+						'rel'    => true,
+					),
+					'strong' => array(),
+					'b'      => array(),
+					'em'     => array(),
+				)
+			) . ( ! empty( $args['required'] ) ? ' <span class="vf-required" aria-hidden="true">*</span>' : '' ) . '</span></label>';
+			self::hints( $args, $id );
+			echo '</div>';
+		}
+
+		/**
 		 * Opciones grandes con explicación (solo una).
 		 *
 		 * @param array $args name, value, options (valor => array( 'label' => …, 'text' => …, 'disabled' => bool )).
@@ -810,17 +1187,20 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * Botón.
 		 *
 		 * @param string $label Texto.
-		 * @param array  $args  variant ('' | 'primary' | 'danger'), small, type ('button' | 'submit'), url (lo convierte en enlace), disabled, attrs.
+		 * @param array  $args  variant ('' | 'primary' | 'outline' | 'danger'; 2.3.0: outline = contorno, el contrario del principal),
+		 *                      small, type ('button' | 'submit'), url (lo convierte en enlace), disabled, attrs, icon (2.3.0: nombre de
+		 *                      un icono de img/icons/, delante del texto).
 		 */
 		public static function button( string $label, array $args = array() ): void {
 			$variant = (string) ( $args['variant'] ?? '' );
-			$class   = 'vf-button' . ( in_array( $variant, array( 'primary', 'danger' ), true ) ? ' vf-button--' . $variant : '' ) . ( ! empty( $args['small'] ) ? ' vf-button--small' : '' );
+			$class   = 'vf-button' . ( in_array( $variant, array( 'primary', 'outline', 'danger' ), true ) ? ' vf-button--' . $variant : '' ) . ( ! empty( $args['small'] ) ? ' vf-button--small' : '' );
 			$attrs   = self::attrs( (array) ( $args['attrs'] ?? array() ) );
+			$text    = self::glyph_html( (string) ( $args['icon'] ?? '' ) ) . esc_html( $label );
 			if ( ! empty( $args['url'] ) ) {
-				echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( (string) $args['url'] ) . '"' . $attrs . '>' . esc_html( $label ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() escapa.
+				echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( (string) $args['url'] ) . '"' . $attrs . '>' . $text . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() y $text escapan.
 				return;
 			}
-			echo '<button type="' . ( 'submit' === ( $args['type'] ?? '' ) ? 'submit' : 'button' ) . '" class="' . esc_attr( $class ) . '"' . ( ! empty( $args['disabled'] ) ? ' disabled' : '' ) . $attrs . '>' . esc_html( $label ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() escapa.
+			echo '<button type="' . ( 'submit' === ( $args['type'] ?? '' ) ? 'submit' : 'button' ) . '" class="' . esc_attr( $class ) . '"' . ( ! empty( $args['disabled'] ) ? ' disabled' : '' ) . $attrs . '>' . $text . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() y $text escapan.
 		}
 
 		/**
@@ -906,12 +1286,13 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * Insignia de estado.
 		 *
 		 * @param string $label   Texto.
-		 * @param string $variant '' (violeta) | 'primary' | 'success' | 'warning' | 'danger' | 'soft'.
+		 * @param string $variant '' (violeta) | 'primary' | 'success' | 'warning' | 'danger' | 'soft' | 'attention' (2.3.0: lo que
+		 *                        pide atención ahora, en naranja). 2.3.0: todas con fondo suave y texto oscuro, a 16 px.
 		 * @param array  $args    title (explicación al pasar el ratón), hidden, attrs; toggle: la insignia es un botón que enseña y
 		 *                        esconde un detalle (true: el de su fila de la tabla; o el id de otra pieza).
 		 */
 		public static function badge( string $label, string $variant = '', array $args = array() ): void {
-			$class = 'vf-badge' . ( in_array( $variant, array( 'primary', 'success', 'warning', 'danger', 'soft' ), true ) ? ' vf-badge--' . $variant : '' );
+			$class = 'vf-badge' . ( in_array( $variant, array( 'primary', 'success', 'warning', 'danger', 'soft', 'attention' ), true ) ? ' vf-badge--' . $variant : '' );
 			$rest  = self::attr( 'title', $args['title'] ?? '' ) . ( ! empty( $args['hidden'] ) ? ' hidden' : '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) );
 			if ( ! empty( $args['toggle'] ) ) {
 				$target = true === $args['toggle'] ? '' : (string) $args['toggle'];
@@ -919,6 +1300,58 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 				return;
 			}
 			echo '<span class="' . esc_attr( $class ) . '"' . $rest . '>' . esc_html( $label ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
+		}
+
+		/**
+		 * Icono de línea (2.3.0, A164): uno de los SVG de Lucide de img/icons/ (trazo de 1 px), dentro del HTML para que
+		 * tome el color del texto. Siempre con su texto al lado; solo, con label (lo leen los lectores de pantalla).
+		 *
+		 * @param string $name Nombre del icono en Lucide (house, clock, chevron-down…). Si no está en el kit, no sale nada.
+		 * @param array  $args label (nombre para los lectores de pantalla; sin él, el icono es decorativo), class.
+		 */
+		/**
+		 * Carpeta de iconos del proyecto (2.4.1). Los iconos de las pantallas son de cada proyecto: el kit solo lleva
+		 * los suyos. glyph() y el icon de botones, pestañas y menús buscan primero en las carpetas apuntadas aquí (en
+		 * orden) y después en img/icons/ del kit. Cada archivo es un SVG de Lucide con trazo de 1 px, como los del kit.
+		 *
+		 * @param string $dir Ruta de la carpeta en el disco (no una dirección web).
+		 */
+		public static function icons_dir( string $dir ): void {
+			$dir = rtrim( $dir, '/\\' );
+			if ( '' !== $dir && ! in_array( $dir, self::$icon_dirs, true ) ) {
+				self::$icon_dirs[] = $dir;
+			}
+		}
+
+		public static function glyph( string $name, array $args = array() ): void {
+			echo self::glyph_html( $name, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- glyph_html() solo lee un archivo del kit y escapa lo que añade.
+		}
+
+		/**
+		 * El HTML de un icono de línea (2.3.0), o '' si no existe.
+		 *
+		 * @param string $name Nombre del icono.
+		 * @param array  $args label, class.
+		 */
+		private static function glyph_html( string $name, array $args = array() ): string {
+			$name = strtolower( $name );
+			if ( '' === $name || ! preg_match( '/^[a-z0-9-]+$/', $name ) ) {
+				return '';
+			}
+			$svg = '';
+			foreach ( array_merge( self::$icon_dirs, array( __DIR__ . '/img/icons' ) ) as $dir ) {
+				$file = $dir . '/' . $name . '.svg';
+				if ( is_readable( $file ) ) {
+					$svg = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Un archivo del proyecto o del kit, no una dirección.
+					break;
+				}
+			}
+			if ( '' === $svg || false === strpos( $svg, '<svg' ) ) {
+				return '';
+			}
+			$label = (string) ( $args['label'] ?? '' );
+			$open  = '<svg class="vf-glyph' . ( empty( $args['class'] ) ? '' : ' ' . esc_attr( (string) $args['class'] ) ) . '"' . ( '' === $label ? ' aria-hidden="true"' : ' role="img" aria-label="' . esc_attr( $label ) . '"' ) . ' focusable="false"';
+			return trim( (string) preg_replace( '/^<svg/', $open, trim( $svg ), 1 ) );
 		}
 
 		/**
@@ -1090,13 +1523,15 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 
 		/**
 		 * Abre una zona del kit dentro de una pantalla que no es suya: la caja de un pedido, la ficha de un producto,
-		 * el perfil de un usuario. Va siempre de día, como el resto de WordPress. Antes hay que cargar el kit en esa
+		 * el perfil de un usuario. Va siempre de día, como el resto de WordPress (2.6.0: en front, con el modo que diga
+		 * VF_Front_Kit::enqueue()). Antes hay que cargar el kit en esa
 		 * pantalla con enqueue().
 		 *
-		 * @param array $args side (caja estrecha de la columna lateral: todo apilado y los botones a todo el ancho), id, attrs.
+		 * @param array $args side (caja estrecha de la columna lateral: todo apilado y los botones a todo el ancho), id, attrs,
+		 *                    class (2.6.0: clases propias del plugin, detrás de las del kit).
 		 */
 		public static function embed_start( array $args = array() ): void {
-			echo '<div class="vf-kit vf-embed' . ( ! empty( $args['side'] ) ? ' vf-embed--side' : '' ) . '"' . self::attr( 'id', $args['id'] ?? '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
+			echo '<div class="' . esc_attr( trim( 'vf-kit vf-embed' . ( ! empty( $args['side'] ) ? ' vf-embed--side' : '' ) . ' ' . (string) ( $args['class'] ?? '' ) ) ) . '"' . self::attr( 'id', $args['id'] ?? '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
 		}
 
 		/**
@@ -1109,10 +1544,14 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		/**
 		 * Abre un grupo: junta varias piezas para que el script las encuentre. No tiene aspecto propio.
 		 *
-		 * @param array $args id, attrs, show_if, hide_if, hidden (ver conditions()).
+		 * @param array $args id, attrs, show_if, hide_if, hidden (ver conditions()), title (2.0.1: línea «Estás en…» al
+		 *                    empezar el grupo, para saber en qué pestaña se está).
 		 */
 		public static function group_start( array $args = array() ): void {
 			echo '<div class="vf-group"' . self::attr( 'id', $args['id'] ?? '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . self::conditions( $args ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr(), attrs() y conditions() escapan.
+			if ( ! empty( $args['title'] ) ) {
+				echo '<p class="vf-tabs__now">' . esc_html( (string) $args['title'] ) . '</p>';
+			}
 		}
 
 		/**
@@ -1210,7 +1649,8 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		/**
 		 * Abre una tabla.
 		 *
-		 * @param array $columns clave => texto, o clave => array( 'label' => …, 'num' => true (a la derecha), 'sort' => … ).
+		 * @param array $columns clave => texto, o clave => array( 'label' => …, 'num' => true (a la derecha), 'sort' => …,
+		 *                       'grow' => true (2.2.0: la columna que se lleva el ancho que sobra, como el concepto de una línea) ).
 		 *                       La cabecera ordena la lista de dos formas: 'sort' => array( 'url' => …, 'dir' => '' | 'asc' | 'desc' )
 		 *                       (el plugin da la dirección de cada columna), o 'sort' => true (ordena por la clave de la columna) o
 		 *                       'sort' => 'otra_clave', con la dirección común de $args['sort'].
@@ -1221,12 +1661,15 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *                       select_all_label texto (para lectores de pantalla) de la casilla «todas».
 		 *                       sort         array( 'by' => clave ordenada, 'order' => 'asc' | 'desc',
 		 *                                    'url' => dirección con %1$s (clave) y %2$s (orden) ).
+		 *                       groups       2.2.0: cada fila de table_row() va en su propio grupo (<tbody class="vf-table__group">),
+		 *                                    con su fila ancha si la lleva: así se copia, se mueve o se quita entera.
 		 *                       id, class, attrs.
 		 */
 		public static function table_start( array $columns, array $args = array() ): void {
 			self::$table = array(
 				'select'       => (string) ( $args['select'] ?? '' ),
 				'select_label' => (string) ( $args['select_label'] ?? self::$labels['select'] ),
+				'groups'       => ! empty( $args['groups'] ),
 			);
 			$common = (array) ( $args['sort'] ?? array() );
 			$by     = (string) ( $common['by'] ?? '' );
@@ -1239,6 +1682,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			}
 			foreach ( $columns as $key => $column ) {
 				$num   = is_array( $column ) && ! empty( $column['num'] );
+				$grow  = is_array( $column ) && ! empty( $column['grow'] );
 				$label = (string) ( is_array( $column ) ? ( $column['label'] ?? '' ) : $column );
 				$sort  = is_array( $column ) ? ( $column['sort'] ?? array() ) : array();
 				$dir   = '';
@@ -1253,7 +1697,8 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 					$dir      = $sort_key === $by ? $order : '';
 					$href     = sprintf( $url, rawurlencode( $sort_key ), 'asc' === $dir ? 'desc' : 'asc' );
 				}
-				echo '<th scope="col"' . ( $num ? ' class="vf-table__num"' : '' ) . ( '' !== $dir ? ' aria-sort="' . ( 'asc' === $dir ? 'ascending' : 'descending' ) . '"' : '' ) . '>';
+				$th_class = trim( ( $num ? 'vf-table__num' : '' ) . ( $grow ? ' vf-table__grow' : '' ) );
+				echo '<th scope="col"' . ( '' !== $th_class ? ' class="' . esc_attr( $th_class ) . '"' : '' ) . ( '' !== $dir ? ' aria-sort="' . ( 'asc' === $dir ? 'ascending' : 'descending' ) . '"' : '' ) . '>';
 				if ( '' !== $href ) {
 					echo '<a class="vf-table__sort' . ( '' !== $dir ? ' is-' . esc_attr( $dir ) : '' ) . '" href="' . esc_url( $href ) . '">' . esc_html( $label ) . '</a>';
 				} else {
@@ -1261,7 +1706,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 				}
 				echo '</th>';
 			}
-			echo '</tr></thead><tbody>';
+			echo '</tr></thead>' . ( self::$table['groups'] ? '' : '<tbody>' );
 		}
 
 		/**
@@ -1278,15 +1723,25 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 *                       el móvil, donde cada fila es una ficha), detail (texto de una fila de detalle escondida, que abre una
 		 *                       insignia con toggle; 2.1.0: o una función (Closure) que escribe piezas del kit), allowed (etiquetas admitidas, formato de wp_kses(); sin él, las de una entrada),
 		 *                       select (valor de la casilla de la fila, si la tabla la lleva), select_label (texto de esa casilla),
-		 *                       class, attrs (atributos de la fila: data-*…).
+		 *                       wide (2.2.0: una segunda fila, a todo el ancho y del mismo grupo, debajo de esta; texto con HTML
+		 *                       sencillo o Closure con controles del kit, como una celda), class, attrs (atributos de la fila:
+		 *                       data-*…; en una tabla con 'groups', la clase y los atributos van al grupo de la fila), group (2.2.0:
+		 *                       esta fila en su grupo aunque la tabla no lleve 'groups'; para la fila de una plantilla del script).
 		 */
 		public static function table_row( array $columns, array $cells, array $args = array() ): void {
 			$same   = (array) ( $args['same'] ?? array() );
 			$total  = ! empty( $args['total'] );
 			$titled = false;
 			$select = (string) ( self::$table['select'] ?? '' );
-			$row    = trim( ( ! empty( $args['cont'] ) ? 'vf-table__cont' : '' ) . ( $total ? ' vf-table__total' : '' ) . ( ! empty( $args['class'] ) ? ' ' . (string) $args['class'] : '' ) );
-			echo '<tr' . ( '' !== $row ? ' class="' . esc_attr( $row ) . '"' : '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() escapa.
+			$groups = ! empty( self::$table['groups'] ) || ! empty( $args['group'] );
+			$extra  = ! empty( $args['class'] ) ? ' ' . (string) $args['class'] : '';
+			$attrs  = self::attrs( (array) ( $args['attrs'] ?? array() ) );
+			$row    = trim( ( ! empty( $args['cont'] ) ? 'vf-table__cont' : '' ) . ( $total ? ' vf-table__total' : '' ) . ( $groups ? '' : $extra ) );
+			if ( $groups ) {
+				echo '<tbody class="' . esc_attr( trim( 'vf-table__group' . $extra ) ) . '"' . $attrs . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() escapa.
+				$attrs = '';
+			}
+			echo '<tr' . ( '' !== $row ? ' class="' . esc_attr( $row ) . '"' : '' ) . $attrs . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attrs() escapa.
 			if ( '' !== $select ) {
 				$select_label = (string) ( $args['select_label'] ?? self::$table['select_label'] );
 				echo '<td class="vf-table__select" data-label="' . esc_attr( $select_label ) . '">';
@@ -1298,7 +1753,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 			foreach ( $columns as $key => $column ) {
 				$num     = is_array( $column ) && ! empty( $column['num'] );
 				$label   = (string) ( is_array( $column ) ? ( $column['label'] ?? '' ) : $column );
-				$classes = trim( ( $num ? 'vf-table__num' : '' ) . ( in_array( $key, $same, true ) ? ' vf-table__same' : '' ) );
+				$classes = trim( ( $num ? 'vf-table__num' : '' ) . ( is_array( $column ) && ! empty( $column['grow'] ) ? ' vf-table__grow' : '' ) . ( in_array( $key, $same, true ) ? ' vf-table__same' : '' ) );
 				$cell    = $cells[ $key ] ?? '';
 				if ( $cell instanceof \Closure ) {
 					// Celda con controles: lleva su clase (el campo toma su fondo y el desplegable el ancho de su texto).
@@ -1318,12 +1773,26 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 				echo '<td data-label="' . esc_attr( $label ) . '"' . ( '' !== $classes ? ' class="' . esc_attr( $classes ) . '"' : '' ) . '><span>' . $html . '</span></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() o los ayudantes del kit.
 			}
 			echo '</tr>';
-			$colspan = count( $columns ) + ( '' !== $select ? 1 : 0 );
+			$span = count( $columns ) + ( '' !== $select ? 1 : 0 );
 			if ( ( $args['detail'] ?? null ) instanceof \Closure ) {
 				// 2.1.0: un detalle con piezas del kit (subcard(), facts(), botones…), como el de una tarjeta.
-				echo '<tr class="vf-table__detail" hidden><td class="vf-table__pieces" colspan="' . (int) $colspan . '">' . self::capture( $args['detail'] ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Lo escriben los ayudantes del kit.
+				echo '<tr class="vf-table__detail" hidden><td class="vf-table__pieces" colspan="' . (int) $span . '">' . self::capture( $args['detail'] ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Lo escriben los ayudantes del kit.
 			} elseif ( isset( $args['detail'] ) && '' !== trim( (string) $args['detail'] ) ) {
-				echo '<tr class="vf-table__detail" hidden><td colspan="' . (int) $colspan . '">' . esc_html( (string) $args['detail'] ) . '</td></tr>';
+				echo '<tr class="vf-table__detail" hidden><td colspan="' . (int) $span . '">' . esc_html( (string) $args['detail'] ) . '</td></tr>';
+			}
+			if ( isset( $args['wide'] ) ) {
+				$wide = $args['wide'];
+				if ( $wide instanceof \Closure ) {
+					$html = self::capture( $wide );
+					$ctrl = ' class="vf-table__ctrl"';
+				} else {
+					$html = isset( $args['allowed'] ) ? wp_kses( (string) $wide, (array) $args['allowed'] ) : wp_kses_post( (string) $wide );
+					$ctrl = '';
+				}
+				echo '<tr class="vf-table__wide"><td colspan="' . (int) $span . '"' . $ctrl . '><span>' . $html . '</span></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses() o los ayudantes del kit.
+			}
+			if ( $groups ) {
+				echo '</tbody>';
 			}
 		}
 
@@ -1331,11 +1800,13 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * Cierra la tabla.
 		 */
 		public static function table_end(): void {
+			$groups      = ! empty( self::$table['groups'] );
 			self::$table = array(
 				'select'       => '',
 				'select_label' => '',
+				'groups'       => false,
 			);
-			echo '</tbody></table>';
+			echo ( $groups ? '' : '</tbody>' ) . '</table>';
 		}
 
 		/**
@@ -1822,14 +2293,15 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		/**
 		 * Texto de ayuda y de error bajo un campo.
 		 *
-		 * @param array $args hint, error.
+		 * @param array  $args hint, error.
+		 * @param string $id   2.7.0: principio de sus ids (id-error, id-hint), para unirlos al campo. Sin él, sin ids.
 		 */
-		private static function hints( array $args ): void {
+		private static function hints( array $args, string $id = '' ): void {
 			if ( ! empty( $args['error'] ) ) {
-				echo '<span class="vf-hint vf-hint--error" role="alert">' . esc_html( (string) $args['error'] ) . '</span>';
+				echo '<span class="vf-hint vf-hint--error"' . self::attr( 'id', '' !== $id ? $id . '-error' : '' ) . ' role="alert">' . esc_html( (string) $args['error'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() escapa.
 			}
 			if ( ! empty( $args['hint'] ) ) {
-				echo '<span class="vf-hint">' . esc_html( (string) $args['hint'] ) . '</span>';
+				echo '<span class="vf-hint"' . self::attr( 'id', '' !== $id ? $id . '-hint' : '' ) . '>' . esc_html( (string) $args['hint'] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() escapa.
 			}
 		}
 

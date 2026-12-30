@@ -6,19 +6,20 @@ The format is based on Keep a Changelog, and this project follows a simple `MAJO
 
 ## [1.0.0] - 2026-12-15
 
-First release with the 22MW license and the 22MW Admin Kit 2.1.0. **The plugin admin needs an active 22MW license** (see «License» below); the shop, emails and cart capture keep working without one. Technical detail: `DOCUMENTATION.md` 2.11 and 2.12.
+First release with the 22MW license and the 22MW Admin Kit 2.7.0. **The plugin admin needs an active 22MW license** (see «License» below); the shop, emails and cart capture keep working without one. Technical detail: `DOCUMENTATION.md` 2.11 and 2.12.
 
 ### Added
 
-- From the kit 2.1.0: if the header does not fit on one line, the section buttons drop to a second line and the logo, day and night and Documentation stay on top; a table that does not fit becomes cards at any width. No horizontal scroll.
+- Side menu folded to icons (Carts, Settings, License): it opens over the page with the mouse or the keyboard, Escape folds it, and the top button pins it open and is remembered in the browser. Below 782 px, the kit «Menu» button. Its two icons that the kit does not bring are in `assets/icons/` (Lucide, ISC license).
+- From the kit: a table that does not fit becomes cards at any width. No horizontal scroll.
 - Complete translations (es_ES, ca, de_DE, en_US) for every new admin text; the nine wrong "fuzzy" entries are fixed.
-- Footer with **Documentation** (the public guide on 22mw.online), **Support** (22MW support desk) and «© 22MW · year». The **Documentation** header button is also on **License** (general guide).
-- From the kit 2.1.0: the figures are shared out in equal rows (6 figures: 6 or 3 + 3, never 5 + 1); the open second-level tab is violet like the open header section; inside the window and the side panel, links and the close button use the kit focus ring.
+- Links under the side menu: **Documentation** (the public guide on 22mw.online), **Support** (22MW support desk) and «© 22MW · year». The **Documentation** header button is also on **License** (general guide).
+- From the kit: the figures are shared out in equal rows (6 figures: 6 or 3 + 3, never 5 + 1); inside the window and the side panel, links and the close button use the kit focus ring.
 
 ### Changed
 
-- The whole admin uses the 22MW Admin Kit 2.1.0 (`22mw-admin-kit/`, minimum version `WCCR_Admin_Menu::KIT_MIN`; if another plugin loaded an older copy first, the screen says so). Header with the plugin name and the license status dot, the version and the sections as buttons (Carts · Settings · License; with the admin locked, only License), day and night mode and the logo.
-- The documentation opens in the kit side panel from the header button (**Documentation**, same size as the section buttons).
+- The whole admin uses the 22MW Admin Kit 2.7.0 (`22mw-admin-kit/`, minimum version `WCCR_Admin_Menu::KIT_MIN`; if another plugin loaded an older copy first, the screen says so). Header with the plugin name and the license status dot, the version, Documentation, day and night mode and the logo; the sections are in the side menu. With the admin locked, only the license, with no menu, at the same URL.
+- The documentation opens in the kit side panel from the header button (**Documentation**).
 - **License** with the kit: status card (badge, masked key, expiry, explanation) with only the buttons of the current state. Each button is still a normal form that works without JavaScript; with JavaScript it works without reloading (`vfKit.ajax`, the card comes back built by `wccr_license_card`). Change key and Deactivate ask first with the kit confirmation. Same core logic and gates.
 - **Settings** with the kit: no more autosave. Changes show the save bar (**Save changes**), which sends the same `wccr_save_settings` AJAX action (now with its own nonce, `wccr_save_settings_ajax`). One folding block per email with its Enabled/Disabled badge; the discount amount and minimum total only show with a discount; email texts with tabs per language (only with more than one) and per email. Exclusions with the kit picker and the plugin search. "Reset to translated defaults" asks first with the kit confirmation and only fills the fields (saved with **Save changes**).
 - WooCommerce order cleanup periods in their own normal form (number and unit on one line) after the settings form; the "Activate 30 days" notice is a kit warning with a button that asks first with the kit confirmation.
@@ -27,7 +28,7 @@ First release with the 22MW license and the 22MW Admin Kit 2.1.0. **The plugin a
 - **Carts** (review of the kit screens): sort, bulk action, list and pages in one grey block with white cards; the Abandoned badge is orange (red only for errors); dates in the site date and time format and numbers in the site format (rate «9,09 %»); the card date label is «Created»; the «Run now» and «Import unpaid orders» blocks have titles (Scheduled tasks, Unpaid orders).
 - **License:** status, masked key and expiry as read-only kit facts (the key is still masked).
 - **Carts:** the list controls in one row: Select all and the bulk action on the left; sort and view on the right, applied as soon as they change (same GET reload; without JavaScript the Apply button shows and works). On mobile, one above the other.
-- Header (kit 2.1.0): only the name and the version on the left; on the right, together, the sections, Documentation, day and night and the logo. If they do not fit, the sections drop to a second line on the right. Header buttons use the small text size.
+- Header: the name and the version on the left; Documentation, day and night and the logo on the right.
 - Spanish name in the header: «Recuperar carritos».
 - Header logo: the plugin no longer passes its own logo; the kit shows the round 22MW logo (day and night versions), the same height as the day and night button, with a link to 22mw.online in a new tab. Hidden below 782 px, as before.
 

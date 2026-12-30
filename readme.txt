@@ -71,7 +71,7 @@ Yes. You can exclude individual products and taxonomy terms from Settings. Exclu
 = 1.0.0 =
 * New: 22MW license. The plugin admin needs an active license (one activation key from the 22MW store); without it only the License screen is open. The shop, emails, scheduled tasks and cart capture keep working without a license.
 * New: updates come from the 22MW store through the normal WordPress update screens, and every package is checked against its author signature before it is installed. The GitHub updater is removed.
-* New: the whole admin uses the 22MW Admin Kit 2.1.0: sections as buttons in the header, day and night mode, documentation in a side panel, a save bar in Settings and confirmations before deleting or deactivating.
+* New: the whole admin uses the 22MW Admin Kit 2.7.0: a side menu with icons that opens with the mouse or the keyboard and can be pinned, day and night mode, documentation in a side panel, a save bar in Settings and confirmations before deleting or deactivating.
 * New: Carts as cards or as a table, with sort, view and bulk delete in one row; Settings with one folding block per email and email texts by language.
 * Changed: footer with links to the documentation and to 22MW support.
 

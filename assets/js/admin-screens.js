@@ -97,7 +97,7 @@
 // <div data-wccr-license='datosScript() + card, cardNonce, abierto'> wraps the status card. Each button stays in its
 // admin-post form (it works without JavaScript); here it is sent by AJAX in "as is" mode. One action at a time, with
 // every button waiting until the end. The message comes as is, with the colour of the license (not of ok). If
-// "abierto" changes, the screen reloads (the header buttons change) and the message is shown afterwards; if not,
+// "abierto" changes, the screen reloads (the side menu appears or goes away) and the message is shown afterwards; if not,
 // the server returns the card already built and it is swapped without reloading.
 ( function () {
 	'use strict';
