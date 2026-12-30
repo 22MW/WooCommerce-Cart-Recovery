@@ -48,7 +48,7 @@ Auditoría completa de lectura ejecutada y replanteamiento funcional/técnico do
   - OK del usuario a los textos: los españoles y el catalán y el alemán escritos por el agente (`temp/textos-nuevos-cr.md` del workspace).
   - OK del usuario a las capturas (`temp/capturas-kit-cr/`).
   - Mejoras M1 a M8 y decisiones D1 a D4 de la revisión visual (`temp/revision-fidelidad-cr.md` del workspace).
-  - A13 y J13 del roadmap.
+  - J13 del roadmap.
 
 ## Actualización 2026-12-12 · Licencia 22MW v2 (núcleo 1.1.0), sin commit ni versión
 

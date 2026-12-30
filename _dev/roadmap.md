@@ -10,7 +10,7 @@ Plan vigente propuesto: [plan-replanteamiento.md](plan-replanteamiento.md). Las 
 
 ## Abiertos tras el kit 2.1.0 (0.2.8.1, 2026-12-14)
 
-- A13: el buscador de productos excluidos (Ajustes) no filtra: enseña todos los productos, escriba lo que se escriba. Causa: `includes/admin/class-settings-page.php` (hacia la línea 668) pasa `'search' => '*término*'` a `wc_get_products()`, que no lo reconoce (WooCommerce usa `'s'`). Comprobado con `wp eval` en las pruebas T5 (A13 y A13b). Viene de la 0.1.27. El buscador de términos funciona. Estado: pendiente.
+- A13: el buscador de productos excluidos (Ajustes) no filtra: enseña todos los productos, escriba lo que se escriba. Causa: `includes/admin/class-settings-page.php` (hacia la línea 668) pasa `'search' => '*término*'` a `wc_get_products()`, que no lo reconoce (WooCommerce usa `'s'`). Comprobado con `wp eval` en las pruebas T5 (A13 y A13b). Viene de la 0.1.27. El buscador de términos funciona. Estado: hecho el 2026-12-30 en `wcrDev` para la 1.1.0: pasa `'s'` con el término, con test (`ExcludedProductsSearchTest`).
 - J13: con el admin cerrado, el aviso del plugin («Activate license») no se ve en el Escritorio ni en Plugins en Local; sí sale el enlace de la fila en Plugins y el panel dentro de la pantalla del plugin. El código lo pinta (comprobado con `wp eval-file`). Causa probable: el tema hijo de Local quita los avisos (ya visto en la licencia v2). Estado: confirmar en una web sin ese tema hijo.
 
 ## Abiertos tras la 0.2.7 (2026-12-08)

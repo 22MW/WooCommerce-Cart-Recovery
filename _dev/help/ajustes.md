@@ -43,7 +43,7 @@ No hay vista previa de cuántos se borrarían. En una red multisitio solo afecta
 
 Si un carrito o pedido sin pagar contiene un producto excluido, no entra en la recuperación.
 
-- **Productos excluidos:** escribe el nombre y elígelo de la lista. Por ahora la lista no se filtra con lo que escribes: búscalo en ella.
+- **Productos excluidos:** escribe el nombre y elígelo de la lista.
 - **Términos taxonómicos excluidos:** lo mismo con categorías o etiquetas de producto.
 
 Con WPML o Polylang se excluyen también las traducciones.

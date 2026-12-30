@@ -42,6 +42,8 @@ function wccr_test_reset(): void
 		'linked'           => null,
 		'upsert_fails'     => false,
 		'order_queries'    => array(),
+		'products'         => array(),
+		'product_queries'  => array(),
 		'cart_calls'       => array(),
 		'can'              => true,
 		'settings_errors'  => array(),
@@ -868,6 +870,42 @@ function wc_get_orders(array $query): array
 	}
 
 	return array_slice(array_keys($orders), 0, $query['limit'] ?? null);
+}
+
+class WC_Product
+{
+	public function __construct(private int $id, private string $name, public string $description = '') {}
+
+	public function get_id(): int
+	{
+		return $this->id;
+	}
+
+	public function get_name(): string
+	{
+		return $this->name;
+	}
+}
+
+/**
+ * Like WooCommerce, the text search is `s`, in the name and the description unless `search_columns`
+ * says otherwise; any other search argument is ignored. Sorted by title.
+ */
+function wc_get_products(array $query): array
+{
+	$GLOBALS['wccr_test']['product_queries'][] = $query;
+
+	$term     = (string) ($query['s'] ?? '');
+	$columns  = $query['search_columns'] ?? array('post_title', 'post_content');
+	$products = array_filter(
+		$GLOBALS['wccr_test']['products'],
+		static fn(WC_Product $product): bool => '' === $term
+			|| (in_array('post_title', $columns, true) && false !== stripos($product->get_name(), $term))
+			|| (in_array('post_content', $columns, true) && false !== stripos($product->description, $term))
+	);
+	usort($products, static fn(WC_Product $a, WC_Product $b): int => strcasecmp($a->get_name(), $b->get_name()));
+
+	return array_slice($products, 0, $query['limit'] ?? null);
 }
 
 function wp_json_encode($data)

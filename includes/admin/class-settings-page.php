@@ -669,12 +669,13 @@ final class WCCR_Settings_Page
 		$term     = isset($_REQUEST['term']) ? sanitize_text_field(wp_unslash($_REQUEST['term'])) : '';
 		$products = wc_get_products(
 			array(
-				'limit'   => 20,
-				'status'  => array('publish', 'private'),
-				'return'  => 'objects',
-				'search'  => '*' . $term . '*',
-				'orderby' => 'title',
-				'order'   => 'ASC',
+				'limit'          => 20,
+				'status'         => array('publish', 'private'),
+				'return'         => 'objects',
+				's'              => $term,
+				'search_columns' => array('post_title'),
+				'orderby'        => 'title',
+				'order'          => 'ASC',
 			)
 		);
 		$results  = array();

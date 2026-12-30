@@ -26,6 +26,10 @@ First public version after 0.2.8. It includes everything in 1.0.0, which was nev
 
 - The GitHub Actions release workflow: it published the ZIP without the author signature, and the plugin rejects unsigned packages.
 
+### Fixed
+
+- Settings: the excluded products search now filters by product name as you type. Before, it always listed every product.
+
 ## [1.0.0] - not published
 
 First release with the 22MW license and the 22MW Admin Kit 2.7.0. **The plugin admin needs an active 22MW license** (see «License» below); the shop, emails and cart capture keep working without one. Technical detail: `DOCUMENTATION.md` 2.11 and 2.12.

@@ -139,7 +139,6 @@ Sirven para que ciertos productos nunca entren en el flujo.
 - Se eligen con un buscador que va completando; cada elección queda como una etiqueta que se puede quitar.
 - Con **WPML o Polylang**, al elegir un producto o término se excluyen **también sus traducciones**.
 - Al añadir o quitar una etiqueta aparece la barra de guardar: se guarda con **Save changes**.
-- Fallo conocido: el buscador de **productos** no filtra por lo escrito y enseña todos los productos (A13 del roadmap). El de términos funciona.
 
 ### 2.3 Los tres emails (bloque «Recovery emails», un plegable por email)
 

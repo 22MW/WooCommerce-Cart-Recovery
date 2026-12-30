@@ -43,7 +43,7 @@ There is no preview of how many would be deleted. On a multisite network it only
 
 If a cart or unpaid order contains an excluded product, it does not enter recovery.
 
-- **Excluded products:** type the name and pick it from the list. For now the list is not filtered by what you type: look for it there.
+- **Excluded products:** type the name and pick it from the list.
 - **Excluded taxonomy terms:** the same with product categories or tags.
 
 With WPML or Polylang, translations are excluded too.
